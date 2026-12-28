@@ -256,6 +256,13 @@ html{scroll-padding-top:140px}
 #loadFields{padding:18px}#loadFields p{margin:0 0 16px;color:var(--mut)}#loadFields .row{margin-top:12px;flex-wrap:wrap}#loadSum{font-weight:750}#loadFields input::placeholder{color:#93acb1;opacity:1}#loadFields .f{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}#house3 #floors button[aria-pressed=true]{color:#102328;background:#adfa6e}#floorNote{font-size:14px;color:var(--mut);margin:12px 0 16px}
 #house3 #hCanvas{height:clamp(420px,46vw,620px)}
 @media(max-width:700px){#house3 #hCanvas{height:clamp(275px,80vw,420px)}#house3 #floors button{font-size:12px;padding:8px 10px}}
+#projectResult{margin-block:24px}
+#projectResult .kpi strong{display:block;font-size:clamp(17px,2vw,24px);letter-spacing:-.04em}
+#projectResult .tb small{display:block;color:var(--mut)}
+#projectResult .tb tbody tr:last-child,#projectResult .tb td:last-child,#projectResult a,#wirt a{color:var(--g);font-weight:700}
+#projectResult .row b{white-space:nowrap;min-width:max-content}
+#projectResult summary{margin-top:16px;cursor:pointer}
+#projectResult .hint,#wirt p{color:var(--mut);font-size:14px}
 #hemResult a,#hems a{color:var(--g)}#hemBox p,#hemResult p{color:var(--mut);font-size:14px}
 #hemResult h3:not(:first-child){margin-top:24px}.hemTable{overflow-x:auto;margin-block:16px}.hemTable td:not(:first-child){white-space:nowrap}#hemBox .f{margin-block:14px}#hemBox .dv{padding:18px}#hemBox :disabled{opacity:.55}
 .hwFields a,#hwReview a,#hems a{color:var(--g)}.hwFields h3{margin:0 0 14px}.hwCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px}.hwCards p{overflow-wrap:anywhere;font-size:13px}.hwCards .st{display:table;margin:10px 0}.hwCards .dv{padding:16px}.hwCards b{font-size:16px}.hwCards .st.w{color:#ffdc95!important}.hwCards .st:not(.w){color:#b4fa80!important}
@@ -625,7 +632,7 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <section class="res" id="res" aria-live="polite">
 <h2>Simulationsergebnisse <span class="badge">Synthetische Demo-Wetterdaten</span></h2>
 <p class="lead" style="margin:0">Stundenweise Simulation über 8.760 Stunden. Das Wetter ist ein synthetisches Modell aus Breitengrad und Jahreszeit, keine Messdaten. Vertragskosten und Netzentgelte sind anpassbare Annahmen. Der dynamische Tarif verwendet historische Börsenpreise.</p>
-<section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><section id="house3" class="card cc">
+<section class="card cc" id="projectResult"></section><section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><section id="house3" class="card cc">
 <div class="hTitle"><div><small>INTERAKTIVES MODELL</small><h3>Dein Haus im Energiefluss</h3></div>
 <div class="hBtns"><button id="hRoof">Dach schließen</button><button id="hReset">Ansicht zurücksetzen</button></div></div>
 <div class="hBtns" id="floors"><button data-level="all">Gesamtansicht</button><button data-level="eg">Erdgeschoss</button><button data-level="og">Obergeschoss</button><button data-level="garage">Garage & Technik</button></div><div id="floorNote"></div><div id="showPlan" hidden><label class="tog"><input type="checkbox" id="housePlan"> HEMS-Zeitplan im 3D-Haus anzeigen</label></div><div class="hGrid">
@@ -813,7 +820,7 @@ const modules=[
 {id:'wp',nav:'Wärmepumpe',render:()=>sect('wp','hp','Wärmepumpe','Zusätzlicher Stromverbraucher im System',
  `${tog('hasHp','Wärmepumpe vorhanden oder geplant',1)}<div id="hpBox"><div class="f">${sel('hpStat','Status',['Vorhanden','Geplant'],'Geplant')}${num('hpP','Elektrische Leistungsaufnahme','kW',0.5,15,0.1,3)}${num('heat','Jährlicher Wärmebedarf','kWh',2000,60000,500,18000,{slider:1})}${sel('alt','Bisheriger Energieträger',['Gas','Öl','Strom','Fernwärme'],'Gas')}${num('vl','Vorlauftemperatur','°C',25,70,1,35,{slider:1})}${num('jaz','Erwartete Jahresarbeitszahl (JAZ)','',1.5,6,0.1,3.5,{slider:1})}</div></div>`)},
 {id:'wb',nav:'Wallbox',render:()=>sect('wb','ev','Wallbox und Elektromobilität','Ladeverhalten für die Eigenverbrauchsberechnung',
- `${tog('hasWb','Wallbox vorhanden oder geplant',1)}<div id="wbBox"><div class="f">${sel('wbP','Ladeleistung',['3,7 kW','7,4 kW','11 kW','22 kW'],'11 kW')}${num('nev','Anzahl Elektrofahrzeuge','',1,4,1,1)}${num('km','Jahresfahrleistung','km',1000,60000,500,12000,{slider:1})}${num('evc','Verbrauch Fahrzeug','kWh/100 km',10,35,0.5,18)}</div>
+ `${tog('hasWb','Wallbox vorhanden oder geplant',1)}<div id="wbBox"><div class="f">${sel('wallStatus','Status der Wallbox',['Vorhanden','Geplant'],'Geplant')}${sel('wbP','Ladeleistung',['3,7 kW','7,4 kW','11 kW','22 kW'],'11 kW')}${num('nev','Anzahl Elektrofahrzeuge','',1,4,1,1)}${num('km','Jahresfahrleistung','km',1000,60000,500,12000,{slider:1})}${num('evc','Verbrauch Fahrzeug','kWh/100 km',10,35,0.5,18)}</div>
  <div class="sub"><div style="font-weight:600;font-size:13px">Bevorzugter Ladezeitraum</div><div class="sel" id="chg"></div><div class="f" id="chgT" style="margin-top:12px"><label class="fld"><span>Von</span><span class="in"><input type="time" id="t1" value="18:00"></span></label><label class="fld"><span>Bis</span><span class="in"><input type="time" id="t2" value="07:00"></span></label></div></div></div>`)}
 ,{id:'netz',nav:'§ 14a',render:()=>sect('netz','bolt','Steuerbare Verbraucher und reduzierte Netzentgelte (§ 14a EnWG)','Netzentgeltvorteile für Wärmepumpe und Wallbox',
  `${sel('m14','Auswahl',['§ 14a EnWG nicht genutzt','Modul 1 – Pauschale Netzentgeltreduzierung','Modul 2 – Prozentuale Netzentgeltreduzierung (reduzierter Arbeitspreis)','Modul 3 – Zeitvariables Netzentgelt (nur in Kombination mit Modul 1)'],'§ 14a EnWG nicht genutzt')}
@@ -849,7 +856,28 @@ ${[['hiFrom','Hochtarif ab','17:15'],['hiTo','Hochtarif bis','20:15'],['loFrom',
 ${num('meterExtra','Zusatzkosten nur für Modul 3','€/Jahr',0,1000,1,0)}</div>
 <p class="hint">Täglich, ganzjährig. In der übrigen Zeit gilt der Standardtarif. Der stündliche Netzbezug wird innerhalb der Stunde gleichmäßig verteilt. Messkosten nur einmal ansetzen.</p></div></div></div>`,true)}
 ,{id:'wirt',nav:'Wirtschaft',render:()=>sect('wirt','bolt','Wirtschaftliche Annahmen','Beispielannahmen, bitte mit eigenen Angeboten ersetzen',
- `<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,20,0.1,8)}${num('cPv','PV-Kosten','€/kWp',500,3000,10,1400)}${num('cBat','Speicherkosten','€/kWh',200,1500,10,700)}${num('wart','Wartung','% der Investition/Jahr',0,5,0.1,1)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div>`,true)}
+ `<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,20,0.1,8)}${num('cPv','PV inkl. Wechselrichter und Einbau','€/kWp',500,3000,10,1400)}${num('cBat','Speicher inkl. Einbau','€/kWh',200,1500,10,700)}${num('wart','Wartung','% der Investition/Jahr',0,5,0.1,1)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Anschaffung und Einbau</h3>
+<p>Alle Preise enthalten bereits den Einbau. Seine Aufteilung ist eine Schätzung. Ersetze die Werte durch dein Angebot. PV enthält den Wechselrichter. Vorhandene Geräte zählen nur im Betrieb.</p>
+<div class="f">
+${num('installPV','Einbauanteil PV','€/kWp',0,3000,1,400)}
+${num('installBat','Einbauanteil Speicher','€/kWh',0,1500,1,100)}
+${num('priceWall','Wallbox mit Einbau','€',0,50000,1,2000)}
+${num('installWall','Davon Einbau Wallbox','€',0,50000,1,1200)}
+${num('pricePump','Wärmepumpe mit Einbau','€',0,200000,1,32000)}
+${num('installPump','Davon Einbau Wärmepumpe','€',0,200000,1,12000)}
+</div>
+<p class="hint">Orientierung für ein Einfamilienhaus. Preise und Einbauanteile sind Modellannahmen. <a target="_blank" rel="noopener" href="https://www.adac.de/rund-ums-haus/energie/versorgung/solaranlage-mit-speicher/">PV und Speicher ↗</a> · <a target="_blank" rel="noopener" href="https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/wallbox-kosten/">Wallbox ↗</a></p>
+<h3>Einmalige Zuschüsse</h3>
+<p>Standardmäßig sind keine Zuschüsse abgezogen. Für ein Beispiel mit 30 % Grundförderung auf 20.000 € förderfähige Kosten trägst du bei der Wärmepumpe 6.000 € ein. Prüfe deinen Anspruch bei der <a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 ↗</a>. Trage je Gerät die Summe der kombinierbaren Zuschüsse ein.</p><button id="sampleGrant" class="btn" type="button">Beispiel übernehmen · 6.000 € Wärmepumpenzuschuss</button>
+<div class="f">${['PV mit Wechselrichter','Speicher','Wallbox','Wärmepumpe'].map((l,i)=>num('grant'+i,'Zuschuss '+l,'€',0,200000,1,0)).join('')}</div>
+<h3>Vergleich vor der Investition</h3>
+<p>Bei geplanter Wärmepumpe zählt der bisherige Heizaufwand je kWh Nutzwärme, bei geplanter Wallbox der bisherige Ladepreis für dasselbe E-Auto. Bestehende Geräte werden mit ihrem Stromverbrauch simuliert.</p>
+<div class="f">
+${num('oldHeatRate','Bisherige Wärmekosten','ct/kWh',0,200,0.1,12)}
+${num('oldCarRate','Bisheriger Ladepreis','ct/kWh',0,200,0.1,50)}
+${num('priorRelief','Bisherige Entlastung § 14a','€/Jahr',0,10000,1,0)}
+</div></div>
+`,true)}
 ,{id:'hems',nav:'HEMS',render:hemsForm}
 ];
 
@@ -1792,6 +1820,66 @@ function sim(o,s){const E=Math.sqrt(nv('bEta')/100),cp=o.cap*nv('dod')/100,P=nv(
   r.pv+=p-cut;r.L+=l;r.dir+=d;r.dis+=u;r.charge+=c;r.feed+=sp;r.grid+=df;r.spot+=df*spot2025[i]*1.19/1000;r.network+=df*gridRates[civilHour[i]];
   if(s){s.pv[i]=p-cut;s.cut[i]=cut;s.l[i]=l;s.g[i]=df;s.s[i]=so+mains;s.charge[i]=c+purchased;s.dis[i]=u+fromGrid;s.feed[i]=sp}}
  r.self=r.dir+r.dis;return r}
+$('#sampleGrant').onclick=()=>{
+ const el=$('#grant3')
+ el.value=6000;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()
+}
+function projectCosts(hp,wb,S,cost,ct,focus,life,r){
+ const pump=hp&&$('#hpStat').value==='Geplant',wall=wb&&$('#wallStatus').value==='Geplant'
+ const items=[],notes=[]
+ function add(label,units,price,install,status){
+ const gross=units*nv(price),work=units*nv(install),grant=nv('grant'+items.length)
+ if(units&&work>gross)notes.push(label+' – der angegebene Einbau übersteigt den Preis und wurde auf diesen begrenzt.')
+ if(grant>gross)notes.push(label+' – Zuschuss auf die Neuinvestition begrenzt.')
+ items.push({label,status,hardware:gross-Math.min(gross,work),work:Math.min(gross,work),gross,grant:Math.min(gross,grant),net:Math.max(0,gross-grant)})
+ }
+ add('PV inkl. Wechselrichter',nv('kwp'),'cPv','installPV',hNum(nv('kwp'))+' kWp neu')
+ add('Speicher',nv('cap'),'cBat','installBat',nv('cap')?hNum(nv('cap'))+' kWh neu':$('#hasBat').checked?'Bestand':'Entfällt')
+ add('Wallbox',Number(wall),'priceWall','installWall',wall?'Neu':wb?'Bestand':'Entfällt')
+ add('Wärmepumpe',Number(pump),'pricePump','installPump',pump?'Neu':hp?'Bestand':'Entfällt')
+ const sum=k=>items.reduce((a,x)=>a+x[k],0)
+ const maintenance=sum('gross')*nv('wart')/100
+ if(focus)items.push({label:'HEMS inkl. Einrichtung',status:focus.m.name,hardware:null,work:null,gross:focus.start,grant:0,net:focus.start})
+ const totals={label:'Gesamt',status:'',...Object.fromEntries(['hardware','work','gross','grant','net'].map(k=>[k,sum(k)]))}
+ const before=S($('#hasPv').checked?nv('exPv'):0,$('#hasBat').checked?nv('exBat'):0,hp&&!pump,wb&&!wall)
+ const heat=pump?nv('heat')*nv('oldHeatRate')/100:0
+ const car=wall?tot.ev*nv('oldCarRate')/100:0
+ const prior=cost(before)+heat+car-nv('priorRelief')
+ const annual=ct+maintenance-(focus?.net||0)
+ const gain=prior-annual
+ const change=nv('steig')/100
+ const after=focus?.r||r
+ const powerDiff=cost(before)-cost(after)+(before.paid-after.paid)*nv('fit')/100
+ let surplus=0,pay=totals.net===0?0:null,raw=totals.gross===0?0:null
+ const path=[]
+ for(let y=1;y<=life;y++){
+ const benefit=gain+powerDiff*(Math.pow(1+change,y-1)-1)
+ const cross=target=>benefit>0&&surplus+benefit>=target?y-1+(target-surplus)/benefit:null
+ if(pay===null)pay=cross(totals.net)
+ if(raw===null)raw=cross(totals.gross)
+ surplus+=benefit
+ path.push(surplus-totals.net)
+ }
+ const term=t=>t===null?'Nicht in '+life+' Jahren':t===0?'Sofort':hNum(Math.ceil(t*10)/10)+' Jahre'
+ const beyond=pay===null&&gain>0&&!change?' Bei unveränderter Ersparnis wären rechnerisch '+hNum(Math.ceil(totals.net/gain*10)/10)+' Jahre nötig. Das überschreitet die angenommene Nutzungsdauer.':''
+ const summary=[['Bisherige Kosten pro Jahr',prior],['Davon bisherige Heizung und Ladung außerhalb des Stromvertrags',heat+car],['Stromkosten nach Umstellung inkl. § 14a',ct],['Wartung der neuen Komponenten',maintenance],...(focus?[['HEMS-Vorteil nach Gebühren',focus.net]]:[]),['Neue Betriebskosten im ersten Jahr',annual],['Ersparnis im ersten Jahr',gain],['Saldo nach '+life+' Jahren',path.at(-1)]]
+ const assumption='Vergleich mit dem Bestand zum selben Stromtarif. Einmalige Zuschüsse gelten ab Start. Die Preissteigerung von '+hNum(nv('steig'))+' % pro Jahr gilt für den Strombezug. Übrige Preise bleiben konstant. Ohne Finanzierung, Abzinsung, Alterung oder Ersatzkäufe.'
+ const fmt=v=>v===null?'inkl.':hMoney(v)
+ const titles=['Geräte','Einbau','Gesamt','Zuschuss','Eigenanteil']
+ const keys=['hardware','work','gross','grant','net']
+ $('#projectResult').innerHTML=`<h3>Was kostet deine Anlage?</h3>
+ <div class="kpis">${[['Eigenanteil',fmt(totals.net)],['Förderung',fmt(totals.grant)],['Ersparnis im 1. Jahr',fmt(gain)],['Amortisation',term(pay)]].map(([l,v],i)=>'<div class="kpi '+(i===0||i===3?'hl':'')+'"><div class="l">'+l+'</div><strong>'+v+'</strong></div>').join('')}</div>
+ <div class="hemTable"><table class="tb"><thead><tr><th>Komponente</th>${titles.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${[...items,totals].map(x=>'<tr><td>'+x.label+'<small>'+x.status+'</small></td>'+keys.map(k=>'<td>'+fmt(x[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
+ <p class="hint">Nur neue Anschaffungen. Der Einbau ist im Gesamtpreis enthalten. ${focus?'Das HEMS ist ein Paketpreis und nur im Gesamtpreis und Eigenanteil enthalten. ':''}${notes.join(' ')}</p>
+ <h3>Wann zahlt sich die Investition aus?</h3>
+ <p>${pay===null?'Die Einsparungen decken den Eigenanteil innerhalb der gewählten Laufzeit nicht.'+beyond:pay===0?'Es bleibt kein Eigenanteil.':'Im '+Math.ceil(pay)+'. Betriebsjahr decken die angesammelten Einsparungen den Eigenanteil.'} ${totals.grant?'Ohne Zuschüsse beträgt die Amortisationszeit im Modell '+(raw===null?'mehr als '+life+' Jahre':term(raw))+'.':''}</p>
+ <div class="costRows">${summary.map(([l,v])=>'<div class="row"><span>'+l+'</span><b>'+fmt(v)+'</b></div>').join('')}</div>
+ <details class="as"><summary>Jährlicher Saldo nach Investition</summary>${path.map((v,i)=>'<div class="row"><span>Jahr '+(i+1)+'</span><b>'+fmt(v)+'</b></div>').join('')}</details>
+ <p class="hint">${assumption} Der separate Stromkostenvergleich bezieht sich auf dieselben Verbraucher ohne PV und Speicher.</p>
+ <a href="#wirt">Preise, Einbau und Förderungen anpassen →</a>`
+ return {items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
+}
+
 function run(){
  build();gridRates=tariffWindows()||Array(24).fill(0);
  const hp=$('#hasHp').checked,wb=$('#hasWb').checked,kwp=nv('kwp')+($('#hasPv').checked?nv('exPv'):0),cap=nv('cap')+($('#hasBat').checked?nv('exBat'):0);
@@ -1806,7 +1894,7 @@ function run(){
  const K=(l,v,u,h)=>`<div class='kpi${h?' hl':''}'><div class='l'>${l}</div><div class='v'>${v}<small>${u}</small></div></div>`;
  $('#kpis').innerHTML=[K('PV-Jahresertrag',n0(r.pv),'kWh'),K('Spezifischer Ertrag',kwp?n0(r.pv/kwp):'0','kWh/kWp'),K('Gesamtverbrauch',n0(r.L),'kWh'),K('Haushalt',n0(tot.hh),'kWh'),K('Wärmepumpe',n0(hp?tot.wp:0),'kWh'),K('Wallbox',n0(wb?tot.ev:0),'kWh'),
  K('Eigenverbrauch',n0(r.self),'kWh'),K('Netzeinspeisung',n0(r.feed),'kWh'),K('Netzbezug',n0(r.grid),'kWh'),K('Autarkiegrad',n0(r.self/(r.L||1)*100),'%'),K('Eigenverbrauchsquote',r.pv?n0(r.self/r.pv*100):'0','%'),K('CO₂-Einsparung',n0((r0.grid-r.grid)*.38),'kg'),
- K('Stromkosten ohne PV',n0(c0),'€'),K('Stromkosten mit PV',n0(cp),'€'),K('Stromkosten mit Speicher',n0(cb),'€'),K('Einsparung § 14a EnWG',n0(g14),'€'),K('Gesamte Jahreskosten',n0(ct),'€',1),K('Jährliche Gesamtersparnis',n0(sav),'€',1)].join('');
+ K('Stromkosten ohne PV',n0(c0),'€'),K('Stromkosten mit PV',n0(cp),'€'),K('Stromkosten mit Speicher',n0(cb),'€'),K('Einsparung § 14a EnWG',n0(g14),'€'),K('Gesamte Jahreskosten',n0(ct),'€',1),K('Stromersparnis ggü. gleicher Last ohne PV und Speicher',n0(sav),'€',1)].join('');
  // Monatschart
  const pm=Array(12).fill(0),lm=Array(12).fill(0);let d0=0;DIM.forEach((n,m)=>{for(let i=d0*24;i<(d0+n)*24;i++){pm[m]+=ser.pv[i];lm[m]+=ser.l[i]}d0+=n});
  const mx=Math.max(1,...pm,...lm);
@@ -1827,7 +1915,8 @@ function run(){
  if(hems?.focus.plan){alt=Object.fromEntries(Object.keys(ser).map(key=>[key,new Float32Array(H)]));sim({...sys,plan:hems.focus.plan},alt)}
  $('#showPlan').hidden=!hems?.focus.compatible
  $('#housePlan').checked=!!hems?.focus.compatible
- snapshot={solar,r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life,hems,alt};$('#openPDF').hidden=true;
+ const budget=projectCosts(hp,wb,S,cost,ct,hems?.focus,life,r)
+ snapshot={budget,solar,r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life,hems,alt};$('#openPDF').hidden=true;
  const oc=(t,o,why)=>`<div class='kpi'><div class='l'>${t}</div><div class='v' style='font-size:20px'>${o.k} kWp + ${o.c} kWh</div><div class='l' style='margin-top:6px'>Investition ${n0(o.inv)} € · Autarkie ${n0(o.aut*100)} % · Nutzen ${n0(o.net)} €/Jahr${o.pay>0?' · Amortisation ca. '+o.pay.toFixed(1).replace('.',',')+' Jahre':''}</div><div class='hint'>${why}</div></div>`;
  const maxk=$$('.roof').reduce((s,x)=>s+nv('ru'+x.dataset.roof),0)*nv('eta')/100;
  $('#cO').innerHTML=`<div class='kpis' style='grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:0'>${oc('Wirtschaftlichste Lösung',eco,'Höchster jährlicher Nutzen nach Abzug der auf '+life+' Jahre verteilten Investition und der Wartung.')}${oc('Höchste Autarkie',aut,'Größter Anteil des Verbrauchs aus eigener Erzeugung, unabhängig von den Kosten.')}${oc('Geringste Investitionskosten',chp,pos.length?'Günstigste Kombination, die sich noch rechnet.':'Keine Kombination rechnet sich, daher die günstigste.')}</div><p class='hint'>Verglichen werden PV von 6 kWp bis zur Dachgrenze (maximal 20 kWp) und Speicher 0 bis 20 kWh für dein Verbrauchsprofil. Bestandsanlagen sind nicht eingerechnet. Auf deiner nutzbaren Dachfläche passen etwa ${maxk.toFixed(1).replace('.',',')} kWp. Netzentgeltvorteil und Strompreissteigerung sind enthalten.</p>`}
@@ -2275,7 +2364,7 @@ function makeReport(){
  function page(title,sub){
  pages.push('');rect(0,0,595,68,ink);text(42,43,'EnerSim',21,true,lime);text(386,41,'ENERGIEBERICHT   /   '+new Date().toLocaleDateString('de-DE'),10,true,'1 1 1')
  text(42,116,title,24,true);text(42,141,sub,11,false,mut)
- rect(42,783,511,1,light);text(42,807,'EnerSim   /   Modellrechnung mit synthetischen Wetterdaten',9,false,mut);text(504,807,pages.length+'  /  '+(4+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
+ rect(42,783,511,1,light);text(42,807,'EnerSim   /   Modellrechnung mit synthetischen Wetterdaten',9,false,mut);text(504,807,pages.length+'  /  '+(5+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
  }
  const heading=(y,s)=>text(42,y,s,15,true,green)
  function rows(y,list){list.forEach(([l,v],i)=>{let top=y+i*29;if(i%2===0)rect(42,top,511,29,light);text(53,top+19,l);text(333,top+19,v,11,true)})}
@@ -2287,7 +2376,7 @@ function makeReport(){
  tile(42,266,'Autarkiegrad',pct(r.self/(r.L||1)));tile(305,266,'Strom aus Photovoltaik',energy(r.pv))
  heading(392,'Was bedeutet das für dich?')
  para(417,'Ohne PV, Speicher und § 14a lägen deine Stromkosten beim gleichen Verbrauch und Tarif bei '+money(c0)+' pro Jahr. Mit deiner Auswahl sind es im Monatsmittel '+money(ct/12)+'. Investition und Wartung sind hier noch nicht abgezogen.')
- rows(484,[['Stromverbrauch',energy(r.L)],['Davon selbst gedeckt',energy(r.self)],['Aus dem Netz bezogen',energy(r.grid)],['Ins Netz eingespeist',energy(r.feed)]])
+ rows(484,[['Stromverbrauch',energy(r.L)],['Davon selbst gedeckt',energy(r.self)],['Aus dem Netz bezogen',energy(r.grid)],['Eigenanteil / Amortisation',money(snapshot.budget.totals.net)+' / '+snapshot.budget.term]])
  heading(645,'Tarifvergleich bei identischer Anlage')
  para(670,(dynamic||variable?'So verändert sich dein Jahrespreis gegenüber dem Festpreis mit Standardnetzentgelt.':'Du verwendest den Festpreis ohne variable Netzentgelte. Auf Seite 3 siehst du die einzelnen Kostenbestandteile.'))
  text(42,734,verdict(market+net),18,true,green)
@@ -2318,6 +2407,21 @@ function makeReport(){
  const y=490+i*61;text(42,y,l,12,true);text(337,y,o.k+' kWp PV  /  '+o.c+' kWh Speicher',11,true,green)
  text(42,y+20,'Investition '+money(o.inv)+'     /     Autarkie '+pct(o.aut)+'     /     Nutzen '+money(o.net)+' pro Jahr',10,false,mut)})
  para(688,'Der Nutzen berücksichtigt die auf '+life+' Jahre verteilten Kosten von PV und Speicher sowie '+dec(nv('wart'))+' % Wartung pro Jahr. Die Ergebnisse beruhen auf Modellprofilen. Prüfe Dachfläche, Tarife und konkrete Angebote vor einer Investition.')
+ const budget=snapshot.budget
+ page('Investition und Amortisation','Neue Komponenten in Euro   /   Einbau im Gesamtpreis enthalten')
+ const positions=[185,261,328,400,474]
+ budget.titles.forEach((v,i)=>text(positions[i],181,v,9,true,green))
+ ;[...budget.items,budget.totals].forEach((item,j)=>{
+ const y=206+j*27
+ if(j%2===0)rect(42,y-16,511,26,light)
+ text(48,y,item.label,10,true)
+ budget.keys.forEach((key,i)=>text(positions[i],y,item[key]===null?'inkl.':n0(item[key]),9,i===4))
+ })
+ heading(386,'Amortisation ab Inbetriebnahme')
+ para(410,'Mit angesetzten Zuschüssen: '+budget.term+'. Ohne Zuschüsse: '+budget.without+'.')
+ rows(441,budget.summary.filter((_,i)=>i!==1).map(([l,v])=>[l,money(v)]))
+ para(665,budget.assumption)
+ para(730,budget.notes.length?'Einbau oder Zuschüsse wurden begrenzt. Bitte die Eingaben prüfen.':budget.beyond?budget.beyond:snapshot.hems?'HEMS und Einrichtung sind als Paket im Gesamtpreis enthalten.':'Bestandsgeräte sind ohne erneute Anschaffungskosten berücksichtigt.')
  if(snapshot.hems){
  const {focus,years,rec,rows:compare,fmtPay,options}=snapshot.hems
  page('Home Energy Management','Ohne und mit '+focus.m.name+'   /   Betrachtung über '+years+' Jahre')
