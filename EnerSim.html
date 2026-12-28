@@ -650,7 +650,7 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <section id="house3" class="card cc">
 <div class="hTitle"><div><small>INTERAKTIVES MODELL</small><h3>Dein Haus im Energiefluss</h3></div>
 <div class="hBtns"><button id="hRoof">Dach schließen</button><button id="hReset">Ansicht zurücksetzen</button></div></div>
-<div class="hBtns" id="floors"><button data-level="all">Gesamtansicht</button><button data-level="eg">Erdgeschoss</button><button data-level="og">Obergeschoss</button><button data-level="garage">Garage & Technik</button></div><div id="floorNote"></div><div id="showPlan" hidden><label class="tog"><input type="checkbox" id="housePlan"> HEMS-Zeitplan im 3D-Haus anzeigen</label></div><div class="hGrid">
+<div class="hBtns" id="floors"><button data-level="all">Gesamtansicht</button><button data-level="eg">Erdgeschoss</button><button data-level="og">Obergeschoss</button><button data-level="office">Büro</button><button data-level="garage">Garage & Technik</button></div><div id="floorNote"></div><div id="showPlan" hidden><label class="tog"><input type="checkbox" id="housePlan"> HEMS-Zeitplan im 3D-Haus anzeigen</label></div><div class="hGrid">
 <div>
 <div id="hStage">
 <canvas id="hCanvas" tabindex="0" aria-label="3D-Haus. Mit Pfeiltasten drehen, mit Plus und Minus zoomen. Komponenten auch über die Liste wählen."></canvas>
@@ -736,7 +736,7 @@ const DIR=['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest']
 /* ---- Module (jeder Abschnitt ist eine eigenständige Funktion) ---- */
 const appliances=[
  ['wash','Waschmaschine',.045],['dry','Trockner',.07],['oven','Backofen',.055],
- ['fridge','Kühlschrank',.065],['tv','Fernseher',.04],['other','Übriger Haushalt',.725]
+ ['fridge','Kühlschrank',.065],['tv','Fernseher',.04],['office','Büro · PC und Monitor',.04],['other','Übriger Haushalt',.685]
 ]
 const managers=[
  {name:'evcc',url:'https://docs.evcc.io/de/features/plans/',start:150,fee:0,desc:'Lokale Ladesteuerung. Wallbox, Wärmepumpe und aktive Speichersteuerung je nach Anbindung. 150 € für ein optionales unbefristetes Sponsortoken. Je nach Gerät kann es entfallen. Rechner und Einrichtung ggf. ergänzen.'},
@@ -1467,7 +1467,7 @@ function buildAppliances(){
  const profile={
  wash:h=>h>=8&&h<18?1:0,dry:h=>h>=10&&h<21?1:0,
  oven:h=>h===12||h===13?1:h===18||h===19?1.6:0,
- fridge:()=>1,tv:h=>h>=18&&h<=23?1:h>=12?.15:0
+ office:h=>h>=8&&h<18?1:.04,fridge:()=>1,tv:h=>h>=18&&h<=23?1:h>=12?.15:0
  }
  const baseline=hh.slice()
  if(manual)hh.fill(0)
@@ -2039,7 +2039,7 @@ function migratePrices(o){
  }
  }
 }
-function load(){try{const o=JSON.parse(localStorage.getItem(SK)||'{}');migratePrices(o);delete o.priceVersion;Object.entries(o).forEach(([k,v])=>{const e=$('#'+k);if(!e)return;if(k.startsWith('model_')){populateModels(k.slice(6),v);return}if(e.type=='checkbox'){e.checked=v;e.dispatchEvent(new Event('change',{bubbles:true}))}else e.value=v});$$('[data-r]').forEach(r=>{const e=$('#'+r.dataset.r);if(e)r.value=e.value})}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(SK)||'{}');migratePrices(o);delete o.priceVersion;if(o.manualLoads&&o.annual_other&&o.annual_office==null)o.annual_office='0';Object.entries(o).forEach(([k,v])=>{const e=$('#'+k);if(!e)return;if(k.startsWith('model_')){populateModels(k.slice(6),v);return}if(e.type=='checkbox'){e.checked=v;e.dispatchEvent(new Event('change',{bubbles:true}))}else e.value=v});$$('[data-r]').forEach(r=>{const e=$('#'+r.dataset.r);if(e)r.value=e.value})}catch(e){}}
 const DEMO={lat:49.0134,lng:12.1016,wohn:160,rf1:100,ru1:75,kwh:4500,preis:0.32,kwp:12,cap:10,heat:14000,jaz:3.5,hpP:6,nev:1,km:15000,evc:20};
 $('#demo').onclick=()=>{for(const key of hwKeys){$('#brand_'+key).selectedIndex=0;populateModels(key)}$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
 $('#reset').onclick=()=>{try{localStorage.removeItem(SK)}catch(e){}location.reload()};
@@ -2052,7 +2052,7 @@ function createEnergyHouse(T){
  const V=(...a)=>new T.Vector3(...a),ray=new T.Raycaster(),clock=$('#hHour')
  const colors={pv:0xadfa6e,use:0x57edff,grid:0xffbb56,bat:0xcd9bff}
  const night=0x102632,steel=0x426071,white=0xe6eee9,oak=0xd6a373,glass=0x19516b,teal=0x27bbab
- const names={house:'Gesamtes Haus',grid:'VNB · Stromnetz',meter:'Zähler am Netzanschluss',pv:'Photovoltaik',inv:'Wechselrichter',bat:'Batteriespeicher',hp:'Wärmepumpe',charger:'Ladesäule',car:'Elektroauto',wash:'Waschmaschine',dry:'Trockner',oven:'Backofen',fridge:'Kühlschrank',tv:'Fernseher',other:'Übriger Haushalt'}
+ const names={house:'Gesamtes Haus',grid:'VNB · Stromnetz',meter:'Zähler am Netzanschluss',pv:'Photovoltaik',inv:'Wechselrichter',bat:'Batteriespeicher',hp:'Wärmepumpe',charger:'Ladesäule',car:'Elektroauto',wash:'Waschmaschine',dry:'Trockner',oven:'Backofen',fridge:'Kühlschrank',tv:'Fernseher',office:'Büro · PC und Monitor',other:'Übriger Haushalt'}
  pick.innerHTML=Object.entries(names).map(([id,n])=>'<option value="'+id+'">'+n+'</option>').join('')
  const group=parent=>{const g=new T.Group();parent.add(g);return g}
  const root=group(scene),roof=group(root),rotor=group(root),devices={},targets=[],paths=[],materials=new Map(),cube=new T.BoxGeometry(),ball=new T.SphereGeometry(1,10,7),cyl=new T.CylinderGeometry(1,1,1,20)
@@ -2073,7 +2073,7 @@ function createEnergyHouse(T){
  const sun=new T.DirectionalLight(0xfff0d8,2.1);sun.position.set(6,12,8);scene.add(sun)
  const fill=new T.DirectionalLight(0x99dfff,1);fill.position.set(-6,4,-5);scene.add(fill)
  const base=group(root),up=group(root),outside=group(root),garageRoof=group(outside)
- const gap=5.75,storey=3.12
+ const gap=7.6,storey=3.12
  let floor='all'
  up.position.y=gap
  const walls=[]
@@ -2089,72 +2089,182 @@ function createEnergyHouse(T){
  box('',x,1.62,z+.09,.07,1.43,.05,white,g)
  box('',x,.83,z+.06,width+.18,.1,.26,oak,g)
  }
- box('',2.6,-.51,0,24,.56,8.9,0x12313e,outside)
- box('',2.6,-.2,0,23.9,.12,8.8,0x44796c,outside)
- for(let i=0;i<6;i++)box('',6.68,-.1,-3+i*1.29,.87,.09,1.15,0x91aaa2,outside)
+ // Square footprint with a stair opening in the upper slab.
+ box('',2.6,-.51,0,24,.56,14.4,0x102733,outside)
+ box('',2.6,-.2,0,23.9,.12,14.3,0x467566,outside)
+ for(let i=0;i<11;i++)box('',6.68,-.1,-5.95+i*1.2,.9,.09,1.08,0xa0b2aa,outside)
+ function plant(parent,x,z,size=1){
+ const pot=group(parent);pot.position.set(x,.1,z);pot.scale.setScalar(size)
+ round('',0,.28,0,.32,.54,0xe4d8c6,'y',pot)
+ for(let i=0;i<9;i++){
+ const a=i*2.4
+ const leaf=mesh('',ball,i%2?0x318665:0x74ac6c,Math.sin(a)*.23,.96+i*.036,Math.cos(a)*.23,.135,.62,.155,pot)
+ leaf.rotation.set(Math.cos(a)*.55,0,-Math.sin(a)*.55)
+ }
+ }
+ const rooms={
+ kitchenRoom:['Küche','eg',-3.68,-3],hallRoom:['Diele und Treppe','eg',2.2,-3],
+ diningRoom:['Esszimmer','eg',-3,3],livingRoom:['Wohnzimmer','eg',3,3],
+ bedRoom:['Schlafzimmer','og',-3.68,-3],washRoom:['Waschküche','og',.14,-3],
+ bathRoom:['Bad','og',2.94,-3],readingRoom:['Lesezimmer','og',3,3]
+ }
+ for(const [key,[name]] of Object.entries(rooms))names[key]=name
+ const rearRooms=group(up);rearRooms.position.z=-2.54
  for(const p of [base,up]){
- box('',-.95,-.055,0,10.3,.2,6.8,0xb7c7c1,p)
- box('',5.96,-.055,0,.18,.2,6.8,0xb7c7c1,p)
- box('',5.05,-.055,2.46,1.74,.2,1.88,0xb7c7c1,p)
- for(let i=0;i<16;i++)box('',-.9,.058,-3.14+i*.414,10.06,.04,.405,i%2?0xc39570:0xcfa77e,p)
- const back=wall(p,0,-3.33,12,.16,0,-1)
- windowAt(back,-4.05,-3.21,2.45);windowAt(back,1.13,-3.21,2.22)
- wall(p,-6,0,.15,6.7,-1,0);wall(p,6,0,.15,6.7,1,0)
- const front=wall(p,0,3.33,12,.15,0,1)
- for(let x of p===base?[-4,1.17]:[-4,-.2,3.6]){
- box('',x,1.64,3.43,2.44,1.55,.09,steel,front)
- box('',x,1.64,3.49,2.3,1.41,.05,glass,front)
- box('',x,1.64,3.53,.08,1.5,.04,white,front)
+ box('',-.95,-.055,0,10.3,.2,12,0xb7c7c1,p)
+ box('',5.96,-.055,0,.18,.2,12,0xb7c7c1,p)
+ box('',5.05,-.055,2.46,1.74,.2,7.08,0xb7c7c1,p)
+ if(p===base)box('',5.05,-.055,-3.54,1.74,.2,4.92,0xb7c7c1,p)
+ for(let i=0;i<30;i++){
+ const wide=p===base||i>=12
+ box('',wide?0:-.91,.058,-5.8+i*.4,wide?11.92:10.1,.04,.392,[0xd6ac84,0xdab591,0xd2a77e][i%3],p)
  }
+ const back=wall(p,0,-5.92,12,.16,0,-1)
+ windowAt(back,-4,-5.81,2.65);windowAt(back,2.84,-5.81,2.1)
+ for(const sign of [-1,1]){
+ const flank=wall(p,sign*5.92,0,.16,12,sign,0)
+ for(const z of [-3.6,2.95]){
+ box('',sign*6.02,1.55,z,.08,2.12,3.8,night,flank)
+ box('',sign*6.07,1.55,z,.045,1.97,3.61,glass,flank)
+ box('',sign*6.1,1.55,z,.05,2,.07,steel,flank)
+ }
+ }
+ const face=wall(p,0,5.92,12,.16,0,1)
+ for(const x of [-3.36,1.47]){
+ box('',x,1.47,6.03,4.32,2.54,.08,night,face)
+ for(const dx of [-1.04,1.04])box('',x+dx,1.47,6.09,2.02,2.34,.04,p===up&&x>0?0xc99b68:0x326075,face)
+ }
+ for(let i=0;i<12;i++)box('',3.95+i*.17,1.5,6.05,.105,2.93,.19,oak,face)
  if(p===base){
- box('',4.39,1.27,3.45,1.6,2.61,.14,0x76513a,front)
- for(let i=0;i<6;i++)box('',4.39,.26+i*.41,3.538,1.45,.38,.06,oak,front)
- box('',4.02,1.73,3.59,.23,1.29,.04,glass,front)
- box('',4.86,1.27,3.6,.06,.55,.09,night,front)
- box('',4.39,2.7,3.8,2.29,.1,.97,steel,front).userData.awning=true
+ box('',4.75,1.3,6.19,1.35,2.55,.09,night,face)
+ box('',5.14,1.3,6.25,.04,1.07,.05,0xf1bc79,face)
  }
- for(let x of [-5.98,5.98])box('',x,1.48,3.33,.16,2.98,.16,0x476772,front)
+ box('',0,2.95,6.17,12.42,.2,.7,night,face).userData.awning=true
+ box('',0,2.835,6.36,11.88,.035,.04,0xffd998,face,false).userData.awning=true
+ for(const [x,w] of [[-4.1,3.6],[.02,1.55],[3.17,1.68]]){
+ const partition=wall(p,x,0,w,.14,0,0)
+ partition.userData.partition=true
  }
- function divide(p,x){
- wall(p,x,-1.47,.14,3.69,1,0)
- wall(p,x,2.57,.14,1.38,1,0)
- box('',x,2.71,1.12,.14,.42,1.56,0xe7ded1,p)
+ for(const z of [1.32,4.85])wall(p,0,z,.14,z<2?2.5:2.08,1,0).userData.partition=true
+ plant(p,5.24,4.97,1.14)
  }
- divide(base,-1.38)
- // Front landing connects each upstairs doorway to the staircase.
- for(const x of [-1.38,1.66])wall(up,x,-.8,.14,5.02,1,0)
- for(const [x,w] of [[-4.36,3.2],[-1.28,.97],[1.2,1.41],[3.54,1.22]]){
- box('',x,.54,1.74,w,1.03,.12,0xd7e3dc,up)
- box('',x,1.075,1.74,w,.055,.15,oak,up)
+ wall(base,-1.38,-3.97,.14,3.78,1,0)
+ for(const x of [-1.38,1.66])wall(up,x,-3.39,.14,5,1,0)
+ for(let i=0;i<13;i++)box('',5.04,.15+i*.239,-5.46+i*.355,1.56,.21,.38,oak,base)
+ box('',4.16,.52,-3.31,.13,.98,4.6,0x4a7476,up)
+ box('',4.16,1.05,-3.31,.17,.1,4.6,oak,up)
+ for(let i=0;i<12;i++)box('',5.04,-.06-i*.2,-1.23-i*.355,1.56,.18,.36,i%2?0xa97a54:oak,up).userData.landing=true
+ // Exterior terrace and balcony retract when the rooms are open.
+ const terrace=group(outside)
+ for(const x of [-4.62,-2.36,-.1,2.16,4.42])box('',x,.016,6.52,2.22,.14,1.02,0xaab5ae,terrace)
+ for(const x of [-4.25,1.75]){
+ box('',x,.32,6.53,2.54,.48,.68,0x263e43,terrace)
+ for(let i=0;i<6;i++)mesh('',ball,i%2?0x4e9060:0x72a964,x-1+i*.4,.66,6.53,.34,.32+i%3*.08,.31,terrace)
  }
- box('',-.92,.108,2.51,9.96,.07,1.39,0xd0a47d,up)
- for(let i=0;i<7;i++)box('',5.05,-.09-i*.235,1.33-i*.355,1.62,.18,.36,oak,up).userData.landing=true
- for(let i=0;i<13;i++)box('',5.07,.15+i*.239,-2.93+i*.355,1.6,.21,.38,oak,base)
- box('',4.16,.52,-.72,.13,.98,4.6,0x4a7476,up)
- box('',4.16,1.05,-.72,.17,.1,4.6,oak,up)
+ box('',-1,3.04,6.56,9.43,.17,1.5,night,terrace)
+ for(let i=0;i<5;i++){
+ const x=-4.76+i*1.88
+ const pane=box('',x,3.64,7.27,1.85,.94,.045,0x699899,terrace)
+ pane.material=pane.material.clone();pane.material.transparent=true;pane.material.opacity=.4
+ }
+ box('',-1,4.14,7.27,9.48,.055,.085,steel,terrace)
+ for(let i=0;i<=5;i++)box('',-5.7+i*1.88,3.62,7.27,.048,1.04,.05,night,terrace)
+ // Front dining room and a low sideboard.
+ box('',-3,.102,3,4.6,.035,3.82,0xabbeb1,base)
+ box('',-3,1.01,3,2.06,.14,3.24,0xf4eee1,base)
+ for(const z of [2,4])round('',-3,.54,z,.32,.94,0x75543b,'y',base)
+ for(const side of [-1,1])for(const z of [1.98,3.05,4.12]){
+ box('',-3+side*1.36,.55,z,.76,.22,.79,0x285e63,base)
+ box('',-3+side*1.69,.88,z,.14,.78,.79,0x285e63,base)
+ box('',-3+side*1.36,.31,z,.46,.43,.48,night,base)
+ round('',-3+side*.61,1.1,z,.257,.034,white,'y',base)
+ }
+ round('',-3,1.29,3,.18,.4,0x348b81,'y',base)
+ plant(base,-5.27,5.11)
+ box('',1.52,.56,-4.95,4.31,.96,.93,0x80563c,base)
+ box('',1.52,1.09,-4.95,4.45,.12,1,white,base)
+ for(let i=0;i<18;i++)box('',-.48+i*.23,.61,-4.46,.092,.8,.04,oak,base)
+ plant(base,.05,-3.44,1.3)
  // Bedroom with paired bedside tables.
- box('',-3.68,.12,-.17,3.84,.07,4.65,0x638d86,up)
- box('',-3.68,.46,-.73,3.01,.57,4.05,0x765741,up)
- box('',-3.68,.87,-2.8,3.08,1.43,.19,oak,up)
- box('',-3.68,.87,-.72,2.98,.3,3.93,white,up)
- box('',-3.68,1.07,-.13,3.05,.17,2.8,0x49878b,up)
- box('',-3.68,1.17,.82,3.06,.08,.51,0xe5ac61,up)
+ box('',-3.68,.12,-.17,3.84,.07,4.65,0x638d86,rearRooms)
+ box('',-3.68,.46,-.73,3.01,.57,4.05,0x765741,rearRooms)
+ box('',-3.68,.87,-2.8,3.08,1.43,.19,oak,rearRooms)
+ box('',-3.68,.87,-.72,2.98,.3,3.93,white,rearRooms)
+ box('',-3.68,1.07,-.13,3.05,.17,2.8,0x49878b,rearRooms)
+ box('',-3.68,1.17,.82,3.06,.08,.51,0xe5ac61,rearRooms)
  for(let sign of [-1,1]){
- box('',-3.68+sign*.71,1.15,-2.1,1.28,.22,.74,0xfff8de,up)
+ box('',-3.68+sign*.71,1.15,-2.1,1.28,.22,.74,0xfff8de,rearRooms)
  const x=-3.68+sign*1.91
- box('',x,.46,-2.23,.67,.82,.8,oak,up)
- round('',x,1.1,-2.23,.05,.48,steel,'y',up);round('',x,1.4,-2.23,.26,.38,0xffdd94,'y',up)
+ box('',x,.46,-2.23,.67,.82,.8,oak,rearRooms)
+ round('',x,1.1,-2.23,.05,.48,steel,'y',rearRooms);round('',x,1.4,-2.23,.26,.38,0xffdd94,'y',rearRooms)
  }
  // Tiled bathroom, tub and vanity.
- box('',2.94,.09,-.04,2.34,.07,6.42,0x8db5b8,up)
- box('',2.91,.54,-1.56,1.7,.83,2.92,white,up)
- box('',2.91,.97,-1.56,1.4,.035,2.58,0x6bb2c4,up)
- box('',3.65,.62,.86,.75,1,1.29,oak,up)
- box('',3.65,1.16,.86,.86,.11,1.34,white,up)
- round('',3.65,1.22,.86,.3,.06,0x67929c,'y',up)
- box('',.14,.093,-.07,2.85,.06,6.49,0xaabebf,up)
- box('',.09,1.45,-1.87,2.75,.11,1.42,oak,up)
- for(let i=0;i<3;i++)box('',.77,1.58+.14*i,-1.86,.75,.13,.58,i%2?white:teal,up)
+ box('',2.94,.09,-.04,2.34,.07,6.42,0x8db5b8,rearRooms)
+ box('',2.91,.54,-1.56,1.7,.83,2.92,white,rearRooms)
+ box('',2.91,.97,-1.56,1.4,.035,2.58,0x6bb2c4,rearRooms)
+ box('',3.65,.62,.86,.75,1,1.29,oak,rearRooms)
+ box('',3.65,1.16,.86,.86,.11,1.34,white,rearRooms)
+ round('',3.65,1.22,.86,.3,.06,0x67929c,'y',rearRooms)
+ box('',.14,.093,-.07,2.85,.06,6.49,0xaabebf,rearRooms)
+ box('',.09,1.45,-1.87,2.75,.11,1.42,oak,rearRooms)
+ for(let i=0;i<3;i++)box('',.77,1.58+.14*i,-1.86,.75,.13,.58,i%2?white:teal,rearRooms)
+ // Study with a scaled rendering of the landing page on the display.
+ const studyWall=group(up)
+ box('',-3.98,1.48,.04,3.8,2.88,.18,0x243b3d,studyWall)
+ for(let i=0;i<24;i++)box('',-5.77+i*.151,1.48,.156,.085,2.85,.064,0x97633f,studyWall)
+ box('',-1.42,1.48,.04,1.34,2.88,.17,0x26464a,studyWall)
+ for(const y of [1.32,2.13]){
+ box('',-1.39,y,.34,1.19,.079,.55,oak,studyWall)
+ box('',-1.39,y-.055,.57,1.08,.026,.03,0xffdb94,studyWall,false)
+ for(let i=0;i<5;i++)box('',-1.69+i*.146,y+.272,.35,.128,.462,.29,[teal,white,night,oak,0xdd8851][i],studyWall)
+ }
+ const study=group(up);study.position.set(-3,0,2.12)
+ const desk=(x,y,z,w,h,d,c)=>box('office',x,y,z,w,h,d,c,study)
+ box('',0,.116,.94,4.75,.06,4.34,0x719997,study)
+ desk(0,1.04,0,4,.15,1.63,0xa87249)
+ for(const x of [-1.74,1.74])desk(x,.56,0,.19,.94,1.46,night)
+ desk(0,1.15,-.4,1.12,.07,.55,steel);desk(0,1.46,-.44,.15,.63,.1,steel)
+ desk(0,2.05,-.4,2.98,1.65,.116,0x061117)
+ desk(-.1,1.14,.42,1.42,.055,.48,night)
+ for(let i=0;i<4;i++)desk(-.1,1.17,.27+i*.09,1.26,.012,.034,steel)
+ mesh('office',ball,white,.99,1.17,.41,.13,.066,.18,study)
+ const display=document.createElement('canvas');display.width=960;display.height=520
+ const pen=display.getContext('2d')
+ pen.fillStyle='#071317';pen.fillRect(0,0,960,520)
+ const words=(v,x,y,size,c)=>{pen.font='bold '+size+'px system-ui';pen.fillStyle=c;pen.fillText(v,x,y)}
+ words('EnerSim',36,58,40,'#f2faf8')
+ words('ENERGIESIMULATION FÜR DEIN ZUHAUSE',36,145,17,'#acfa68')
+ words('Strom, Wärme',36,216,54,'#ffffff');words('und Mobilität.',36,277,54,'#ffffff')
+ words('Ein System.',36,338,54,'#acfa68')
+ pen.fillStyle='#acfa68';pen.beginPath();pen.roundRect(36,396,270,66,33);pen.fill()
+ words('System planen →',58,440,26,'#071916')
+ const texture=new T.CanvasTexture(display);texture.colorSpace=T.SRGBColorSpace
+ const monitor=mesh('office',new T.PlaneGeometry(2.84,1.53),0xffffff,0,2.05,-.337,1,1,1,study,false)
+ monitor.material=new T.MeshBasicMaterial({map:texture})
+ let screenPixels
+ const illustration=new Image(),art=$('#intro .scene').cloneNode(true)
+ art.setAttribute('xmlns','http://www.w3.org/2000/svg');art.setAttribute('width','600');art.setAttribute('height','490')
+ function refreshScreen(){
+ texture.needsUpdate=true
+ if(!renderer)screenPixels=new Uint32Array(pen.getImageData(0,0,960,520).data.buffer)
+ request()
+ }
+ illustration.onload=()=>{pen.drawImage(illustration,425,57,531,434);refreshScreen()}
+ illustration.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(art))
+ if(!renderer)screenPixels=new Uint32Array(pen.getImageData(0,0,960,520).data.buffer)
+ round('office',.68,.22,1.8,.51,.1,night,'y',study)
+ round('office',.68,.46,1.8,.075,.49,steel,'y',study)
+ desk(.68,.75,1.8,1.11,.22,1.02,0x253d4a)
+ desk(.68,1.24,2.25,1.07,1.13,.19,0x253d4a).rotation.x=.12
+ for(const x of [.12,1.24])desk(x,1,1.8,.11,.14,.74,night)
+ plant(up,-5.39,4.75,1.22)
+ // Reading area across the landing.
+ box('',2.91,.12,2.82,4.22,.065,3.9,0xc0ad98,up)
+ box('',2.93,.51,1.38,3.62,.68,1.21,0xd77d4e,up)
+ box('',2.93,.98,.85,3.62,1.05,.29,0xb9613a,up)
+ for(let i=0;i<3;i++)box('',1.75+i*1.18,.88,1.45,1.14,.2,1.03,0xe39060,up)
+ round('',2.94,.61,3.22,.92,.11,oak,'y',up);round('',2.94,.34,3.22,.43,.55,steel,'y',up)
+ for(let i=0;i<3;i++)box('',2.84,.71+i*.07,3.2,.56,.066,.44,[teal,white,night][i],up).rotation.y=i*.31
  // Detached garage and adjacent plant room.
  box('',10.96,-.035,0,7.22,.28,6.87,0x82959a,outside)
  wall(outside,10.95,-3.34,7.2,.17,0,-1,2.85)
@@ -2167,13 +2277,13 @@ function createEnergyHouse(T){
  // Pitched roof with photovoltaic array and ridge.
  const rear=group(roof),frontRoof=group(roof)
  for(const [g,sign] of [[rear,-1],[frontRoof,1]]){
- g.position.set(0,1.02,sign*1.86);g.rotation.x=sign*.49
- box('',0,0,0,12.85,.2,4.25,0x233d4b,g)
- for(let i=0;i<25;i++)box('',-6+i*.5,.111,0,.04,.045,4.24,0x395968,g)
+ g.position.set(0,1.02,sign*3.24);g.rotation.x=sign*.302
+ box('',0,0,0,12.85,.2,6.82,0x233d4b,g)
+ for(let i=0;i<25;i++)box('',-6+i*.5,.111,0,.04,.045,6.81,0x395968,g)
  }
  box('',0,2.04,0,12.9,.18,.19,steel,roof)
  for(let sign of [-1,1])for(let i=0;i<25;i++){
- box('',sign*5.98,.04+i*.078,0,.145,.081,6.75*(1-i/25),0xd7e3dc,roof)
+ box('',sign*5.98,.04+i*.078,0,.145,.081,11.94*(1-i/25),0xd7e3dc,roof)
  }
  const panels=group(frontRoof);panels.position.y=.12
  for(let i=0;i<10;i++)for(let j=0;j<3;j++){
@@ -2195,12 +2305,12 @@ function createEnergyHouse(T){
  box('fridge',-2.27,1.1,-2.58,1.02,2.1,1.12,white);box('fridge',-2.27,.77,-2,1.01,.04,.04,night);box('fridge',-2.62,1.41,-1.98,.045,.72,.07,steel)
  box('',-4.15,.55,-.84,2.37,1,.76,0x628983);box('',-4.15,1.09,-.84,2.55,.12,.92,oak)
  for(let x of [-5.08,-3.24]){round('',x,.66,-.02,.27,.11,oak,'y');round('',x,.34,-.02,.055,.62,night,'y')}
- moveNew(start,base,0,0,.62)
+ moveNew(start,base,0,0,-2.14)
  start=root.children.length
  for(let [id,x] of [['wash',-.96],['dry',.13]]){
  box(id,x,.71,-2.48,1.01,1.22,1.14,white);round(id,x,.66,-1.89,.38,.09,steel);round(id,x,.66,-1.83,.29,.06,id==='wash'?glass:night);box(id,x,1.13,-1.89,.45,.12,.04,night);round(id,x+.34,1.13,-1.89,.07,.07,teal)
  }
- moveNew(start,up,.49,.04,.57)
+ moveNew(start,up,.49,.04,-1.97)
  start=root.children.length
  box('inv',1.25,1.5,-2.83,.91,1.22,.55,white);box('inv',1.25,1.47,-2.53,.61,.32,.06,night);box('inv',1.25,1.48,-2.49,.38,.08,.04,colors.pv,root,false)
  for(let i=0;i<4;i++)box('bat',1.23,.32+i*.41,-.81,1.05,.39,.83,white)
@@ -2224,10 +2334,10 @@ function createEnergyHouse(T){
  box('tv',x,1.27,-.32,.01,.07,1.04,0x6bbec9,screen)
  }
  for(let z of [1,2.52])box('',-4.05,.81,z,.36,.25,.49,0xffbb74).rotation.z=-.42
- moveNew(start,base,4.1,0,-1.25)
+ moveNew(start,base,4.86,.04,1.05)
  start=root.children.length
- for(let x of [-5.47,-5.17])round('',x,1.21,-2.73,.093,.26,steel,'y')
- for(let [x,z] of [[-5.38,2.51],[3.3,-2.61]]){
+ for(let x of [-5.47,-5.17])round('',x,1.21,-4.87,.093,.26,steel,'y')
+ for(let [x,z] of [[-5.38,-.72],[3.3,-3.22]]){
  round('',x,.33,z,.24,.55,0xd18c60,'y')
  for(let i=0;i<7;i++){const a=i*6.28/7;const leaf=mesh('',ball,i%2?0x39885c:0x79ae54,x+.15*Math.sin(a),.9,z+.15*Math.cos(a),.115,.49,.108);leaf.rotation.z=-Math.sin(a)*.59;leaf.rotation.x=Math.cos(a)*.59}
  }
@@ -2327,18 +2437,19 @@ function createEnergyHouse(T){
  const dots=Array.from({length:Math.ceil(line.getLength()/1.25)},()=>mesh('',ball,c,0,0,0,.079,.079,.079,root,false))
  p.add(tube,...dots);tube.material=tube.material.clone();paths.push({key,line,tube,dots,segment})
  }
- route('grid',colors.grid,[[-8.15,3.8,2.71],[-8.15,.25,2.71],[-6.51,.25,2.71],[-6.51,1.1,2.93],[-6.51,.23,3.06],[-6.51,.23,3.76],[7.05,.23,3.76],[7.05,.23,-1.66],junction])
- route('solar',colors.pv,[[5.32,gap+6.03,2.82],[6.38,gap+6.03,2.82],[6.38,1.28,2.82],[6.38,1.28,-2.14],inverter,junction])
+ route('grid',colors.grid,[[-8.15,3.8,2.71],[-8.15,.25,2.71],[-6.51,.25,2.71],[-6.51,1.1,2.93],[-6.51,.23,3.06],[-6.51,.23,6.47],[7.05,.23,6.47],[7.05,.23,-1.66],junction])
+ route('solar',colors.pv,[[5.32,gap+7.61,4.34],[6.38,gap+7.61,4.34],[6.38,1.28,4.34],[6.38,1.28,-2.14],inverter,junction])
  route('mains',colors.use,[junction,[5.97,.24,-1.66]],outside,'riser')
  route('battery',colors.bat,[junction,[8.69,.31,.52]])
- route('heat',colors.use,[junction,[6.84,.24,-1.66],[6.84,.24,-3.72],[-7.68,.24,-3.72],[-7.68,.24,-1.73]])
+ route('heat',colors.use,[junction,[6.84,.24,-1.66],[6.84,.24,-6.32],[-7.68,.24,-6.32],[-7.68,.24,-1.73]])
  route('ev',colors.use,[junction,[10.81,.24,-1.66],[10.81,1.52,-1.34],[11,.55,-1.22],[11.57,1,-1.03]])
- route('living',colors.use,[[5.97,.24,-1.66],[5.53,.24,-1.66],[5.53,.24,.63],[3.67,.24,.63]],base)
- route('kitchen',colors.use,[[5.97,.24,-1.66],[4,.3,-1.66],[4,.3,2.64],[-4.18,.3,2.64],[-4.18,.3,.25],[-2.25,.3,.25],[-2.25,.3,-1.41]],base)
+ route('living',colors.use,[[5.97,.24,-1.66],[5.53,.24,-1.66],[5.53,.24,2.87],[4.46,.24,2.87]],base)
+ route('kitchen',colors.use,[[5.97,.24,-1.66],[4,.3,-1.66],[-4.18,.3,-1.66],[-4.18,.3,-2.56],[-2.25,.3,-2.56],[-2.25,.3,-4.17]],base)
  route('laundry',colors.use,[[8.69,.32-gap,-1.66],[6.27,.32-gap,-1.66],[6.27,.25,-1.66],[6.27,.25,-.95]],up,'riser')
  route('laundry',colors.use,[[6.27,.25,-.95],[.62,.25,-.95],[-.47,.25,-.95]],up)
+ route('office',colors.use,[[.62,.25,-.95],[.62,.25,.35],[-3,.25,.35],[-3,.25,1.65],[-3,1.2,1.65]],up)
  const indicators={}
- for(const [id,x,y,z] of [['tv',3.7,2.14,.57],['fridge',-2.27,2.31,-1.96],['wash',-.47,1.46,-1.91],['dry',.62,1.46,-1.91],['oven',-4.18,1.24,-.22]]){
+ for(const [id,x,y,z] of [['tv',4.46,2.18,2.87],['fridge',-2.27,2.31,-4.72],['wash',-.47,1.46,-4.45],['dry',.62,1.46,-4.45],['oven',-4.18,1.24,-2.98]]){
  indicators[id]=mesh(id,ball,colors.use,x,y,z,.07,.07,.07,['wash','dry'].includes(id)?up:base,false)
  }
  function showDeviceHour(){
@@ -2363,7 +2474,7 @@ function createEnergyHouse(T){
  const [label,value,desc]=info[id]||['Stromverbrauch',device.annual,(tot.hh?100*device.annual/tot.hh:0).toLocaleString('de-DE',{maximumFractionDigits:1})+' % von '+kwh(tot.hh)+' Haushaltsstrom.']
  $('#hData').innerHTML='<small>JAHRESWERT'+(device?(device.own?' · EINGABE':' · SCHÄTZUNG'):'')+'</small><p><b>'+names[id]+'</b><br>'+label+'</p><strong>'+kwh(value)+'</strong><p>'+desc+'</p>'
  if(device){$('#hData').insertAdjacentHTML('beforeend','<b id="deviceHour"></b>');showDeviceHour()}
- for(const obj of targets)if(obj.material.emissive)obj.material.emissive.setHex(obj.userData.id!==id?0:id==='car'?(obj.material.color.getHex()===paint?0x064575:0):0x30651b)
+ for(const obj of targets)if(obj.material.emissive)obj.material.emissive.setHex(obj.userData.id!==id?0:id==='office'?0x021210:id==='car'?(obj.material.color.getHex()===paint?0x064575:0):0x30651b)
  dirty=true
  }
  function hourly(){
@@ -2373,7 +2484,7 @@ function createEnergyHouse(T){
  const loads=tot.devices
  for(const [id,marker] of Object.entries(indicators))marker.visible=loads[id].hours[j]>0
  showDeviceHour()
- detail={mains:hh[j],grid,battery,solar:series.pv[i],heat:plan?plan.heat[i]:data.hp?wp[j]:0,ev:plan?plan.car[i]:data.wb?ev[j]:0,living:loads.tv.hours[j],laundry:loads.wash.hours[j]+loads.dry.hours[j],kitchen:loads.fridge.hours[j]+loads.oven.hours[j]}
+ detail={mains:hh[j],grid,battery,solar:series.pv[i],heat:plan?plan.heat[i]:data.hp?wp[j]:0,ev:plan?plan.car[i]:data.wb?ev[j]:0,office:loads.office.hours[j],living:loads.tv.hours[j],laundry:loads.wash.hours[j]+loads.dry.hours[j],kitchen:loads.fridge.hours[j]+loads.oven.hours[j]}
  $('#hTime').textContent=new Date(2025,0,d+1).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+String(civilHour[i]).padStart(2,'0')+':00'
  $('#hStats').innerHTML=['PV '+kw(detail.solar),'Bedarf '+kw(series.l[i]),'Abgeregelt '+kw(series.cut[i]),(grid<0?'Einspeisung ':'Netzbezug ')+kw(Math.abs(grid)),(battery<0?'Entladen ':'Laden ')+kw(Math.abs(battery))].map(s=>'<span>'+s+'</span>').join('')
  paths.forEach(p=>{p.rate=detail[p.key];const active=Math.abs(p.rate)>.00001;p.tube.material.color.setHex(active?colors[p.key==='solar'?'pv':p.key==='grid'?'grid':p.key==='battery'?'bat':'use']:0x476267);p.tube.material.color.multiplyScalar(active?.43:.45);p.dots.forEach((m,k)=>{m.visible=active&&p.tube.visible;m.position.copy(p.line.getPoint(k/p.dots.length))})})
@@ -2381,30 +2492,31 @@ function createEnergyHouse(T){
  }
  function view(){
  const ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight)||1
- const whole=floor==='all',top=floor==='og',side=floor==='garage'
- const half=(whole?Math.max(open?8.32:6.95,13.55/ratio):side?Math.max(5.3,5.75/ratio):Math.max(5.55,7.85/ratio))/zoom
+ const room=rooms[floor],activeLevel=room?room[1]:floor
+ const whole=floor==='all',studyView=floor==='office',top=activeLevel==='og'||studyView,side=floor==='garage'
+ const half=(whole?Math.max(open?11.2:8.4,14.4/ratio):side?Math.max(5.3,5.75/ratio):room?Math.max(4.32,4.35/ratio):studyView?Math.max(2.83,3.3/ratio):Math.max(8.15,8.35/ratio))/zoom
  cam.left=-half*ratio;cam.right=half*ratio;cam.top=half;cam.bottom=-half
- const center=whole?V(2.6,open?6.08:3.72,0):V(side?11:0,top?gap+1.05:1.04,0)
+ const center=whole?V(2.6,open?8.12:3.72,0):room?V(room[2],(top?gap:0)+1.03,room[3]):studyView?V(-3,gap+1.53,2.48):V(side?11:0,top?gap+1.05:1.04,0)
  cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(36).add(center)
  cam.lookAt(center);cam.updateProjectionMatrix();cam.updateMatrixWorld()
- base.visible=whole||floor==='eg';up.visible=whole||top;outside.visible=whole||side
+ base.visible=whole||activeLevel==='eg';up.visible=whole||top;outside.visible=whole||side
  const lift=open?gap:storey
  up.position.y=lift;for(const m of up.children)if(m.userData.landing)m.visible=top
- roof.visible=whole;roof.position.y=lift+(open?5.36:2.99)
- garageRoof.visible=!open
+ roof.visible=whole;roof.position.y=lift+(open?7.04:2.99)
+ garageRoof.visible=!open;terrace.visible=!open;studyWall.visible=studyView&&Math.cos(az)>.15
  for(const {g,a,b} of walls){
  const x=g.children[0].position.x;for(const m of g.children)if(m.userData.awning)m.visible=!open
- const partition=a&&[-1.38,1.66,10.06].includes(x)
- g.scale.y=!open?1:partition?.52:b?(b*Math.cos(az)>0?.045:1):.16
+ const partition=g.userData.partition||a&&[-1.38,1.66,10.06].includes(x)
+ g.scale.y=!open?1:partition?.32:b?(b*Math.cos(az)>0?.045:1):.16
  }
  for(const p of paths){
- const show=open&&(whole||side&&['battery','ev'].includes(p.key)||top&&p.key==='laundry'&&p.segment!=='riser'||floor==='eg'&&['living','kitchen'].includes(p.key))
+ const show=open&&(whole||side&&['battery','ev'].includes(p.key)||top&&['laundry','office'].includes(p.key)&&p.segment!=='riser'||activeLevel==='eg'&&['living','kitchen'].includes(p.key))
  p.tube.visible=show;p.dots.forEach(m=>m.visible=show&&Math.abs(p.rate)>.00001)
  }
  $('#hRoof').textContent=open?'Außenansicht':'Haus öffnen'
  $('#hRoof').hidden=!whole
- $$('#floors button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===floor)))
- $('#floorNote').textContent=({all:open?'Schnittansicht mit angehobenem Obergeschoss und separater Garage.':'Außenansicht mit Satteldach und Solaranlage.',eg:'Erdgeschoss · Küche und Wohnzimmer mit Treppe',og:'Obergeschoss · Schlafzimmer, Waschküche und Bad',garage:'Nebengebäude · Technikraum und Stellplatz mit Ladesäule'})[floor]
+ $$('#floors button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===activeLevel)))
+ $('#floorNote').textContent=room?room[0]+' · Zurück über die Etagenwahl':({all:open?'Raum für die Nahansicht antippen oder ein Gerät für seinen Verbrauch auswählen.':'Außenansicht mit Satteldach und Solaranlage.',eg:'Erdgeschoss · Küche und Diele hinten, Esszimmer und Wohnzimmer vorne',og:'Obergeschoss · Schlafzimmer, Waschküche und Bad hinten, Büro und Lesezimmer vorne',office:'Büro · PC und Monitor für den Jahresverbrauch auswählen',garage:'Nebengebäude · Technikraum und Stellplatz mit Ladesäule'})[floor]
  dirty=true
  }
  function resize(){
@@ -2440,7 +2552,14 @@ function createEnergyHouse(T){
  const u=((x-a.x)*cy-(y-a.y)*cx)/det,v=((y-a.y)*bx-(x-a.x)*by)/det
  if(u<0||v<0||u+v>1)continue
  const z=a.z+u*(b.z-a.z)+v*(c.z-a.z),p=y*w+x
- if(z<depth[p]){depth[p]=z;pixels[p]=rgba}
+ if(z<depth[p]){
+ depth[p]=z
+ if(m===monitor&&screenPixels){
+ const uv=m.geometry.attributes.uv
+ const coord=f=>uv[f](idx[i])*(1-u-v)+uv[f](idx[i+1])*u+uv[f](idx[i+2])*v
+ pixels[p]=screenPixels[Math.round((1-coord('getY'))*519)*960+Math.round(coord('getX')*959)]
+ }else pixels[p]=rgba
+ }
  }
  }
  })
@@ -2474,8 +2593,18 @@ function createEnergyHouse(T){
  ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)
  root.updateMatrixWorld(true)
  const shown=[];root.traverseVisible(m=>{if(m.isMesh&&(m.userData.id||m.material.emissive))shown.push(m)})
- const first=ray.intersectObjects(shown,false)[0]
- return first?.object.userData.id
+ const hitList=ray.intersectObjects(shown,false)
+ const first=hitList[0]
+ if(!open||!first)return first?.object.userData.id
+ const levelOf=m=>{while(m&&m!==base&&m!==up&&m!==outside&&m!==roof)m=m.parent;return m}
+ const storeyHit=levelOf(first.object)
+ const appliance=hitList.find(i=>i.object.userData.id&&levelOf(i.object)===storeyHit)
+ if(appliance)return appliance.object.userData.id
+ if(storeyHit!==base&&storeyHit!==up)return
+ const {x,z}=first.point
+ if(storeyHit===base)return z>0?(x<0?'diningRoom':'livingRoom'):(x< -1.38?'kitchenRoom':'hallRoom')
+ if(z>0)return x<0?'office':'readingRoom'
+ return x< -1.38?'bedRoom':x<1.66?'washRoom':x<4.2?'bathRoom':'hallRoom'
  }
  canvas.onpointerdown=e=>{if(!e.isPrimary)return;drag={x:e.clientX,y:e.clientY,az,el};canvas.setPointerCapture(e.pointerId);tip.hidden=true}
  canvas.onpointermove=e=>{
@@ -2490,7 +2619,7 @@ function createEnergyHouse(T){
  }
  canvas.onpointerleave=()=>tip.hidden=true
  canvas.onpointercancel=()=>drag=null
- canvas.onpointerup=e=>{if(drag&&!drag.moved){select(hit(e)||'house');request()}drag=null}
+ canvas.onpointerup=e=>{if(drag&&!drag.moved){const id=hit(e)||'house';if(rooms[id]||id==='office')level(id);else select(id);request()}drag=null}
  function magnifyHouse(k){zoom=Math.max(.75,Math.min(2.4,zoom*k));view();request()}
  canvas.onkeydown=e=>{
  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].includes(e.key))return
@@ -2500,8 +2629,10 @@ function createEnergyHouse(T){
  }
  $('#hPlus').onclick=()=>magnifyHouse(1.15);$('#hMinus').onclick=()=>magnifyHouse(1/1.15)
  function level(next,closed=false){
- floor=next;open=!closed;zoom=1;az=next==='garage'?-.32:next==='all'?.18:.24;el=next==='all'?.36:.74
- select('house');view();request()
+ floor=next;open=!closed;zoom=1;az=next==='garage'?-.32:next==='all'?.18:.24;el=next==='all'?.36:next==='garage'?.74:.93
+ if(next==='office'){az=.08;el=.39}
+ if(rooms[next]){az=next==='livingRoom'?-.39:.13;el=.72}
+ select(next==='office'?'office':'house');view();request()
  }
  $$('#floors button').forEach(b=>b.onclick=()=>level(b.dataset.level))
  $('#hRoof').onclick=()=>level('all',open)
@@ -2510,7 +2641,7 @@ function createEnergyHouse(T){
  $('#hPlay').onclick=()=>playback(!playing)
  pick.onchange=()=>{
  const id=pick.value
- const dest=['wash','dry'].includes(id)?'og':['tv','oven','fridge'].includes(id)?'eg':['car','charger','bat','inv'].includes(id)?'garage':'all'
+ const dest=id==='office'?'office':['wash','dry'].includes(id)?'og':['tv','oven','fridge'].includes(id)?'eg':['car','charger','bat','inv'].includes(id)?'garage':'all'
  if(!open||floor!==dest)level(dest)
  select(id);request()
  }
