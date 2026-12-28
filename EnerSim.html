@@ -653,7 +653,8 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <div class="hBtns" id="floors"><button data-level="all">Gesamtansicht</button><button data-level="eg">Erdgeschoss</button><button data-level="og">Obergeschoss</button><button data-level="office">Büro</button><button data-level="garage">Garage & Technik</button></div><div id="floorNote"></div><div id="showPlan" hidden><label class="tog"><input type="checkbox" id="housePlan"> HEMS-Zeitplan im 3D-Haus anzeigen</label></div><div class="hGrid">
 <div>
 <div id="hStage">
-<canvas id="hCanvas" tabindex="0" aria-label="3D-Haus. Mit Pfeiltasten drehen, mit Plus und Minus zoomen. Komponenten auch über die Liste wählen."></canvas>
+<canvas id="sunPath" aria-hidden="true" style="position:absolute;inset:0 auto auto 0;width:100%;pointer-events:none"></canvas>
+<canvas style="position:relative" id="hCanvas" tabindex="0" aria-label="3D-Haus. Mit Pfeiltasten drehen, mit Plus und Minus zoomen. Komponenten auch über die Liste wählen."></canvas>
 <div id="hTip" hidden></div>
 <div class="hBtns hZoom"><button id="hPlus" aria-label="Vergrößern">+</button><button id="hMinus" aria-label="Verkleinern">−</button></div>
 <div class="hLegend"><span>Solarstrom</span><span>Verbrauch</span><span>Netz</span><span>Speicher</span></div>
@@ -1517,7 +1518,7 @@ function build(){
  const noon=12+(15-longitude)/15-equation+(d>=88&&d<298?1:0)
  const angle=h=>(h-noon)*Math.PI/12
  const offset=Math.sin(lat)*Math.sin(dec),amplitude=Math.cos(lat)*Math.cos(dec)
- return {dec,angle,height:h=>offset+amplitude*Math.cos(angle(h))}
+ return {dec,angle,lat,halfDay:Math.acos(-offset/amplitude),height:h=>offset+amplitude*Math.cos(angle(h))}
  })
  const hdd=[];let sh=0;
  for(let d=0;d<365;d++){const ta=9.5-10.5*Math.cos(2*Math.PI*(d-10)/365)+(rnd(d+400)-.5)*6;hdd.push(Math.max(0,15-ta));sh+=hdd[d]}
@@ -2105,6 +2106,70 @@ function createEnergyHouse(T){
  function pipe(id,a,b,r,c){const u=V(...a),v=V(...b),m=round(id,...u.clone().lerp(v,.5).toArray(),r,u.distanceTo(v),c,'y');m.quaternion.setFromUnitVectors(V(0,1,0),v.sub(u).normalize());return m}
  const dayColor=new T.Color(0xfffaf3),ambient=new T.HemisphereLight(0xfffaf3,0x93afc0,1.9);scene.add(ambient)
  const sun=new T.DirectionalLight(0xfff0d8,2.1);sun.position.set(6,12,8);scene.add(sun)
+ const skyLayer=$('#sunPath'),skyPen=skyLayer.getContext('2d')
+ if(renderer){
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=T.PCFSoftShadowMap
+ sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:1,far:85})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.mapSize.set(1024,1024)
+ sun.shadow.normalBias=.045
+ sun.shadow.bias=-.0003
+ }
+ let skyState
+ function paintSky(){
+ if(!skyState||!canvas.clientWidth)return
+ const {progress,altitude}=skyState,w=canvas.clientWidth,h=canvas.clientHeight,g=skyPen
+ if(skyLayer.width!==canvas.width||skyLayer.height!==canvas.height){
+ skyLayer.width=canvas.width;skyLayer.height=canvas.height
+ }
+ g.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
+ g.clearRect(0,0,w,h)
+ if(floor!=='all'||altitude<=0)return
+ // Project the house and garage onto the ground beyond the model platform.
+ g.save()
+ g.beginPath()
+ function footprint(x,z,width,depth,height){
+ const length=Math.min(19,height/altitude)
+ const dx=-sun.position.x/42*length,dz=-sun.position.z/42*length
+ const corners=[[x,z],[x+width,z],[x+width,z+depth],[x,z+depth]]
+ const project=([a,b],offset=0)=>{
+ const v=V(a+offset*dx,-.79,b+offset*dz).project(cam)
+ return [(1+v.x)*w/2,(1-v.y)*h/2]
+ }
+ const polygon=points=>{
+ g.moveTo(...points[0]);for(const p of points.slice(1))g.lineTo(...p);g.closePath()
+ }
+ polygon(corners.map(p=>project(p,1)))
+ corners.forEach((p,i)=>{
+ const q=corners[(i+1)%4]
+ if((q[0]-p[0])*dz-(q[1]-p[1])*dx<0)polygon([project(p),project(p,1),project(q,1),project(q)])
+ })
+ }
+ footprint(-5.8,-5.8,11.6,11.6,8.5)
+ footprint(7.2,-3.3,7,6.6,3)
+ g.fillStyle='rgba(0,6,14,'+(.55*smooth(altitude/.12))+')'
+ g.shadowColor='#000916';g.shadowBlur=10;g.fill()
+ g.restore()
+ const margin=w*.105,r=Math.min(14,w*.029)
+ const pos=t=>[margin+(w-margin*2)*t,r+10+h*.23*(2*t-1)**2]
+ g.save()
+ g.globalAlpha=smooth(altitude/.055)
+ g.beginPath()
+ for(let i=0;i<=80;i++)g.lineTo(...pos(i/80))
+ g.setLineDash([2,5]);g.strokeStyle='#ffdc956e';g.stroke()
+ g.fillStyle='#ffe2ad';g.font='600 11px system-ui';g.textAlign='center'
+ for(const [t,label] of [[0,'Ost'],[1,'West']]){
+ const [x,y]=pos(t);g.fillText(label,x,y+26)
+ }
+ const [x,y]=pos(progress),glow=g.createRadialGradient(x,y,0,x,y,5*r)
+ glow.addColorStop(0,'#fffada');glow.addColorStop(.2,'#ffcb57');glow.addColorStop(.4,'#ffa93455');glow.addColorStop(1,'#ffad3200')
+ g.fillStyle=glow;g.fillRect(x-5*r,y-5*r,10*r,10*r)
+ g.fillStyle=altitude<.12?'#ffd17a':'#fff9ce'
+ g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()
+ g.restore()
+ }
  const fill=new T.DirectionalLight(0x99dfff,1);fill.position.set(-6,4,-5);scene.add(fill)
  const base=group(root),up=group(root),outside=group(root),garageRoof=group(outside)
  const gap=7.6,storey=3.12
@@ -2141,7 +2206,12 @@ function createEnergyHouse(T){
  darkness=1-daylight
  const dusk=4*daylight*darkness
  sun.intensity=2.1*daylight;sun.color.setHex(0xfff0d8).lerp(warmSky,dusk*.8)
- sun.position.set(9*Math.sin(solarDay.angle(hour)),3+9*Math.max(0,altitude),8)
+ const {lat,dec,halfDay}=solarDay,ha=solarDay.angle(hour)
+ // East is negative X, south is positive Z. Keep the world fixed during orbit.
+ sun.position.set(Math.cos(dec)*Math.sin(ha),altitude,Math.sin(lat)*Math.cos(dec)*Math.cos(ha)-Math.cos(lat)*Math.sin(dec)).multiplyScalar(42)
+ sun.intensity*=smooth(altitude/.09)
+ skyState={progress:.5+ha/(2*halfDay),altitude}
+ paintSky()
  ambient.intensity=.48+daylight*1.42
  ambient.color.setHex(0x89b4ff).lerp(dayColor,daylight)
  fill.intensity=.48+.52*daylight
@@ -2610,9 +2680,9 @@ function createEnergyHouse(T){
  const ratio=canvas.clientWidth/Math.max(1,canvas.clientHeight)||1
  const room=rooms[floor],activeLevel=room?room[1]:floor
  const whole=floor==='all',studyView=floor==='office',top=activeLevel==='og'||studyView,side=floor==='garage'
- const half=(whole?Math.max(open?11.2:8.4,14.4/ratio):side?Math.max(5.3,5.75/ratio):room?Math.max(4.32,4.35/ratio):studyView?Math.max(2.83,3.3/ratio):Math.max(8.15,8.35/ratio))/zoom
+ const half=(whole?Math.max(open?12.2:9.1,14.4/ratio):side?Math.max(5.3,5.75/ratio):room?Math.max(4.32,4.35/ratio):studyView?Math.max(2.83,3.3/ratio):Math.max(8.15,8.35/ratio))/zoom
  cam.left=-half*ratio;cam.right=half*ratio;cam.top=half;cam.bottom=-half
- const center=whole?V(2.6,open?8.12:3.72,0):room?V(room[2],(top?gap:0)+1.03,room[3]):studyView?V(-3,gap+1.53,2.48):V(side?11:0,top?gap+1.05:1.04,0)
+ const center=whole?V(2.6,open?9.12:4.42,0):room?V(room[2],(top?gap:0)+1.03,room[3]):studyView?V(-3,gap+1.53,2.48):V(side?11:0,top?gap+1.05:1.04,0)
  cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(36).add(center)
  cam.lookAt(center);cam.updateProjectionMatrix();cam.updateMatrixWorld()
  base.visible=whole||activeLevel==='eg';up.visible=whole||top;outside.visible=whole||side
@@ -2632,6 +2702,7 @@ function createEnergyHouse(T){
  $('#hRoof').textContent=open?'Außenansicht':'Haus öffnen'
  $('#hRoof').hidden=!whole
  $$('#floors button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===activeLevel)))
+ skyLayer.style.height=canvas.clientHeight+'px';paintSky()
  $('#floorNote').textContent=room?room[0]+' · Zurück über die Etagenwahl':({all:open?'Raum für die Nahansicht antippen oder ein Gerät für seinen Verbrauch auswählen.':'Außenansicht mit Satteldach und Solaranlage.',eg:'Erdgeschoss · Küche und Diele hinten, Esszimmer und Wohnzimmer vorne',og:'Obergeschoss · Schlafzimmer, Waschküche und Bad hinten, Büro und Lesezimmer vorne',office:'Büro · PC und Monitor für den Jahresverbrauch auswählen',garage:'Nebengebäude · Technikraum und Stellplatz mit Ladesäule'})[floor]
  dirty=true
  }
@@ -2675,7 +2746,7 @@ function createEnergyHouse(T){
  const bx=b.x-a.x,by=b.y-a.y,cx=c.x-a.x,cy=c.y-a.y,det=bx*cy-cx*by
  if(det>=-1e-7)continue
  const n=normal.fromBufferAttribute(m.geometry.attributes.normal,idx[i]).transformDirection(m.matrixWorld)
- const col=shade.copy(base).multiplyScalar(m.material.emissive?.58+.43*n.y+.16*n.z:1).getHex()
+ const col=shade.copy(base).multiplyScalar(m.material.emissive?.63+.32*n.y+.29*Math.max(0,n.dot(sun.position)/42):1).getHex()
  const rgba=0xff000000|((col&255)<<16)|(col&65280)|(col>>16)
  const x0=Math.max(0,Math.ceil(Math.min(a.x,b.x,c.x))),x1=Math.min(w-1,Math.floor(Math.max(a.x,b.x,c.x)))
  const y0=Math.max(0,Math.ceil(Math.min(a.y,b.y,c.y))),y1=Math.min(h-1,Math.floor(Math.max(a.y,b.y,c.y)))
@@ -2710,6 +2781,11 @@ function createEnergyHouse(T){
  ctx.restore()
  }
  }
+ // Only architecture casts shadows, keeping the cutaway devices legible.
+ for(const node of [roof,garageRoof,base,up,...walls.map(w=>w.g)]){
+ for(const m of node.children)if(m.isMesh&&!m.userData.id&&m.geometry===cube)m.castShadow=true
+ }
+ outside.children.forEach(m=>{if(m.isMesh&&m.geometry===cube&&m.position.y<0)m.receiveShadow=true})
  let lastDraw=0
  function frame(t){
  raf=0
