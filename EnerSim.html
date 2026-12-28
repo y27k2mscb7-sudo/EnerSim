@@ -335,6 +335,67 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 #intro p{font-size:16px}
 #intro .top{gap:6px}
 }
+@media screen and (max-width:760px){
+ #intro .wrap,.planning .bar,.planning main{width:auto;margin-inline:max(14px,4vw,env(safe-area-inset-left)) max(14px,4vw,env(safe-area-inset-right))}
+ #intro .top{padding:calc(12px + env(safe-area-inset-top)) 0 12px}
+ #intro .logo{font-size:clamp(19px,5.6vw,24px);gap:6px}
+ #intro .logo svg{width:32px;height:32px}
+ #intro .top .pill{font-size:14px;padding:12px 14px}
+ #intro .hero{padding:30px 0 14px;grid-template-columns:minmax(0,1fr)}
+ #intro .eyebrow{font-size:clamp(10px,2.7vw,12px);letter-spacing:1px}
+ #intro h1{font-size:clamp(34px,11.3vw,54px);margin:14px 0}
+ #intro .hero p{line-height:1.5;margin-bottom:18px}
+ #intro .actions{gap:6px 15px}
+ #intro .actions a{display:inline-flex;align-items:center;min-height:44px}
+ #intro .scene{margin:4px auto 0}
+ #intro .steps,#intro .benefits{padding:34px 0}
+ #intro h2{font-size:clamp(25px,7vw,32px);margin-bottom:20px}
+ #intro .example label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+ #intro .example input{margin:0;height:40px}
+ #intro .example .columns{gap:10px}
+ .planning header{top:0;padding-top:env(safe-area-inset-top)}
+ .planning .bar{padding-block:6px;gap:2px}
+ .planning .brand{min-height:36px}
+ .planning #nav{scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+ .planning #nav a{display:flex;align-items:center;min-height:44px;scroll-snap-align:center}
+ .planning .planHead{padding:16px 0}
+ .planning .planHead h1{font-size:clamp(23px,6.6vw,30px);margin:6px 0 12px}
+ .planning :is(.ch,.row,.f,.hwCards,.hGrid,.tarGrid,.tog)>*,.planning select,.planning input{min-width:0;max-width:100%}
+ .planning :is(.card,.kpi,.cta,.planHead,.dv,.badge),#intro article{overflow-wrap:anywhere;hyphens:auto}
+ .planning .card{padding:14px;border-radius:17px}
+ .planning .ch{gap:9px;margin-bottom:14px}
+ .planning .ch h2{font-size:19px}
+ .planning .f{grid-template-columns:minmax(0,1fr);gap:12px}
+ .planning :is(.btn,.chip,.tog,summary,.fld .in),#house3 button,.planning .geoTools button{min-height:44px}
+ .planning :is(input,select,textarea),#house3 #hPick{font-size:16px}
+ .planning .geoBar .btn{flex:1 1 135px}
+ .planning .cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:9px}
+ .planning .cta .btn{padding:12px 6px;margin:0}
+ .planning .cta .btn.p:after{margin-left:4px}
+ #prevStep,#go,#nextStep{grid-row:1}
+ #nextStep,#go{grid-column:2}
+ #nextStep:only-child,#prevStep[hidden]+#nextStep,#status,#pdf,#openPDF{grid-column:1/-1}
+ #demo,#reset{font-size:13px;border-color:transparent;color:var(--mut)}
+ #status{text-align:center}
+ .planning .res>h2{font-size:22px}
+ .planning .hemTable{max-width:100%;overscroll-behavior-x:contain;overflow-wrap:normal}
+ .planning .hemTable .tb{border-collapse:separate;border-spacing:0}
+ .planning .hemTable :is(th,td):first-child{position:sticky;left:0;background:#112c32;min-width:100px;max-width:33vw;white-space:normal;overflow-wrap:anywhere;box-shadow:2px 0 #305057}
+ .planning .hemTable th:not(:first-child){min-width:96px}
+ .planning .tb:not(.hemTable .tb){display:block;overflow-x:auto}
+ #house3 .hGrid{grid-template-columns:minmax(0,1fr)}
+ #house3 :is(#floors,.hTitle .hBtns){width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #house3 .hTitle button,#house3 #floors button{padding:8px 4px}
+ #house3 .hZoom button,.planning .geoTools button{width:44px}
+ #house3 .hClock input{flex-basis:100%}
+ .planning main{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+}
+@media screen and (max-width:370px){
+ #intro .actions a{justify-content:center;width:100%}
+ .planning .kpi .v{font-size:18px}
+ .planning .dv,#loadFields{padding:10px}
+}
+@media screen and (max-height:470px) and (orientation:landscape){.planning header{position:static}}
 </style>
 <div id="intro">
 <div class="wrap">
