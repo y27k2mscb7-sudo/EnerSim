@@ -1508,12 +1508,23 @@ function buildAppliances(){
 function build(){
  const lat=nv('lat')*Math.PI/180,rf=$$('.roof').map(r=>{const n=r.dataset.roof;return{a:nv('ru'+n),z:(DIR.indexOf($('#rd'+n).value)-4)*Math.PI/4,t:nv('rn'+n)*Math.PI/180}}),A=rf.reduce((s,x)=>s+x.a,0)||1;
  pk=new Float32Array(H);hh=new Float32Array(H);wp=new Float32Array(H);ev=new Float32Array(H);tot={hh:nv('kwh'),wp:0,ev:0};
+ // Lokale Sonnenzeit mit Zeitgleichung und Sommerzeit für das Profiljahr 2025.
+ const longitude=nv('lng')
+ tot.sun=Array.from({length:365},(_,d)=>{
+ const b=2*Math.PI*(d-80)/364
+ const equation=(9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b))/60
+ const dec=.4093*Math.sin(2*Math.PI*(285+d)/365)
+ const noon=12+(15-longitude)/15-equation+(d>=88&&d<298?1:0)
+ const angle=h=>(h-noon)*Math.PI/12
+ const offset=Math.sin(lat)*Math.sin(dec),amplitude=Math.cos(lat)*Math.cos(dec)
+ return {dec,angle,height:h=>offset+amplitude*Math.cos(angle(h))}
+ })
  const hdd=[];let sh=0;
  for(let d=0;d<365;d++){const ta=9.5-10.5*Math.cos(2*Math.PI*(d-10)/365)+(rnd(d+400)-.5)*6;hdd.push(Math.max(0,15-ta));sh+=hdd[d]}
  const bs=h=>h<5?.5:h<9?1.3:h<17?.8:h<23?1.4:.6,hp=h=>h<5?.6:h<10?1.4:h<17?.9:h<23?1.3:.6;let sb=0,sp=0;for(let h=0;h<24;h++){sb+=bs(h);sp+=hp(h)}
  const trip=tot.trip=drivePlan(),el=nv('heat')/Math.max(nv('jaz'),1);let sumH=0;
- for(let d=0;d<365;d++){const dec=.4093*Math.sin(2*Math.PI*(284+d+1)/365),k=Math.min(1,(.62+.2*Math.cos(2*Math.PI*(d-172)/365))*(.55+.9*rnd(d))),df=Math.min(.95,Math.max(.15,1.1-k));
-  for(let h=0;h<24;h++){const i=d*24+h,ha=(h+.5-12)*Math.PI/12,sE=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha);
+ for(let d=0;d<365;d++){const {dec,angle,height}=tot.sun[d],k=Math.min(1,(.62+.2*Math.cos(2*Math.PI*(d-172)/365))*(.55+.9*rnd(d))),df=Math.min(.95,Math.max(.15,1.1-k));
+  for(let h=0;h<24;h++){const i=d*24+h,ha=angle(h),sE=height(h);
    if(sE>.02){const cE=Math.sqrt(1-sE*sE),ghi=1000*Math.pow(sE,1.15)*k;let c=(Math.sin(dec)-sE*Math.sin(lat))/(cE*Math.cos(lat));c=Math.max(-1,Math.min(1,c));const az=(ha<0?-1:1)*(Math.PI-Math.acos(c));let y=0;
     for(const x of rf){const ci=Math.max(0,sE*Math.cos(x.t)+cE*Math.sin(x.t)*Math.cos(az-x.z));y+=x.a/A*(ghi*(1-df)*ci/Math.max(sE,.05)+ghi*df*(1+Math.cos(x.t))/2+.2*ghi*(1-Math.cos(x.t))/2)}
     pk[i]=y/1000*.8}
@@ -2044,7 +2055,7 @@ function drawDay(){if(!SER)return;const d=+$('#dayS').value-1,a=d*24,W=600,Hh=19
  $('#dayL').textContent='Tag: '+new Date(2023,0,d+1).toLocaleDateString('de-DE',{day:'numeric',month:'long'});
  let mx=.5;for(let h=0;h<24;h++)mx=Math.max(mx,SER.pv[a+h],SER.l[a+h],SER.g[a+h]);
  const X=h=>30+h*W/23,Y=v=>Hh-v/mx*(Hh-10),ln=(arr,c,sc,da)=>`<polyline fill='none' stroke='${c}' stroke-width='2.2' ${da||''} points='${Array.from({length:24},(_,h)=>X(h).toFixed(1)+','+Y(arr[a+h]*sc).toFixed(1)).join(' ')}'/>`;
- $('#cD').innerHTML=`<svg viewBox='0 0 640 220' style='width:100%;height:auto' role='img' aria-label='Tagesverlauf'><line x1='30' x2='630' y1='${Hh}' y2='${Hh}' stroke='currentColor' opacity='.3'/>${[0,6,12,18,23].map(h=>`<text x='${X(h)}' y='208' font-size='10' text-anchor='${h==23?'end':'middle'}' fill='currentColor'>${h}:00</text>`).join('')}<text x='2' y='14' font-size='10' fill='currentColor'>${mx.toFixed(1).replace('.',',')} kW</text>${ln(SER.l,'var(--load,#f08a24)',1)}${ln(SER.g,'var(--gridpower,#8a9499)',1)}${ln(SER.pv,'var(--g)',1)}${cp>0?ln(SER.s,'var(--battery,#3a7bd5)',mx/cp,`stroke-dasharray='5 3'`):''}</svg>`}
+ $('#cD').innerHTML=`<svg viewBox='0 0 640 220' style='width:100%;height:auto' role='img' aria-label='Tagesverlauf'><line x1='30' x2='630' y1='${Hh}' y2='${Hh}' stroke='currentColor' opacity='.3'/>${[0,6,12,18,23].map(h=>`<text x='${X(h)}' y='208' font-size='10' text-anchor='${h==23?'end':'middle'}' fill='currentColor'>${civilHour[a+h]}:00</text>`).join('')}<text x='2' y='14' font-size='10' fill='currentColor'>${mx.toFixed(1).replace('.',',')} kW</text>${ln(SER.l,'var(--load,#f08a24)',1)}${ln(SER.g,'var(--gridpower,#8a9499)',1)}${ln(SER.pv,'var(--g)',1)}${cp>0?ln(SER.s,'var(--battery,#3a7bd5)',mx/cp,`stroke-dasharray='5 3'`):''}</svg>`}
 $('#dayS').addEventListener('input',drawDay);
 /* Speichern, Demo, Zurücksetzen */
 const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]');
@@ -2122,12 +2133,15 @@ function createEnergyHouse(T){
  function illuminate(){
  const hour=civilHour[(+$('#dayS').value-1)*24+ +clock.value]+phase/3
  drive(hour)
- const altitude=Math.sin((hour-6)*Math.PI/12)
- daylight=smooth((altitude+.22)/.61)
+ const solarDay=tot.sun[+$('#dayS').value-1]
+ const altitude=solarDay.height(hour)
+ // Bis zum Ende der letzten Erzeugungsstunde bleibt die Dämmerung sichtbar.
+ const lightHeight=solarDay.height(hour-.85*smooth((hour-14)/2))
+ daylight=smooth((lightHeight+.13)/.32)
  darkness=1-daylight
  const dusk=4*daylight*darkness
  sun.intensity=2.1*daylight;sun.color.setHex(0xfff0d8).lerp(warmSky,dusk*.8)
- sun.position.set(9*Math.sin((hour-12)*Math.PI/12),3+9*Math.max(0,altitude),8)
+ sun.position.set(9*Math.sin(solarDay.angle(hour)),3+9*Math.max(0,altitude),8)
  ambient.intensity=.48+daylight*1.42
  ambient.color.setHex(0x89b4ff).lerp(dayColor,daylight)
  fill.intensity=.48+.52*daylight
@@ -2295,8 +2309,8 @@ function createEnergyHouse(T){
  box('',0,.116,.94,4.75,.06,4.34,0x719997,study)
  desk(0,1.04,0,4,.15,1.63,0xa87249)
  for(const x of [-1.74,1.74])desk(x,.56,0,.19,.94,1.46,night)
- desk(0,1.15,-.4,1.12,.07,.55,steel);desk(0,1.46,-.44,.15,.63,.1,steel)
- desk(0,2.05,-.4,2.98,1.65,.116,0x061117)
+ desk(0,1.15,-.4,.78,.07,.44,steel);desk(0,1.36,-.44,.12,.43,.1,steel)
+ desk(0,1.92,-.4,2.08,1.15,.116,0x061117)
  desk(-.1,1.14,.42,1.42,.055,.48,night)
  for(let i=0;i<4;i++)desk(-.1,1.17,.27+i*.09,1.26,.012,.034,steel)
  mesh('office',ball,white,.99,1.17,.41,.13,.066,.18,study)
@@ -2311,7 +2325,7 @@ function createEnergyHouse(T){
  pen.fillStyle='#acfa68';pen.beginPath();pen.roundRect(36,396,270,66,33);pen.fill()
  words('System planen →',58,440,26,'#071916')
  const texture=new T.CanvasTexture(display);texture.colorSpace=T.SRGBColorSpace
- const monitor=mesh('office',new T.PlaneGeometry(2.84,1.53),0xffffff,0,2.05,-.337,1,1,1,study,false)
+ const monitor=mesh('office',new T.PlaneGeometry(1.98,1.07),0xffffff,0,1.92,-.337,1,1,1,study,false)
  monitor.material=new T.MeshBasicMaterial({map:texture})
  let screenPixels
  const illustration=new Image(),art=$('#intro .scene').cloneNode(true)
