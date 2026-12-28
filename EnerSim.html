@@ -396,6 +396,15 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
  .planning .dv,#loadFields{padding:10px}
 }
 @media screen and (max-height:470px) and (orientation:landscape){.planning header{position:static}}
+#intro .sectors{padding-block:clamp(36px,6vw,76px);border-bottom:1px solid #335157}
+#intro .sectors h2{margin:12px 0 18px;text-wrap:balance}
+#intro .sectors>p{max-width:72ch}
+#intro .sectors .columns{gap:14px}
+#intro .sectors article{padding:20px;border:1px solid #335157;border-radius:18px;background:linear-gradient(140deg,#123239,#0b1e24);min-width:0}
+#intro .sectors article p{margin:0}
+#intro .sectors article:nth-child(2) b{color:#ffcd79}
+#intro .sectors article:nth-child(3) b{color:#65e8de}
+#intro .sectors .columns+p{margin:24px 0 0;font-size:16px}
 </style>
 <div id="intro">
 <div class="wrap">
@@ -473,6 +482,17 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <article><b>03</b><h3>Ergebnisse mitnehmen</h3><p>Sieh dir den Stromverbrauch im Tagesverlauf an und speichere deine Ergebnisse als PDF für das nächste Beratungsgespräch.</p></article>
 </div><a class="pill" href="#planen">Zum Energierechner →</a>
 </div></div>
+<section class="wrap sectors" id="sektorenkopplung" aria-labelledby="sectorTitle">
+<div class="eyebrow">SEKTORENKOPPLUNG</div>
+<h2 id="sectorTitle">Wie Solarstrom dein Haus heizt und dein Auto lädt</h2>
+<p>Sektorenkopplung verbindet Strom, Wärme und Mobilität. Wie das zu Hause funktioniert, zeigt ein sonniger Tag mit einer Photovoltaikanlage auf dem Dach.</p>
+<div class="columns">
+<article><b>VORMITTAGS · STROM</b><h3>Die Sonne liefert Strom</h3><p>Deine Solaranlage versorgt Kühlschrank, Waschmaschine und andere Geräte. Sobald sie mehr Strom erzeugt, als dein Haushalt gerade braucht, entsteht ein Überschuss.</p></article>
+<article><b>MITTAGS · WÄRME</b><h3>Warmwasser für später</h3><p>Die Wärmepumpe nutzt einen Teil des Überschusses, um Wasser zu erwärmen. Im gedämmten Warmwasserspeicher bleibt es bis zur Dusche am Abend warm.</p></article>
+<article><b>NACHMITTAGS · MOBILITÄT</b><h3>Sonnenstrom fürs Auto</h3><p>Steht dein E-Auto an der Wallbox, kann sie die Ladeleistung an den verfügbaren Solarstrom anpassen. Ist das Auto unterwegs, kann ein Batteriespeicher Strom für den Abend aufnehmen.</p></article>
+</div>
+<p>Ein <strong>Energiemanagementsystem (HEMS)</strong> kann die Geräte aufeinander abstimmen. Brauchst du das Auto zum Beispiel schon um 15 Uhr, kann es die Ladung vorziehen. Wie viel Netzstrom und Geld du dabei sparst, hängt unter anderem von deinem Tagesablauf und deinem Stromtarif ab.</p>
+</section>
 <p class="wrap note">Deine Eingaben bleiben in deinem Browser. Die Simulation nutzt synthetische Wetterdaten und dient zur Orientierung.</p>
 </div>
 
