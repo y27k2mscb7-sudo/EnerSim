@@ -516,12 +516,12 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <g id="dayNodes" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="650"></g>
 </svg>
 <div class="dayPanel">
-<div class="eyebrow">BEISPIELTAG · 24 STUNDEN</div>
+<div class="eyebrow">BEISPIELTAG · 10 kWp PHOTOVOLTAIK</div>
 <div class="dayTop"><time id="dayTime" datetime="08:00">08 Uhr</time><button type="button" id="dayToggle">Pause</button></div>
 <input type="range" min="0" max="1439" step="1" value="480" aria-label="Uhrzeit im Tagesverlauf" id="daySlider">
 <div class="dayTicks" aria-hidden="true"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
 <h3 id="dayTitle"></h3><p id="dayStory"></p>
-<small>Die Pfeile zeigen die Stromrichtung. Die Leistung in kW ist ein vereinfachtes Beispiel ohne Speicherverluste. Ziehe den Regler, um eine Uhrzeit zu wählen.</small>
+<small>Die Pfeile zeigen die Stromrichtung. Die PV-Anlage hat 10 kWp Spitzenleistung, die Batterie 10 kWh nutzbare Kapazität. Die Werte zeigen elektrische Leistungen ohne Speicherverluste. Ziehe den Regler, um eine Uhrzeit zu wählen.</small>
 </div></div>
 <div class="columns">
 <article><b>VORMITTAGS · STROM</b><h3>Die Sonne liefert Strom</h3><p>Deine Solaranlage versorgt Kühlschrank, Waschmaschine und andere Geräte. Sobald sie mehr Strom erzeugt, als dein Haushalt gerade braucht, entsteht ein Überschuss.</p></article>
@@ -551,10 +551,13 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
  const periods=[
  [0,0,0,.3,0,0,'Nachtruhe','Der Speicher ist leer. Das Netz versorgt Kühlschrank und andere Geräte im Haus.'],
  [6,.4,0,.9,0,0,'Die Sonne geht auf','Die ersten Sonnenstrahlen decken einen Teil des Frühstücksbedarfs. Den Rest liefert das Netz.'],
- [8,2, -1,1,0,0,'Der Speicher lädt','Die PV-Anlage versorgt den Haushalt. Der übrige Solarstrom lädt die Batterie.'],
- [11,5,-1,.7,2,0,'Warmes Wasser für den Abend','Die Wärmepumpe erwärmt das Wasser. Auch die Batterie lädt. Was übrig bleibt, fließt ins Netz.'],
- [14,4.4,0,.8,0,3.6,'Das Auto lädt mit Sonne','Der Speicher ist voll. Die Wallbox nutzt den Solarstrom, der nach dem Hausverbrauch übrig bleibt.'],
- [17,1.5,.5,.6,0,1.4,'Die Batterie hilft mit','Die Sonne steht tiefer. Der Speicher ergänzt die PV-Leistung, damit das Auto weiterladen kann.'],
+ [8,2.5,-1.5,1,0,0,'Der Speicher lädt','Die PV-Anlage versorgt den Haushalt. Der übrige Solarstrom lädt die Batterie.'],
+ [10,5.6,-2,.6,3,0,'Warmes Wasser für den Abend','Die Wärmepumpe nutzt 3 kW Solarstrom zum Erwärmen des Wassers. Gleichzeitig lädt die Batterie.'],
+ [11,7.4,-2,.7,3.5,0,'Mehr Sonne als Bedarf','Die Wärmepumpe und der Speicher nehmen zusammen 5,5 kW auf. Nach dem Hausverbrauch fließen 1,2 kW ins Netz.'],
+ [12,9.5,-3,.7,0,0,'Mittagsspitze','Das Wasser ist warm. Die Batterie lädt mit 3 kW und ist um 13 Uhr voll. Der übrige Strom fließt ins Netz.'],
+ [13,9.2,0,.8,0,8.4,'Das Auto lädt mit Sonne','Das Auto ist jetzt angeschlossen. Die Wallbox lädt es mit 8,4 kW direkt aus der PV-Anlage.'],
+ [15,6.4,0,.8,0,5.6,'Die Wallbox regelt nach','Die Sonne liefert weniger Strom. Die Wallbox reduziert die Ladeleistung, damit der Haushalt und das Auto weiter mit Solarstrom auskommen.'],
+ [17,2.5,2.5,.6,0,4.4,'Die Batterie hilft mit','Die Sonne steht tiefer. Der Speicher steuert 2,5 kW bei. So lädt das Auto weiter, ohne Strom aus dem Netz zu beziehen.'],
  [19,0,1.5,1.5,0,0,'Kochen mit Sonnenstrom','Die PV-Anlage liefert keinen Strom mehr. Der Speicher versorgt jetzt Küche und Wohnzimmer.'],
  [21,0,1,1,0,0,'Die letzte Reserve','Der Speicher deckt den Strombedarf im Haus, bis seine nutzbare Energie aufgebraucht ist.'],
  [23,0,0,.3,0,0,'Das Netz übernimmt','Die Batterie ist leer. Bis zum Sonnenaufgang liefert das Stromnetz die benötigte Energie.']
