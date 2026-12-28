@@ -517,7 +517,7 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 </svg>
 <div class="dayPanel">
 <div class="eyebrow">BEISPIELTAG · 24 STUNDEN</div>
-<div class="dayTop"><time id="dayTime">08:00</time><button type="button" id="dayToggle">Pause</button></div>
+<div class="dayTop"><time id="dayTime" datetime="08:00">08 Uhr</time><button type="button" id="dayToggle">Pause</button></div>
 <input type="range" min="0" max="1439" step="1" value="480" aria-label="Uhrzeit im Tagesverlauf" id="daySlider">
 <div class="dayTicks" aria-hidden="true"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
 <h3 id="dayTitle"></h3><p id="dayStory"></p>
@@ -563,9 +563,13 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
  let minute=480,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,frame=0,last=0,visible=false,stage,shown
  function render(){
  const m=Math.floor(minute),p=periods.filter(x=>x[0]*60<=m).pop()
- if(shown!==m){
- const time=[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':')
- byId('dayTime').textContent=time;slider.value=m;slider.setAttribute('aria-valuetext',time+' Uhr');shown=m
+ const hour=Math.floor(m/60)
+ if(slider.value!==String(m))slider.value=m
+ if(shown!==hour){
+ const time=String(hour).padStart(2,'0')
+ byId('dayTime').textContent=time+' Uhr'
+ byId('dayTime').dateTime=time+':00'
+ slider.setAttribute('aria-valuetext',time+' Uhr');shown=hour
  }
  if(stage!==p){
  stage=p
