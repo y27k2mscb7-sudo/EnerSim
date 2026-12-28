@@ -405,6 +405,25 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 #intro .sectors article:nth-child(2) b{color:#ffcd79}
 #intro .sectors article:nth-child(3) b{color:#65e8de}
 #intro .sectors .columns+p{margin:24px 0 0;font-size:16px}
+#energyDay{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:clamp(16px,4vw,60px);padding:clamp(12px,3vw,36px);background:linear-gradient(125deg,#0e2b32,#0a1c23);border:1px solid #335157;border-radius:22px;margin:26px 0}
+#dayMap{width:100%;display:block}
+#energyDay .dayPanel{min-width:0}
+#energyDay .dayTop,#energyDay .dayTicks{display:flex;align-items:center;justify-content:space-between}
+#dayTime{font-weight:750;font-size:clamp(36px,4.5vw,56px);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#dayToggle{font:600 15px system-ui;color:#acfa68;background:#143332;border:1px solid #54827f;border-radius:32px;min-height:44px;padding:0 18px;cursor:pointer}
+#daySlider{width:100%;height:34px;accent-color:#acfa68;cursor:pointer;margin:0;display:block}
+#energyDay .dayTicks,#energyDay small{color:#abc3c7;font-size:13px}
+#energyDay .dayPanel h3{margin-top:22px;color:#acfa68}
+#energyDay #dayStory{margin-bottom:14px;font-size:16px;min-height:5em}
+@media(max-width:800px){
+ #energyDay{grid-template-columns:minmax(0,1fr)}
+ #dayMap{max-width:470px;margin:auto}
+ #energyDay .dayPanel{display:contents}
+ #energyDay .eyebrow{grid-row:1}
+ #energyDay .dayTop{grid-row:2}
+ #energyDay{gap:4px}
+ #energyDay #dayStory{min-height:6.6em}
+}
 </style>
 <div id="intro">
 <div class="wrap">
@@ -486,6 +505,24 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <div class="eyebrow">SEKTORENKOPPLUNG</div>
 <h2 id="sectorTitle">Wie Solarstrom dein Haus heizt und dein Auto lädt</h2>
 <p>Sektorenkopplung verbindet Strom, Wärme und Mobilität. Wie das zu Hause funktioniert, zeigt ein sonniger Tag mit einer Photovoltaikanlage auf dem Dach.</p>
+<div id="energyDay" role="group" aria-label="Beispiel für die Stromflüsse an einem sonnigen Tag">
+<svg viewBox="0 0 480 396" aria-hidden="true" id="dayMap">
+<defs>
+<radialGradient id="dayGlow"><stop stop-color="#90ffd8" stop-opacity=".16"/><stop offset="1" stop-color="#90ffd8" stop-opacity="0"/></radialGradient>
+<marker id="dayArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path fill="#effffd" d="M0 0 10 5 0 10 3 5Z"/></marker>
+</defs>
+<circle cx="240" cy="188" r="189" fill="url(#dayGlow)"/>
+<g id="dayLines" fill="none" stroke-linecap="round" stroke-width="3"></g>
+<g id="dayNodes" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="650"></g>
+</svg>
+<div class="dayPanel">
+<div class="eyebrow">BEISPIELTAG · 24 STUNDEN</div>
+<div class="dayTop"><time id="dayTime">08:00</time><button type="button" id="dayToggle">Pause</button></div>
+<input type="range" min="0" max="1439" step="1" value="480" aria-label="Uhrzeit im Tagesverlauf" id="daySlider">
+<div class="dayTicks" aria-hidden="true"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+<h3 id="dayTitle"></h3><p id="dayStory"></p>
+<small>Die Pfeile zeigen die Stromrichtung. Die Leistung in kW ist ein vereinfachtes Beispiel ohne Speicherverluste. Ziehe den Regler, um eine Uhrzeit zu wählen.</small>
+</div></div>
 <div class="columns">
 <article><b>VORMITTAGS · STROM</b><h3>Die Sonne liefert Strom</h3><p>Deine Solaranlage versorgt Kühlschrank, Waschmaschine und andere Geräte. Sobald sie mehr Strom erzeugt, als dein Haushalt gerade braucht, entsteht ein Überschuss.</p></article>
 <article><b>MITTAGS · WÄRME</b><h3>Warmwasser für später</h3><p>Die Wärmepumpe nutzt einen Teil des Überschusses, um Wasser zu erwärmen. Im gedämmten Warmwasserspeicher bleibt es bis zur Dusche am Abend warm.</p></article>
@@ -496,6 +533,73 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <p class="wrap note">Deine Eingaben bleiben in deinem Browser. Die Simulation nutzt synthetische Wetterdaten und dient zur Orientierung.</p>
 </div>
 
+<script>
+(()=>{
+ const byId=id=>document.getElementById(id)
+ const day=byId('energyDay'),slider=byId('daySlider'),toggle=byId('dayToggle')
+ const devices=[
+ ['PV-Anlage',240,54,'#ffce78','M-22 8 -17 -7H17L22 8Z M-19 0H19 M-6 -7 -8 8 M6 -7 8 8 M0 8V13 M-10 13H10 M-7 -12A7 7 0 0 1 7 -12 M0 -23V-20 M-13 -19L-10 -16 M13 -19L10 -16','M240 110V131'],
+ ['Speicher',74,186,'#c7a6ff','M-18 -10H16V10H-18Z M20 -4V4 M-11 -4V4 M-3 -4V4 M5 -4V4','M146 186H168'],
+ ['Stromnetz',406,186,'#94c9ff','M-13 15 -2 -17H2L13 15 M-16 -8H16 M-20 1H20 M-9 2 10 13 M9 2 -10 13 M-16 -8V-4 M16 -8V-4','M334 186H312'],
+ ['Wärmepumpe',130,340,'#ffbc88','M-22 -14H22V14H-22Z M-16 0A10 10 0 1 0 4 0A10 10 0 1 0 -16 0 M-6 0L-6 -7 M-6 0L0 4 M-6 0L-12 4 M11 -6H16 M11 0H16 M11 6H16','M216 242V252Q216 264 204 264H142Q130 264 130 276V284'],
+ ['Elektroauto',350,340,'#68e7e1','M-21 9V-2L-15 -12H15L21 -2V9Z M-20 -2H20 M-14 3H-10 M14 3H10 M-16 10V14 M16 10V14','M264 242V252Q264 264 276 264H338Q350 264 350 276V284'],
+ ['Haus',240,186,'#acfa68','M-21 0 0 -17 21 0 M-15 -3V14H15V-3 M-5 14V2H5V14']
+ ]
+ byId('dayNodes').innerHTML=devices.map(([name,x,y,color,icon],i)=>`<g transform="translate(${x} ${y})"><rect x="-66" y="-50" width="132" height="100" rx="20" fill="${i===5?'#193e35':'#0a1e26'}" stroke="${color}" stroke-opacity=".55"/><path d="${icon}" transform="translate(0 -23)" fill="none" stroke="${color}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/><text y="12" fill="#ecf7f7">${name}</text><text id="dayValue${i}" y="36" fill="${color}"></text></g>`).join('')
+ byId('dayLines').innerHTML=devices.slice(0,5).map((d,i)=>`<path d="${d[5]}" stroke="#38555c"/><path id="dayFlow${i}" d="${d[5]}" stroke="${d[3]}" stroke-dasharray="4 10"/>`).join('')
+ // Stundenblöcke mit Leistung in kW. Positiver Speicherwert bedeutet Entladung.
+ const periods=[
+ [0,0,0,.3,0,0,'Nachtruhe','Der Speicher ist leer. Das Netz versorgt Kühlschrank und andere Geräte im Haus.'],
+ [6,.4,0,.9,0,0,'Die Sonne geht auf','Die ersten Sonnenstrahlen decken einen Teil des Frühstücksbedarfs. Den Rest liefert das Netz.'],
+ [8,2, -1,1,0,0,'Der Speicher lädt','Die PV-Anlage versorgt den Haushalt. Der übrige Solarstrom lädt die Batterie.'],
+ [11,5,-1,.7,2,0,'Warmes Wasser für den Abend','Die Wärmepumpe erwärmt das Wasser. Auch die Batterie lädt. Was übrig bleibt, fließt ins Netz.'],
+ [14,4.4,0,.8,0,3.6,'Das Auto lädt mit Sonne','Der Speicher ist voll. Die Wallbox nutzt den Solarstrom, der nach dem Hausverbrauch übrig bleibt.'],
+ [17,1.5,.5,.6,0,1.4,'Die Batterie hilft mit','Die Sonne steht tiefer. Der Speicher ergänzt die PV-Leistung, damit das Auto weiterladen kann.'],
+ [19,0,1.5,1.5,0,0,'Kochen mit Sonnenstrom','Die PV-Anlage liefert keinen Strom mehr. Der Speicher versorgt jetzt Küche und Wohnzimmer.'],
+ [21,0,1,1,0,0,'Die letzte Reserve','Der Speicher deckt den Strombedarf im Haus, bis seine nutzbare Energie aufgebraucht ist.'],
+ [23,0,0,.3,0,0,'Das Netz übernimmt','Die Batterie ist leer. Bis zum Sonnenaufgang liefert das Stromnetz die benötigte Energie.']
+ ]
+ const flows=devices.slice(0,5).map((_,i)=>byId('dayFlow'+i))
+ let minute=480,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,frame=0,last=0,visible=false,stage,shown
+ function render(){
+ const m=Math.floor(minute),p=periods.filter(x=>x[0]*60<=m).pop()
+ if(shown!==m){
+ const time=[Math.floor(m/60),m%60].map(n=>String(n).padStart(2,'0')).join(':')
+ byId('dayTime').textContent=time;slider.value=m;slider.setAttribute('aria-valuetext',time+' Uhr');shown=m
+ }
+ if(stage!==p){
+ stage=p
+ const [,pv,bat,home,hp,car,title,story]=p
+ const values=[pv,bat,Math.round((home+hp+car-pv-bat)*10)/10,hp,car,home]
+ byId('dayTitle').textContent=title;byId('dayStory').textContent=story
+ values.forEach((v,i)=>{
+ byId('dayValue'+i).textContent=Math.abs(v).toFixed(1).replace('.',',')+' kW'
+ if(i===5)return
+ const path=flows[i]
+ path.style.display=v?'':'none'
+ path.style.markerStart=v<0?'url(#dayArrow)':'none'
+ path.style.markerEnd=v>0?'url(#dayArrow)':'none'
+ path.dataset.direction=Math.sign(v)
+ })
+ }
+ for(const path of flows)path.style.strokeDashoffset=String(-minute*.9*Number(path.dataset.direction))
+ }
+ function tick(t){
+ if(last)minute=(minute+Math.min(t-last,150)*.04)%1440
+ last=t;render();frame=requestAnimationFrame(tick)
+ }
+ function update(){
+ cancelAnimationFrame(frame);last=0;render()
+ toggle.textContent=playing?'Pause':'Abspielen'
+ if(playing&&visible&&!document.hidden)frame=requestAnimationFrame(tick)
+ }
+ toggle.onclick=()=>{playing=!playing;update()}
+ slider.oninput=()=>{minute=Number(slider.value);playing=false;update()}
+ document.addEventListener('visibilitychange',update)
+ new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(day)
+ update()
+})()
+</script>
 <header><div class="bar">
 <a class="brand" href="#intro" aria-label="Zur Startseite">
 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg>
