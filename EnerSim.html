@@ -256,6 +256,22 @@ html{scroll-padding-top:140px}
 #loadFields{padding:18px}#loadFields p{margin:0 0 16px;color:var(--mut)}#loadFields .row{margin-top:12px;flex-wrap:wrap}#loadSum{font-weight:750}#loadFields input::placeholder{color:#93acb1;opacity:1}#loadFields .f{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}#house3 #floors button[aria-pressed=true]{color:#102328;background:#adfa6e}#floorNote{font-size:14px;color:var(--mut);margin:12px 0 16px}
 #house3 #hCanvas{height:clamp(420px,46vw,620px)}
 @media(max-width:700px){#house3 #hCanvas{height:clamp(275px,80vw,420px)}#house3 #floors button{font-size:12px;padding:8px 10px}}
+#annualGain,#balanceGraph{background:linear-gradient(115deg,#113436,#091d23);border:1px solid #335659;border-radius:20px;padding:clamp(12px,2.5vw,26px);margin:18px 0}
+#annualGain strong{display:block;color:var(--g);font-size:clamp(30px,5vw,50px);letter-spacing:-.04em}
+#annualGain h3,#balanceGraph h3{margin:0}
+#annualGain p{margin:6px 0;color:var(--mut)}
+#balanceCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#balanceCards>div{border-top:3px solid var(--series);padding:10px 0}
+#balanceCards>div+div{border-top-style:dashed}
+#balanceCards :is(b,span,strong,small){display:block}
+#balanceCards b,#balanceCards strong{color:var(--series)}
+#balanceCards strong{font-size:clamp(16px,3vw,26px);margin-top:10px;font-variant-numeric:tabular-nums}
+#balanceCards span,#balanceCards small{font-size:13px}
+#balancePlot{display:block;width:100%;height:260px;fill:#c4d8da;font:11px system-ui;touch-action:pan-y;cursor:crosshair}
+#balanceGraph label{display:flex;justify-content:space-between;font-size:14px}
+#balanceTime{font-weight:bold;color:var(--g)}
+#balanceYear{width:100%;height:36px;margin:0;accent-color:var(--g)}
+@media(max-width:440px){#balanceCards{grid-template-columns:1fr}#balanceCards>div{display:grid;grid-template-columns:1fr auto;column-gap:4px}#balanceCards strong{margin:0;grid-area:1/2}#balanceCards small{text-align:right}}
 #projectResult{margin-block:24px}
 #projectResult .kpi strong{display:block;font-size:clamp(17px,2vw,24px);letter-spacing:-.04em}
 #projectResult .tb small{display:block;color:var(--mut)}
@@ -630,9 +646,7 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <div class="cta"><button class="btn" type="button" id="prevStep">Zurück</button><button class="btn p" type="button" id="nextStep">Weiter</button><button class="btn p" id="go" type="button">Berechnen</button><button class="btn" id="demo" type="button">Demoprojekt laden</button><button class="btn" id="reset" type="button">Zurücksetzen</button><span id="status">Alle Angaben lassen sich jederzeit ändern.</span></div>
 
 <section class="res" id="res" aria-live="polite">
-<h2>Simulationsergebnisse <span class="badge">Synthetische Demo-Wetterdaten</span></h2>
-<p class="lead" style="margin:0">Stundenweise Simulation über 8.760 Stunden. Das Wetter ist ein synthetisches Modell aus Breitengrad und Jahreszeit, keine Messdaten. Vertragskosten und Netzentgelte sind anpassbare Annahmen. Der dynamische Tarif verwendet historische Börsenpreise.</p>
-<section class="card cc" id="projectResult"></section><section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><section id="house3" class="card cc">
+<section id="house3" class="card cc">
 <div class="hTitle"><div><small>INTERAKTIVES MODELL</small><h3>Dein Haus im Energiefluss</h3></div>
 <div class="hBtns"><button id="hRoof">Dach schließen</button><button id="hReset">Ansicht zurücksetzen</button></div></div>
 <div class="hBtns" id="floors"><button data-level="all">Gesamtansicht</button><button data-level="eg">Erdgeschoss</button><button data-level="og">Obergeschoss</button><button data-level="garage">Garage & Technik</button></div><div id="floorNote"></div><div id="showPlan" hidden><label class="tog"><input type="checkbox" id="housePlan"> HEMS-Zeitplan im 3D-Haus anzeigen</label></div><div class="hGrid">
@@ -653,12 +667,14 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 <p class="hint">Gerätewerte sind im Haushalt enthalten. Die zeitliche Verteilung ist modelliert. Türkise Punkte über Geräten zeigen die aktive Stunde. <a style="color:var(--g)" href="#strom">Geräteverbrauch bearbeiten →</a></p>
 </aside></div>
 </section>
-<div class="card cc" id="comparison"></div><div class="kpis" id="kpis"></div>
+<section id="annualGain"></section><h2>Simulationsergebnisse <span class="badge">Synthetische Demo-Wetterdaten</span></h2>
+<p class="lead" style="margin:0">Stundenweise Simulation über 8.760 Stunden. Das Wetter ist ein synthetisches Modell aus Breitengrad und Jahreszeit, keine Messdaten. Vertragskosten und Netzentgelte sind anpassbare Annahmen. Der dynamische Tarif verwendet historische Börsenpreise.</p>
+<section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><div class="card cc" id="comparison"></div><div class="kpis" id="kpis"></div>
 <div id="r14" aria-live="polite"></div>
 <div class='card cc'><h3>Monatliche PV-Erzeugung und Verbrauch</h3><div class='hint' style='margin:0 0 6px'><b style='color:var(--g)'>■</b> PV-Erzeugung &nbsp; <b style='color:var(--load,#f08a24)'>■</b> Verbrauch</div><div id='cM'></div></div>
 <div class='card cc'><h3>Tagesverlauf</h3><label class='fld'><span id='dayL'></span><input type='range' id='dayS' min='1' max='365' value='172' aria-label='Tag des Jahres'></label><div class='hint' style='margin:6px 0'><b style='color:var(--g)'>■</b> PV &nbsp; <b style='color:var(--load,#f08a24)'>■</b> Verbrauch &nbsp; <b style='color:var(--gridpower,#8a9499)'>■</b> Netzbezug &nbsp; <b style='color:var(--battery,#3a7bd5)'>■</b> Speicherstand (in % der nutzbaren Kapazität)</div><div id='cD'></div></div>
 <div class='card cc'><h3>Variantenvergleich A bis F</h3><div style='overflow-x:auto' id='cV'></div></div>
-<div class='card cc'><h3>Optimale Anlagengröße</h3><div id='cO'></div></div><div class="cta"><a id="openPDF" hidden target="_blank" rel="noopener" style="color:var(--g)">PDF öffnen</a><button type="button" class="btn p" id="pdf">PDF-Bericht herunterladen</button></div>
+<div class='card cc'><h3>Optimale Anlagengröße</h3><div id='cO'></div></div><section class="card cc" id="projectResult"></section><div class="cta"><a id="openPDF" hidden target="_blank" rel="noopener" style="color:var(--g)">PDF öffnen</a><button type="button" class="btn p" id="pdf">PDF-Bericht herunterladen</button></div>
 </section>
 </main>
 <footer>EnerSim · Orientierungsrechnung mit synthetischen Wetterdaten · Kein Angebot und keine Energieberatung. Alle Eingaben bleiben lokal in deinem Browser.</footer>
@@ -1824,6 +1840,69 @@ $('#sampleGrant').onclick=()=>{
  const el=$('#grant3')
  el.value=6000;el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()
 }
+let balanceObserver
+function balanceGraph(series,totals,life){
+ const box=$('#balanceGraph'),chart=$('#balancePlot'),slider=$('#balanceYear')
+ const lines=[{cost:totals.net,name:'Mit Förderung',color:'#acfa68'},{cost:totals.gross,name:'Ohne Förderung',color:'#68e7ff'}]
+ for(const line of lines){
+ line.data=series.map(v=>v-line.cost)
+ const i=line.data.findIndex(v=>v>=0)
+ line.cross=i<=0?i:i-1-line.data[i-1]/(line.data[i]-line.data[i-1])
+ }
+ const term=t=>t<0?'Nicht innerhalb von 20 Jahren':t===0?'Sofort':'Nach '+hNum(Math.ceil(t*10)/10)+' Jahren'
+ const label=v=>v<-.005?'Fehlbetrag':v>.005?'Überschuss':'Ausgeglichen'
+ const euros=v=>hMoney(Math.abs(v))
+ const caption=lines.map((l,i)=>'<div style="--series:'+l.color+'"><b>'+l.name+'</b><span>'+term(l.cross)+'</span><strong id="balanceValue'+i+'"></strong><small id="balanceLabel'+i+'"></small></div>').join('')
+ $('#balanceCards').innerHTML=caption
+ let left,right,width,y
+ function select(year){
+ slider.value=year
+ const t=year===0?'Bei Inbetriebnahme':'Nach '+year+(year===1?' Jahr':' Jahren')
+ $('#balanceTime').textContent=t
+ slider.setAttribute('aria-valuetext',t)
+ const x=left+width*year/20
+ chart.querySelector('#yearLine').setAttribute('transform','translate('+x+' 0)')
+ lines.forEach((l,i)=>{
+ const v=l.data[year]
+ $('#balanceValue'+i).textContent=euros(v)
+ $('#balanceLabel'+i).textContent=label(v)
+ const dot=chart.querySelector('#balanceDot'+i)
+ dot.setAttribute('cy',y(v))
+ })
+ }
+ function draw(){
+ const w=Math.max(235,Math.floor(chart.clientWidth)),top=17,bottom=228
+ const all=lines.flatMap(l=>l.data),low=Math.min(...all,0),high=Math.max(...all,0)
+ const unit=Math.max(1,(high-low)/4),base=10**Math.floor(Math.log10(unit)),step=[1,2,2.5,5,10].find(n=>n*base>=unit)*base
+ const lo=Math.min(-step,Math.floor(low/step)*step),hi=Math.max(step,Math.ceil(high/step)*step)
+ const tick=v=>new Intl.NumberFormat('de-DE',{notation:'compact',maximumFractionDigits:1}).format(v)+' €'
+ left=Math.max(55,...[lo,hi].map(v=>tick(v).length*6.6+7));right=w-13;width=right-left
+ const x=i=>left+width*i/20
+ y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top)
+ let svg='<rect x="'+left+'" y="'+top+'" width="'+width+'" height="'+(y(0)-top)+'" fill="#acfa6809"/>'
+ for(let v=lo;v<=hi;v+=step){
+ svg+='<path d="M'+left+' '+y(v)+'H'+right+'" stroke="'+(v===0?'#b9cecc':'#29464d')+'"/><text x="'+(left-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+tick(v)+'</text>'
+ }
+ for(let i=0;i<=20;i+=5)svg+='<text x="'+x(i)+'" y="249" text-anchor="middle">'+i+'</text>'
+ for(const [i,l] of lines.entries()){
+ svg+='<polyline fill="none" stroke="'+l.color+'" stroke-width="3" '+(i?'stroke-dasharray="6 5"':'')+' points="'+l.data.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'
+ if(l.cross>=0)svg+='<circle cx="'+x(l.cross)+'" cy="'+y(0)+'" r="'+(i?4:7)+'" fill="#0b2025" stroke="'+l.color+'" stroke-width="2.5"/>'
+ }
+ chart.innerHTML=svg+'<g id="yearLine"><path d="M0 8V232" stroke="#fff" stroke-dasharray="3 4"/>'+lines.map((l,i)=>'<circle id="balanceDot'+i+'" r="'+(i?4:7)+'" fill="'+l.color+'" stroke="#0a1c20"/>').join('')+'</g>'
+ select(+slider.value)
+ }
+ slider.oninput=()=>select(+slider.value)
+ function point(e){
+ const year=Math.round((e.clientX-chart.getBoundingClientRect().left-left)*20/width)
+ select(Math.max(0,Math.min(20,year)))
+ }
+ chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);point(e)}
+ chart.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')point(e)}
+ balanceObserver?.disconnect()
+ balanceObserver=new ResizeObserver(()=>{if(box.clientWidth)draw()})
+ balanceObserver.observe(box)
+ draw()
+}
 function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const pump=hp&&$('#hpStat').value==='Geplant',wall=wb&&$('#wallStatus').value==='Geplant'
  const items=[],notes=[]
@@ -1851,10 +1930,12 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const after=focus?.r||r
  const powerDiff=cost(before)-cost(after)+(before.paid-after.paid)*nv('fit')/100
  let surplus=0,pay=totals.net===0?0:null,raw=totals.gross===0?0:null
- const path=[]
- for(let y=1;y<=life;y++){
+ const path=[],series=[0]
+ for(let y=1;y<=Math.max(life,20);y++){
  const benefit=gain+powerDiff*(Math.pow(1+change,y-1)-1)
  const cross=target=>benefit>0&&surplus+benefit>=target?y-1+(target-surplus)/benefit:null
+ if(y<=20)series.push(surplus+benefit)
+ if(y>life){surplus+=benefit;continue}
  if(pay===null)pay=cross(totals.net)
  if(raw===null)raw=cross(totals.gross)
  surplus+=benefit
@@ -1873,10 +1954,21 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  <p class="hint">Nur neue Anschaffungen. Der Einbau ist im Gesamtpreis enthalten. ${focus?'Das HEMS ist ein Paketpreis und nur im Gesamtpreis und Eigenanteil enthalten. ':''}${notes.join(' ')}</p>
  <h3>Wann zahlt sich die Investition aus?</h3>
  <p>${pay===null?'Die Einsparungen decken den Eigenanteil innerhalb der gewählten Laufzeit nicht.'+beyond:pay===0?'Es bleibt kein Eigenanteil.':'Im '+Math.ceil(pay)+'. Betriebsjahr decken die angesammelten Einsparungen den Eigenanteil.'} ${totals.grant?'Ohne Zuschüsse beträgt die Amortisationszeit im Modell '+(raw===null?'mehr als '+life+' Jahre':term(raw))+'.':''}</p>
+ <div id="balanceGraph">
+ <h3>Dein Saldo über 20 Jahre</h3>
+ <p class="hint">Die Linien starten beim jeweiligen Eigenanteil im Minus. Wo sie die Nulllinie erreichen, ist die Investition gedeckt. Darüber siehst du den angesammelten Überschuss nach laufenden Kosten.</p>
+ <div id="balanceCards"></div>
+ <svg id="balancePlot" role="img" aria-label="Saldo in Euro nach Betriebsjahren mit und ohne Förderung. Werte über den Jahresregler abrufen."></svg>
+ <label for="balanceYear">Betriebsjahre <output id="balanceTime" for="balanceYear"></output></label>
+ <input id="balanceYear" type="range" min="0" max="20" value="20" step="1" aria-label="Betriebsjahr im Kostenvergleich">
+ <p class="hint">Tippe ins Diagramm oder bewege den Regler. ${totals.grant?'Der Abstand entspricht deinem Zuschuss von '+fmt(totals.grant)+'.':'Ohne eingetragene Förderung sind beide Linien deckungsgleich. <a href="#wirt">Zuschuss eintragen →</a>'} ${life!==20?'Das Diagramm rechnet für 20 Jahre mit denselben Annahmen. Die übrige Bilanz nutzt deine gewählten '+life+' Jahre.':''}</p>
+ </div>
  <div class="costRows">${summary.map(([l,v])=>'<div class="row"><span>'+l+'</span><b>'+fmt(v)+'</b></div>').join('')}</div>
  <details class="as"><summary>Jährlicher Saldo nach Investition</summary>${path.map((v,i)=>'<div class="row"><span>Jahr '+(i+1)+'</span><b>'+fmt(v)+'</b></div>').join('')}</details>
  <p class="hint">${assumption} Der separate Stromkostenvergleich bezieht sich auf dieselben Verbraucher ohne PV und Speicher.</p>
  <a href="#wirt">Preise, Einbau und Förderungen anpassen →</a>`
+ $('#annualGain').innerHTML='<h3>'+(gain<0?'Mehrkosten':'Ersparnis')+' im ersten Jahr</h3><strong>'+fmt(Math.abs(gain))+'</strong><p>Bisher '+fmt(prior)+' · Mit deiner Anlage '+fmt(annual)+'</p><p>Vergleich der jährlichen Betriebskosten einschließlich Wartung'+(focus?' und HEMS-Gebühren':'')+'. Die Investition und Förderungen findest du am Ende der Ergebnisse.</p>'
+ balanceGraph(series,totals,life)
  return {items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
 }
 
