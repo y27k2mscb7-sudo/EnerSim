@@ -728,6 +728,7 @@ const ico=k=>`<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="cur
 const S={};const rules={};
 const num=(id,label,unit,min,max,step,val,o={})=>{S[id]=val;rules[id]={min,max,label};
  return `<label class="fld" data-f="${id}"><span>${label}</span><span class="in"><input type="number" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" inputmode="decimal"><span class="u">${unit}</span></span>${o.slider?`<input type="range" data-r="${id}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}">`:''}${o.hint?`<span class="hint">${o.hint}</span>`:''}<span class="msg"></span></label>`};
+const driveHours=Array.from({length:24},(_,h)=>String(h).padStart(2,"0")+":00")
 const sel=(id,label,opts,val)=>{S[id]=val;return `<label class="fld"><span>${label}</span><span class="in"><select id="${id}">${opts.map(o=>`<option${o==val?' selected':''}>${o}</option>`).join('')}</select></span></label>`};
 const tog=(id,text,val)=>{S[id]=val;return `<label class="tog"><span class="sw"><input type="checkbox" id="${id}"${val?' checked':''}><i></i></span>${text}</label>`};
 const sect=(id,icon,title,sub,body,wide)=>`<section class="card${wide?' wide':''}" id="${id}">${`<div class="ch">${ico(icon)}<div><h2>${title}</h2><p>${sub}</p></div></div>`}${body}</section>`;
@@ -838,6 +839,10 @@ const modules=[
  `${tog('hasHp','Wärmepumpe vorhanden oder geplant',1)}<div id="hpBox"><div class="f">${sel('hpStat','Status',['Vorhanden','Geplant'],'Geplant')}${num('hpP','Elektrische Leistungsaufnahme','kW',0.5,15,0.1,3)}${num('heat','Jährlicher Wärmebedarf','kWh',2000,60000,500,18000,{slider:1})}${sel('alt','Bisheriger Energieträger',['Gas','Öl','Strom','Fernwärme'],'Gas')}${num('vl','Vorlauftemperatur','°C',25,70,1,35,{slider:1})}${num('jaz','Erwartete Jahresarbeitszahl (JAZ)','',1.5,6,0.1,3.5,{slider:1})}</div></div>`)},
 {id:'wb',nav:'Wallbox',render:()=>sect('wb','ev','Wallbox und Elektromobilität','Ladeverhalten für die Eigenverbrauchsberechnung',
  `${tog('hasWb','Wallbox vorhanden oder geplant',1)}<div id="wbBox"><div class="f">${sel('wallStatus','Status der Wallbox',['Vorhanden','Geplant'],'Geplant')}${sel('wbP','Ladeleistung',['3,7 kW','7,4 kW','11 kW','22 kW'],'11 kW')}${num('nev','Anzahl Elektrofahrzeuge','',1,4,1,1)}${num('km','Jahresfahrleistung','km',1000,60000,500,12000,{slider:1})}${num('evc','Verbrauch Fahrzeug','kWh/100 km',10,35,0.5,18)}</div>
+ <div class="sub"><strong>Tägliche Fahrzeiten</strong>
+ <div class="f">${sel('departure','Abfahrt',driveHours,'07:00')}${sel('arrival','Rückkehr',driveHours,'18:00')}</div>
+ <p class="hint">Gilt täglich für alle Fahrzeuge. Gleiche Zeiten bedeuten ganztägig zu Hause. Geladen wird nur während der Standzeit im gewählten Ladefenster.</p>
+ <div id="driveNote" aria-live="polite"></div></div>
  <div class="sub"><div style="font-weight:600;font-size:13px">Bevorzugter Ladezeitraum</div><div class="sel" id="chg"></div><div class="f" id="chgT" style="margin-top:12px"><label class="fld"><span>Von</span><span class="in"><input type="time" id="t1" value="18:00"></span></label><label class="fld"><span>Bis</span><span class="in"><input type="time" id="t2" value="07:00"></span></label></div></div></div>`)}
 ,{id:'netz',nav:'§ 14a',render:()=>sect('netz','bolt','Steuerbare Verbraucher und reduzierte Netzentgelte (§ 14a EnWG)','Netzentgeltvorteile für Wärmepumpe und Wallbox',
  `${sel('m14','Auswahl',['§ 14a EnWG nicht genutzt','Modul 1 – Pauschale Netzentgeltreduzierung','Modul 2 – Prozentuale Netzentgeltreduzierung (reduzierter Arbeitspreis)','Modul 3 – Zeitvariables Netzentgelt (nur in Kombination mit Modul 1)'],'§ 14a EnWG nicht genutzt')}
@@ -1217,7 +1222,7 @@ addRoof();$('#addRoof').onclick=addRoof;
 /* Chips */
 const chips=(el,items,def,cb)=>{$(el).innerHTML=items.map(i=>`<button type="button" class="chip" aria-pressed="${i==def}">${i}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$(el+' .chip').forEach(c=>c.setAttribute('aria-pressed',c==b));cb(b.textContent)}};
 chips('#batSizes',['Keiner','5 kWh','8 kWh','10 kWh','15 kWh'],'8 kWh',t=>{const v=t=='Keiner'?0:parseFloat(t);setVal('cap',v)});
-chips('#chg',['Tagsüber (PV-Überschuss)','Nachts (günstig)','Flexibel','Eigener Zeitraum'],'Tagsüber (PV-Überschuss)',t=>{$('#chgT').classList.toggle('hide',t!='Eigener Zeitraum')});
+chips('#chg',['Tagsüber (PV-Überschuss)','Nachts (günstig)','Flexibel','Eigener Zeitraum'],'Flexibel',t=>{updateDrive();$('#chgT').classList.toggle('hide',t!='Eigener Zeitraum')});
 $('#chgT').classList.add('hide');
 
 /* Validierung */
@@ -1404,11 +1409,12 @@ function compareRates(r,cb,g14){
 }
 
 function calc14a(network=0){
+ updateDrive();
  syncRates();
  const mi=$('#m14').selectedIndex;$('#n14Box').classList.toggle('hide',mi==0);
  const dev=[
   {k:'hp',name:'Wärmepumpe',on:$('#hasHp').checked,kw:nv('hpP'),kwh:nv('jaz')>0?nv('heat')/nv('jaz'):0,ste:$('#hp14').checked,d:$('#hpD').value},
-  {k:'wb',name:'Wallbox',on:$('#hasWb').checked,kw:nv('wbP'),kwh:nv('nev')*nv('km')*nv('evc')/100,ste:$('#wb14').checked,d:$('#wbD').value}];
+  {k:'wb',name:'Wallbox',on:$('#hasWb').checked,kw:nv('wbP'),kwh:drivePlan().annual,ste:$('#wb14').checked,d:$('#wbD').value}];
  dev.forEach(x=>{let s,c='',ok=false;
   if(!x.on){s='Nicht vorhanden';c='n'}
   else if(!x.ste){s='Nicht als steuerbar angemeldet';c='n'}
@@ -1461,6 +1467,19 @@ let hh,wp,ev,pk,tot={hh:0,wp:0,ev:0},SER=null;
 function evWin(){const t=($('#chg .chip[aria-pressed=true]')||{}).textContent||'',w=[];let a=0,b=24;
  if(t.startsWith('Tags')){a=9;b=16}else if(t.startsWith('Nachts')){a=22;b=30}else if(t.startsWith('Eigener')){a=parseInt($('#t1').value||'18');b=parseInt($('#t2').value||'07');if(b<=a)b+=24}
  for(let h=a;h<b;h++)w.push(h%24);return w}
+function drivePlan(){
+ const depart=$('#departure').selectedIndex,arrive=$('#arrival').selectedIndex
+ const away=(arrive-depart+24)%24
+ const hours=evWin().filter(h=>(h-depart+24)%24>=away)
+ const need=nv('nev')*nv('km')*nv('evc')/100
+ const power=hours.length?Math.min(nv('wbP'),need/365/hours.length):0
+ return {depart,arrive,away,hours,power,need,annual:power*hours.length*365}
+}
+function updateDrive(){
+ const formatEnergy=v=>Math.round(v).toLocaleString("de-DE")
+ const p=drivePlan(),missing=p.need-p.annual
+ $('#driveNote').innerHTML='<b>'+p.hours.length+' h Ladezeit pro Tag</b> · '+formatEnergy(p.annual)+' kWh/Jahr zu Hause'+(missing>.01?'<p style="color:#ffbd68">Es fehlen '+formatEnergy(missing)+' kWh/Jahr. Ladefenster erweitern oder extern laden. Externe Ladekosten sind nicht enthalten.</p>':'')
+}
 // Each device profile integrates to its own annual demand, including the two clock changes.
 function buildAppliances(){
  const {manual,items,total}=loadBreakdown()
@@ -1492,7 +1511,7 @@ function build(){
  const hdd=[];let sh=0;
  for(let d=0;d<365;d++){const ta=9.5-10.5*Math.cos(2*Math.PI*(d-10)/365)+(rnd(d+400)-.5)*6;hdd.push(Math.max(0,15-ta));sh+=hdd[d]}
  const bs=h=>h<5?.5:h<9?1.3:h<17?.8:h<23?1.4:.6,hp=h=>h<5?.6:h<10?1.4:h<17?.9:h<23?1.3:.6;let sb=0,sp=0;for(let h=0;h<24;h++){sb+=bs(h);sp+=hp(h)}
- const win=evWin(),el=nv('heat')/Math.max(nv('jaz'),1),evd=nv('nev')*nv('km')*nv('evc')/100/365;let sumH=0;
+ const trip=tot.trip=drivePlan(),el=nv('heat')/Math.max(nv('jaz'),1);let sumH=0;
  for(let d=0;d<365;d++){const dec=.4093*Math.sin(2*Math.PI*(284+d+1)/365),k=Math.min(1,(.62+.2*Math.cos(2*Math.PI*(d-172)/365))*(.55+.9*rnd(d))),df=Math.min(.95,Math.max(.15,1.1-k));
   for(let h=0;h<24;h++){const i=d*24+h,ha=(h+.5-12)*Math.PI/12,sE=Math.sin(lat)*Math.sin(dec)+Math.cos(lat)*Math.cos(dec)*Math.cos(ha);
    if(sE>.02){const cE=Math.sqrt(1-sE*sE),ghi=1000*Math.pow(sE,1.15)*k;let c=(Math.sin(dec)-sE*Math.sin(lat))/(cE*Math.cos(lat));c=Math.max(-1,Math.min(1,c));const az=(ha<0?-1:1)*(Math.PI-Math.acos(c));let y=0;
@@ -1500,7 +1519,7 @@ function build(){
     pk[i]=y/1000*.8}
    hh[i]=bs(h)/sb*(1+.12*Math.cos(2*Math.PI*(d-355)/365));sumH+=hh[i];
    wp[i]=(.85*el*hdd[d]/(sh||1)+.15*el/365)*hp(h)/sp;tot.wp+=wp[i];
-   if(win.includes(h)){ev[i]=evd/win.length;tot.ev+=ev[i]}}}
+   if(trip.hours.includes(h)){ev[i]=trip.power;tot.ev+=ev[i]}}}
  // Lokale Stunden 2025: Ende März entfällt 02 Uhr, Ende Oktober zählt sie doppelt.
  for(const series of [hh,wp,ev,pk]){
  const target=series===hh?nv('kwh'):series.reduce((a,b)=>a+b,0)
@@ -1628,7 +1647,7 @@ function hemsAnalysis(o,base,bill,fit,rate){
  }
  }
  if(useHeat)shift(heat,heatLimit,amtHeat,i=>Math.floor(local(i)/6),mode)
- if(useCar){const start=evWin()[0]||0;shift(car,evLimit,amtEV,i=>Math.floor((local(i)-start)/24))}
+ if(useCar){const start=tot.trip.away?tot.trip.arrive:evWin()[0]||0;shift(car,evLimit,amtEV,i=>Math.floor((local(i)-start)/24))}
  const plan={heat:recover(heat,false)||initial.heat,rawHeat:heat,car,...control}
  const r=sim({...o,plan}),gross=plain-bill(r)
  const out={r,gross,plan}
@@ -1989,6 +2008,10 @@ function run(){
  compareRates(r,cost(r),g14);
  const r0=S(0,0,hp,wb),rp=S(kwp,0,hp,wb),c0=cost(r0),cp=cost(rp),cb=cost(r),ct=cb-g14,sav=c0-ct;
  const K=(l,v,u,h)=>`<div class='kpi${h?' hl':''}'><div class='l'>${l}</div><div class='v'>${v}<small>${u}</small></div></div>`;
+ let warning=$('#driveWarning')
+ if(!warning){warning=document.createElement('p');warning.id='driveWarning';warning.style.color='#ffbd68';$('#kpis').after(warning)}
+ warning.hidden=!wb||tot.trip.need-tot.ev<.01
+ warning.textContent='Extern zu laden: '+n0(tot.trip.need-tot.ev)+' kWh/Jahr. Diese Kosten fehlen im Vergleich. Bitte Ladefenster unter Wallbox prüfen.'
  $('#kpis').innerHTML=[K('PV-Jahresertrag',n0(r.pv),'kWh'),K('Spezifischer Ertrag',kwp?n0(r.pv/kwp):'0','kWh/kWp'),K('Gesamtverbrauch',n0(r.L),'kWh'),K('Haushalt',n0(tot.hh),'kWh'),K('Wärmepumpe',n0(hp?tot.wp:0),'kWh'),K('Wallbox',n0(wb?tot.ev:0),'kWh'),
  K('Eigenverbrauch',n0(r.self),'kWh'),K('Netzeinspeisung',n0(r.feed),'kWh'),K('Netzbezug',n0(r.grid),'kWh'),K('Autarkiegrad',n0(r.self/(r.L||1)*100),'%'),K('Eigenverbrauchsquote',r.pv?n0(r.self/r.pv*100):'0','%'),K('CO₂-Einsparung',n0((r0.grid-r.grid)*.38),'kg'),
  K('Stromkosten ohne PV',n0(c0),'€'),K('Stromkosten mit PV',n0(cp),'€'),K('Stromkosten mit Speicher',n0(cb),'€'),K('Einsparung § 14a EnWG',n0(g14),'€'),K('Gesamte Jahreskosten',n0(ct),'€',1),K('Stromersparnis ggü. gleicher Last ohne PV und Speicher',n0(sav),'€',1)].join('');
@@ -2025,7 +2048,7 @@ function drawDay(){if(!SER)return;const d=+$('#dayS').value-1,a=d*24,W=600,Hh=19
 $('#dayS').addEventListener('input',drawDay);
 /* Speichern, Demo, Zurücksetzen */
 const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]');
-function save(){try{const o={priceVersion:3};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);localStorage.setItem(SK,JSON.stringify(o))}catch(e){}}
+function save(){try{const o={priceVersion:3,chargeChoice:$('#chg .chip[aria-pressed=true]')?.textContent};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);localStorage.setItem(SK,JSON.stringify(o))}catch(e){}}
 function migratePrices(o){
  if(o.priceVersion>=3)return
  for(const [key,old,work,part] of [['cPv',1400,'installPV',400],['cBat',700,'installBat',100],['priceWall',2000,'installWall',1200],['pricePump',32000,'installPump',12000]]){
@@ -2039,7 +2062,7 @@ function migratePrices(o){
  }
  }
 }
-function load(){try{const o=JSON.parse(localStorage.getItem(SK)||'{}');migratePrices(o);delete o.priceVersion;if(o.manualLoads&&o.annual_other&&o.annual_office==null)o.annual_office='0';Object.entries(o).forEach(([k,v])=>{const e=$('#'+k);if(!e)return;if(k.startsWith('model_')){populateModels(k.slice(6),v);return}if(e.type=='checkbox'){e.checked=v;e.dispatchEvent(new Event('change',{bubbles:true}))}else e.value=v});$$('[data-r]').forEach(r=>{const e=$('#'+r.dataset.r);if(e)r.value=e.value})}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(SK)||'{}');migratePrices(o);delete o.priceVersion;const choice=o.chargeChoice;delete o.chargeChoice;if(o.manualLoads&&o.annual_other&&o.annual_office==null)o.annual_office='0';Object.entries(o).forEach(([k,v])=>{const e=$('#'+k);if(!e)return;if(k.startsWith('model_')){populateModels(k.slice(6),v);return}if(e.type=='checkbox'){e.checked=v;e.dispatchEvent(new Event('change',{bubbles:true}))}else e.value=v});$$('#chg .chip').find(b=>b.textContent===choice)?.click();$$('[data-r]').forEach(r=>{const e=$('#'+r.dataset.r);if(e)r.value=e.value})}catch(e){}}
 const DEMO={lat:49.0134,lng:12.1016,wohn:160,rf1:100,ru1:75,kwh:4500,preis:0.32,kwp:12,cap:10,heat:14000,jaz:3.5,hpP:6,nev:1,km:15000,evc:20};
 $('#demo').onclick=()=>{for(const key of hwKeys){$('#brand_'+key).selectedIndex=0;populateModels(key)}$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
 $('#reset').onclick=()=>{try{localStorage.removeItem(SK)}catch(e){}location.reload()};
@@ -2098,6 +2121,7 @@ function createEnergyHouse(T){
  const skyColor=new T.Color(),warmSky=new T.Color(0xad674c),daySky=new T.Color(0x235768),nightSky=new T.Color(0x0c1935)
  function illuminate(){
  const hour=civilHour[(+$('#dayS').value-1)*24+ +clock.value]+phase/3
+ drive(hour)
  const altitude=Math.sin((hour-6)*Math.PI/12)
  daylight=smooth((altitude+.22)/.61)
  darkness=1-daylight
@@ -2393,7 +2417,7 @@ function createEnergyHouse(T){
  start=root.children.length
  // Garage, charging cable, electric vehicle.
  box('charger',2.45,1.02,-1.74,.34,1.92,.34,night);box('charger',2.45,1.73,-1.74,.59,.93,.53,white);box('charger',2.45,1.79,-1.45,.4,.35,.07,teal)
- pipe('charger',[2.46,1.52,-1.42],[2.65,.55,-1.27],.045,night);pipe('charger',[2.65,.55,-1.27],[3.22,1,-1.03],.045,night)
+ const plugLead=[pipe('charger',[2.46,1.52,-1.42],[2.65,.55,-1.27],.045,night),pipe('charger',[2.65,.55,-1.27],[3.22,1,-1.03],.045,night)]
  // Upright, short-overhang electric off-roader. Front faces positive Z.
  const carGroup=group(root)
  carGroup.position.set(4.2,0,0)
@@ -2475,6 +2499,23 @@ function createEnergyHouse(T){
  for(const part of devices.car)if(part.material.color.getHex()===paint){part.material.roughness=.34;part.material.metalness=.26}
  moveNew(start,outside,8.35,.04,0)
  outside.add(rotor)
+ function drive(hour){
+ const {depart,away}=tot.trip
+ const elapsed=(hour-depart+24)%24
+ const home=!data.wb||elapsed>=away
+ const travel=home?0:!playing&&phase===0?1:Math.min(1,Math.min(elapsed,away-elapsed)/Math.min(.78,away/2))
+ // Vorwärts aus der Garage, dann nach rechts abbiegen. Rückwärts wieder einparken.
+ const distance=32*travel*travel
+ const angle=Math.min(Math.PI/2,Math.max(0,distance-6)/4)
+ carGroup.position.z=Math.min(6,distance)+4*Math.sin(angle)
+ carGroup.position.x=12.55+4*(1-Math.cos(angle))+Math.max(0,distance-6-2*Math.PI)
+ carGroup.rotation.y=angle
+ carGroup.visible=travel<1
+ for(const m of plugLead)m.visible=home
+ const wire=paths.find(p=>p.key==='ev')
+ wire.tube.visible=home&&open&&(floor==='garage'||floor==='all')
+ if(!home)for(const m of wire.dots)m.visible=false
+ }
  start=root.children.length
  // Heat pump and rotating fan.
  box('hp',-6.65,.73,-1.23,1.39,1.6,1.13,white);round('hp',-6.65,.77,-.63,.61,.09,night)
@@ -2547,7 +2588,7 @@ function createEnergyHouse(T){
  showDeviceHour()
  detail={mains:hh[j],grid,battery,solar:series.pv[i],heat:plan?plan.heat[i]:data.hp?wp[j]:0,ev:plan?plan.car[i]:data.wb?ev[j]:0,office:loads.office.hours[j],living:loads.tv.hours[j],laundry:loads.wash.hours[j]+loads.dry.hours[j],kitchen:loads.fridge.hours[j]+loads.oven.hours[j]}
  $('#hTime').textContent=new Date(2025,0,d+1).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+String(civilHour[i]).padStart(2,'0')+':00'
- $('#hStats').innerHTML=['PV '+kw(detail.solar),'Bedarf '+kw(series.l[i]),'Abgeregelt '+kw(series.cut[i]),(grid<0?'Einspeisung ':'Netzbezug ')+kw(Math.abs(grid)),(battery<0?'Entladen ':'Laden ')+kw(Math.abs(battery))].map(s=>'<span>'+s+'</span>').join('')
+ $('#hStats').innerHTML=[...(data.wb?[plugLead[0].visible?'Auto zu Hause · '+kw(detail.ev):'Auto unterwegs']:[]),'PV '+kw(detail.solar),'Bedarf '+kw(series.l[i]),'Abgeregelt '+kw(series.cut[i]),(grid<0?'Einspeisung ':'Netzbezug ')+kw(Math.abs(grid)),(battery<0?'Entladen ':'Laden ')+kw(Math.abs(battery))].map(s=>'<span>'+s+'</span>').join('')
  paths.forEach(p=>{p.rate=detail[p.key];const active=Math.abs(p.rate)>.00001;p.tube.material.color.setHex(active?colors[p.key==='solar'?'pv':p.key==='grid'?'grid':p.key==='battery'?'bat':'use']:0x476267);p.tube.material.color.multiplyScalar(active?.43:.45);p.dots.forEach((m,k)=>{m.visible=active&&p.tube.visible;m.position.copy(p.line.getPoint(k/p.dots.length))})})
  dirty=true
  }
@@ -2572,7 +2613,7 @@ function createEnergyHouse(T){
  }
  for(const p of paths){
  const show=open&&(whole||side&&['battery','ev'].includes(p.key)||top&&['laundry','office'].includes(p.key)&&p.segment!=='riser'||activeLevel==='eg'&&['living','kitchen'].includes(p.key))
- p.tube.visible=show;p.dots.forEach(m=>m.visible=show&&Math.abs(p.rate)>.00001)
+ p.tube.visible=show&&(p.key!=='ev'||plugLead[0].visible);p.dots.forEach(m=>m.visible=p.tube.visible&&Math.abs(p.rate)>.00001)
  }
  $('#hRoof').textContent=open?'Außenansicht':'Haus öffnen'
  $('#hRoof').hidden=!whole
@@ -2640,7 +2681,7 @@ function createEnergyHouse(T){
  }
  })
  ctx.putImageData(surface,0,0)
- if(darkness&&outside.visible&&open){
+ if(darkness&&outside.visible&&open&&carGroup.visible){
  ctx.save();ctx.globalCompositeOperation='lighter'
  for(const [sprite] of halos){
  const world=sprite.getWorldPosition(V()),v=world.clone().project(cam)
@@ -2664,7 +2705,7 @@ function createEnergyHouse(T){
  if(playing){
  phase+=dt
  if(phase>=3){phase-=3;clock.value=(+clock.value+1)%24;hourly()}
- if(phase-lightPhase>.08)illuminate()
+ if(phase-lightPhase>.08)illuminate();else drive(civilHour[(+$('#dayS').value-1)*24+ +clock.value]+phase/3)
  if(detail.heat>0)rotor.rotation.z+=dt*3
  for(const p of paths)if(p.tube.visible&&p.rate)for(let k=0;k<p.dots.length;k++){
  const u=(k+phase*Math.sign(p.rate)*2+6)%p.dots.length/p.dots.length
