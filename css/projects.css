@@ -1,5 +1,13 @@
 .vaultOpen,#vault button{font:600 14px system-ui;color:#dcf6ef;background:#133435;border:1px solid #39605b;border-radius:12px;padding:10px 15px;cursor:pointer}
-main>.vaultOpen{margin:0 0 16px}
+.planActions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.planActions .vaultOpen{min-width:0}
+.planActions .btn{flex-shrink:0}
+.planning #pdfTop:after{content:none}
+@media(max-width:480px){
+ .planning .planActions button{font-size:13px;padding:10px 8px;min-height:44px}
+ .planning #resultShortcut:after{content:none}
+ .planActions .vaultOpen{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 #intro .actions{flex-wrap:wrap}
 #intro .actions .vaultOpen{order:2}
 #vault{color:#f5fff9;background:linear-gradient(145deg,#123335,#081919 55%);padding:clamp(16px,4vw,32px);width:min(760px,94vw);max-height:90dvh;border:1px solid #39605b;border-radius:22px;margin:auto;overflow:auto;overflow-wrap:anywhere}
