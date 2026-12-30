@@ -117,13 +117,23 @@ ${germanyMap}
 ,{id:'netz',nav:'§ 14a',render:()=>sect('netz','bolt','Steuerbare Verbraucher und reduzierte Netzentgelte (§ 14a EnWG)','Netzentgeltvorteile für Wärmepumpe und Wallbox',
  `${sel('m14','Auswahl',['§ 14a EnWG nicht genutzt','Modul 1 – Pauschale Netzentgeltreduzierung','Modul 2 – Prozentuale Netzentgeltreduzierung (reduzierter Arbeitspreis)','Modul 3 – Zeitvariables Netzentgelt (nur in Kombination mit Modul 1)'],'§ 14a EnWG nicht genutzt')}
  <div class="hint">Modul 3 schließt die Pauschale aus Modul 1 automatisch ein. Modul 2 und Modul 3 lassen sich nicht kombinieren.</div>
+ <div class="sub operatorPicker">
+ <h3>Stromnetzbetreiber</h3>
+ <div id="nbRegion" class="hint"></div><div id="nbSuggestions" aria-live="polite"></div>
+ <p class="hint">Schätzung für die Gemeinde anhand deiner <a href="#standort">Standortmarkierung</a>. Prüfe den Anschluss auf deiner Stromrechnung oder bei <a href="https://www.vnbdigital.de/" target="_blank" rel="noopener">VNBdigital ↗</a>. Eine manuelle Auswahl bleibt beim Standortwechsel erhalten.</p>
+ <div class="f">
+ <label class="fld"><span>Bundesweit suchen</span><span class="in"><input type="search" id="nbSearch" placeholder="Name, Firmensitz oder Bundesland" autocomplete="off"></span></label>
+ <label class="fld"><span>Netzbetreiber auswählen</span><span class="in"><select id="nbList"></select></span></label>
+ </div>
+ <label class="fld" style="margin-top:14px"><span>Gewählter Netzbetreiber oder eigene Eingabe</span><span class="in"><input type="text" id="nb" placeholder="Namen direkt eintragen" autocomplete="off"></span><span class="hint" id="nbH"></span></label>
+ <details><summary>Datenquelle und Genauigkeit</summary><p class="hint">Gemeindeschätzung für Niederspannung, Stand 30.09.2026. Netzgebiete können innerhalb einer Gemeinde abweichen. Suche nach Firmensitz bezieht sich auf den Sitz des Unternehmens. Quelle: <a href="https://energiewende-dashboard.org/netzbetreiber/karte/" target="_blank" rel="noopener">Energiewende-Dashboard, Matthias Bock</a>, MaStR der Bundesnetzagentur und VG250 © GeoBasis-DE / BKG 2025, bearbeitet · <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>.</p></details>
+ </div>
  <div id="n14Box" class="hide">
  <div class="sub"><div class="f">
  <div class="dv"><h3><span>Wärmepumpe</span><span class="st" id="hpSt"></span></h3><div class="hint" id="hpInfo" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wärmepumpe.</div>${tog('hp14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="hpD"></span></label></div>
  <div class="dv"><h3><span>Wallbox</span><span class="st" id="wbSt"></span></h3><div class="hint" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wallbox.</div>${tog('wb14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="wbD"></span></label></div>
  </div><p class="hint">Mehrere steuerbare Verbraucher hinter demselben Netzanschluss werden gemeinsam betrachtet. Die Pauschale wird deshalb nur einmal angesetzt.</p></div>
  <div class="sub"><div class="f">
- <label class="fld"><span>Netzbetreiber</span><span class="in"><input type="text" id="nb" list="nbl" placeholder="Netzbetreiber wählen oder eintragen" autocomplete="off"><datalist id="nbl"><option value="Stromnetz Hamburg"><option value="Stromnetz Berlin"></datalist></span><span class="hint" id="nbH">Bekannte Netzbetreiber übernehmen ihre Pauschale automatisch. Bei anderen trägst du den Wert aus dem Preisblatt ein.</span></label>
  ${num('pausch','Jährliche Pauschale (Modul 1)','€',0,300,.01,146.58,{hint:'Beispielwert. Üblich sind 110 bis 190 €, bitte Preisblatt prüfen.'})}
  ${num('ap','Netzentgelt-Arbeitspreis','ct/kWh',1,50,.01,8.88,{hint:'Brutto, Vorlage Berlin 2026. An deinen Netzbetreiber anpassen.'})}
  ${num('red','Reduzierung Arbeitspreis (Modul 2)','%',0,100,1,60)}

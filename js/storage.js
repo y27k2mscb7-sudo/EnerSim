@@ -1,6 +1,6 @@
 $('#dayS').addEventListener('input',drawDay);
 /* Speichern, Demo, Zurücksetzen */
-const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]');
+const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]').filter(e=>!['nbSearch','nbList'].includes(e.id));
 let signedIn=false
 function captureInputs(){const o={priceVersion:3,chargeChoice:$('#chg .chip[aria-pressed=true]')?.textContent};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);return o}
 function save(){if(signedIn)return;try{localStorage.setItem(SK,JSON.stringify(captureInputs()))}catch(e){}}

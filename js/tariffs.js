@@ -98,6 +98,8 @@ function calc14a(network=0){
 }
 /* Pauschalen je Netzbetreiber in €/Jahr, hier erweiterbar */
 const NETZ14A={'Stromnetz Hamburg':{v:158.05,j:2025},'Stromnetz Berlin':{v:146.58,j:2026}};
-$('#nb').addEventListener('input',e=>{const p=NETZ14A[e.target.value];$('#nbH').textContent=p?`Pauschale übernommen: ${p.v.toLocaleString('de-DE',{minimumFractionDigits:2})} € pro Jahr (Stand ${p.j}). Bitte mit dem aktuellen Preisblatt abgleichen.`:'Bekannte Netzbetreiber übernehmen ihre Pauschale automatisch. Bei anderen trägst du den Wert aus dem Preisblatt ein.';if(p)setVal('pausch',p.v)});
+NETZ14A['Hamburger Energienetze GmbH']=NETZ14A['Stromnetz Hamburg']
+NETZ14A['Stromnetz Berlin GmbH']=NETZ14A['Stromnetz Berlin']
+$('#nb').addEventListener('input',e=>{const p=Object.hasOwn(NETZ14A,e.target.value)&&NETZ14A[e.target.value];if(p)setVal('pausch',p.v)})
 for(const evName of ['input','change'])document.addEventListener(evName,e=>{if(e.target.closest('#form')&&e.target.id!=='variable')calc14a()});
 
