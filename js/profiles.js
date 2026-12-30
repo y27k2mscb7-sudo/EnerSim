@@ -1,4 +1,4 @@
-/* ===== Simulationsengine (Stundenraster, synthetisches Wetter) ===== */
+/* ===== Simulationsengine (Stundenraster, synthetisches Ersatzprofil) ===== */
 const H=8760,DIM=[31,28,31,30,31,30,31,31,30,31,30,31],MS=['Jan','Feb','Mrz','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const rnd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)},n0=v=>Math.round(v).toLocaleString('de-DE');
 let hh,wp,ev,pk,tot={hh:0,wp:0,ev:0},SER=null;
@@ -75,5 +75,6 @@ function build(){
  const real=series.reduce((a,b)=>a+b,0)-series[2114]+series[7154]
  if(real>0)for(let i=0;i<H;i++)series[i]*=target/real
  }
+ applyWeather(rf,A,el)
  buildAppliances()
 }

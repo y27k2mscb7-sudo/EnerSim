@@ -65,13 +65,13 @@ function createEnergyHouse(T){
  }
  footprint(-5.8,-5.8,11.6,11.6,8.5)
  footprint(7.2,-3.3,7,6.6,3)
- g.fillStyle='rgba(0,6,14,'+(.55*smooth(altitude/.12))+')'
+ g.fillStyle='rgba(0,6,14,'+(.55*skyState.beam*smooth(altitude/.12))+')'
  g.shadowColor='#000916';g.shadowBlur=10;g.fill()
  g.restore()
  const margin=w*.105,r=Math.min(14,w*.029)
  const pos=t=>[margin+(w-margin*2)*t,r+10+h*.23*(2*t-1)**2]
  g.save()
- g.globalAlpha=smooth(altitude/.055)
+ g.globalAlpha=smooth(altitude/.055)*(.3+.7*skyState.beam)
  g.beginPath()
  for(let i=0;i<=80;i++)g.lineTo(...pos(i/80))
  g.setLineDash([2,5]);g.strokeStyle='#ffdc956e';g.stroke()
@@ -125,8 +125,9 @@ function createEnergyHouse(T){
  const {lat,dec,halfDay}=solarDay,ha=solarDay.angle(hour)
  // East is negative X, south is positive Z. Keep the world fixed during orbit.
  sun.position.set(Math.cos(dec)*Math.sin(ha),altitude,Math.sin(lat)*Math.cos(dec)*Math.cos(ha)-Math.cos(lat)*Math.sin(dec)).multiplyScalar(42)
- sun.intensity*=smooth(altitude/.09)
- skyState={progress:.5+ha/(2*halfDay),altitude}
+ const beam=tot.beam?.[(+$('#dayS').value-1)*24+ +clock.value]??1
+ sun.intensity*=smooth(altitude/.09)*beam
+ skyState={progress:.5+ha/(2*halfDay),altitude,beam}
  paintSky()
  ambient.intensity=.48+daylight*1.42
  ambient.color.setHex(0x89b4ff).lerp(dayColor,daylight)
@@ -586,9 +587,9 @@ function createEnergyHouse(T){
  const loads=tot.devices
  for(const [id,marker] of Object.entries(indicators))marker.visible=loads[id].hours[j]>0
  showDeviceHour()
- detail={mains:hh[j],grid,battery,solar:series.pv[i],heat:plan?plan.heat[i]:data.hp?wp[j]:0,ev:plan?plan.car[i]:data.wb?ev[j]:0,office:loads.office.hours[j],living:loads.tv.hours[j],laundry:loads.wash.hours[j]+loads.dry.hours[j],kitchen:loads.fridge.hours[j]+loads.oven.hours[j]}
+ detail={mains:hh[j],grid,battery,solar:series.pv[i],heat:plan?plan.heat[i]:data.hp?wp[i]:0,ev:plan?plan.car[i]:data.wb?ev[j]:0,office:loads.office.hours[j],living:loads.tv.hours[j],laundry:loads.wash.hours[j]+loads.dry.hours[j],kitchen:loads.fridge.hours[j]+loads.oven.hours[j]}
  $('#hTime').textContent=new Date(2025,0,d+1).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+String(civilHour[i]).padStart(2,'0')+':00'
- $('#hStats').innerHTML=[...(data.wb?[plugLead[0].visible?'Auto zu Hause · '+kw(detail.ev):'Auto unterwegs']:[]),'PV '+kw(detail.solar),'Bedarf '+kw(series.l[i]),'Abgeregelt '+kw(series.cut[i]),(grid<0?'Einspeisung ':'Netzbezug ')+kw(Math.abs(grid)),(battery<0?'Entladen ':'Laden ')+kw(Math.abs(battery))].map(s=>'<span>'+s+'</span>').join('')
+ $('#hStats').innerHTML=[...(tot.outdoor?['Außen '+tot.outdoor[i].toLocaleString('de-DE',{maximumFractionDigits:1})+' °C']:[]),...(data.wb?[plugLead[0].visible?'Auto zu Hause · '+kw(detail.ev):'Auto unterwegs']:[]),'PV '+kw(detail.solar),'Bedarf '+kw(series.l[i]),'Abgeregelt '+kw(series.cut[i]),(grid<0?'Einspeisung ':'Netzbezug ')+kw(Math.abs(grid)),(battery<0?'Entladen ':'Laden ')+kw(Math.abs(battery))].map(s=>'<span>'+s+'</span>').join('')
  paths.forEach(p=>{p.rate=detail[p.key];const active=Math.abs(p.rate)>.00001;p.tube.material.color.setHex(active?colors[p.key==='solar'?'pv':p.key==='grid'?'grid':p.key==='battery'?'bat':'use']:0x476267);p.tube.material.color.multiplyScalar(active?.43:.45);p.dots.forEach((m,k)=>{m.visible=active&&p.tube.visible;m.position.copy(p.line.getPoint(k/p.dots.length))})})
  dirty=true
  }
