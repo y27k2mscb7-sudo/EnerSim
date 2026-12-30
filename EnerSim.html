@@ -158,7 +158,14 @@
 <div class="hLegend"><span>Solarstrom</span><span>Verbrauch</span><span>Netz</span><span>Speicher</span></div>
 </div>
 <div class="hClock"><button id="hPlay">Pause</button><b id="hTime"></b><input type="range" min="0" max="23" value="12" id="hHour" aria-label="Stunde im Tagesverlauf"></div>
+<div class="hBtns" id="weatherTools">
+ <input type="date" id="weatherDate" min="2025-01-01" max="2025-12-31" aria-label="Simulationstag 2025">
+ <button type="button" data-weather="1">Nächster Regen</button>
+ <button type="button" data-weather="2">Nächster Schnee</button>
+ <button type="button" data-weather="0">Nächste Sonne</button>
+</div>
 <div id="hStats"></div>
+<p class="hint" id="weatherSource"></p>
 <p class="hint">Ziehen zum Drehen, Gerät anklicken für Jahreswerte. Der Tag folgt dem Diagramm „Tagesverlauf“ weiter unten. Die Punkte zeigen die Flussrichtung der simulierten Stundenmittel.</p>
 </div>
 <aside>
@@ -189,6 +196,8 @@
 <script src="js/hardware.js"></script>
 <script src="js/inputs.js"></script>
 <script src="data/weather-2025.js"></script>
+<script src="data/conditions-2025.js"></script>
+<script src="js/conditions.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/location.js"></script>
 <script src="js/tariffs.js"></script>

@@ -79,5 +79,7 @@ function stationProfiles(sites,roofs,area,annual){
  tot.wp=annual
  tot.outdoor=temperatures
  tot.beam=beam
+ tot.irradiance=ghi
+ tot.conditions=localConditions(sites)
  return true
 }
