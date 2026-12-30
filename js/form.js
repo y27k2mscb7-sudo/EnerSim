@@ -126,6 +126,12 @@ ${germanyMap}
  <label class="fld"><span>Netzbetreiber auswählen</span><span class="in"><select id="nbList"></select></span></label>
  </div>
  <label class="fld" style="margin-top:14px"><span>Gewählter Netzbetreiber oder eigene Eingabe</span><span class="in"><input type="text" id="nb" placeholder="Namen direkt eintragen" autocomplete="off"></span><span class="hint" id="nbH"></span></label>
+ <div class="sub">
+ ${sel('sheetYear','Preisjahr',['2026','2027'],'2026')}
+ <div id="priceDetails" class="hint" aria-live="polite"></div>
+ ${tog('manualFees','Eigene Netzentgelte und Zeitfenster verwenden',0)}
+ <p class="hint">Tarife als Szenario für die 8.760 Stunden des Verbrauchsprofils 2025. Daten aus <a href="https://github.com/the78mole/Par14a-Database" target="_blank" rel="noopener">Par14a-Database (the78mole)</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, bearbeitet und ergänzt. Stand 30.12.2026. Automatisch ausgewertet, teilweise ungeprüft. Maßgeblich ist das Originalpreisblatt. <a href="data/coverage.csv" download>Abdeckung aller 809 Betreiber (CSV)</a></p>
+ </div>
  <details><summary>Datenquelle und Genauigkeit</summary><p class="hint">Gemeindeschätzung für Niederspannung, Stand 30.09.2026. Netzgebiete können innerhalb einer Gemeinde abweichen. Suche nach Firmensitz bezieht sich auf den Sitz des Unternehmens. Quelle: <a href="https://energiewende-dashboard.org/netzbetreiber/karte/" target="_blank" rel="noopener">Energiewende-Dashboard, Matthias Bock</a>, MaStR der Bundesnetzagentur und VG250 © GeoBasis-DE / BKG 2025, bearbeitet · <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>.</p></details>
  </div>
  <div id="n14Box" class="hide">
@@ -134,13 +140,13 @@ ${germanyMap}
  <div class="dv"><h3><span>Wallbox</span><span class="st" id="wbSt"></span></h3><div class="hint" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wallbox.</div>${tog('wb14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="wbD"></span></label></div>
  </div><p class="hint">Mehrere steuerbare Verbraucher hinter demselben Netzanschluss werden gemeinsam betrachtet. Die Pauschale wird deshalb nur einmal angesetzt.</p></div>
  <div class="sub"><div class="f">
- ${num('pausch','Jährliche Pauschale (Modul 1)','€',0,300,.01,146.58,{hint:'Beispielwert. Üblich sind 110 bis 190 €, bitte Preisblatt prüfen.'})}
- ${num('ap','Netzentgelt-Arbeitspreis','ct/kWh',1,50,.01,8.88,{hint:'Brutto, Vorlage Berlin 2026. An deinen Netzbetreiber anpassen.'})}
+ ${num('pausch','Jährliche Pauschale (Modul 1)','€',0,300,.01,146.58,{hint:'Brutto pro Anschluss.'})}
+ ${num('ap','Netzentgelt-Arbeitspreis','ct/kWh',1,50,.01,8.88,{hint:'Brutto. Im Stromtarif bereits enthalten.'})}
  ${num('red','Reduzierung Arbeitspreis (Modul 2)','%',0,100,1,60)}
  <label class="fld"><span>Verbrauch der steuerbaren Verbraucher</span><span class="in"><input type="number" id="v2kwh" min="0" step="100" placeholder="automatisch"><span class="u">kWh</span></span><span class="hint" id="v2auto"></span></label>
- ${num('gp','Netzentgelt-Grundpreis Zusatzzähler','€/Jahr',0,300,1,65,{hint:'Beispielwert.'})}
+ ${num('gp','Netzentgelt-Grundpreis Zusatzzähler','€/Jahr',0,300,.01,65,{hint:'Brutto pro Jahr.'})}
  </div>${tog('gpEr','Grundpreis des Zusatzzählers entfällt bzw. wird erstattet (Modul 2)',1)}</div>
-<p class="hint">Zeitfenster für Modul 3 im nächsten Schritt bearbeiten.</p>
+<p class="hint">Zeitfenster für Modul 3 im nächsten Schritt ansehen.</p>
  </div>`,true)},{id:'tarife',nav:'Dynamischer Strompreis & variable Netzentgelte',render:()=>sect('tarife','bolt','Dynamischer Strompreis & variable Netzentgelte','Beide Optionen lassen sich einzeln oder zusammen vergleichen.',
 `<div class="tarGrid"><div class="dv">
 ${tog('dyn','Dynamischen Strompreis hinzufügen',0)}
@@ -152,11 +158,11 @@ ${num('dynBase','Dynamischer Grundpreis brutto','€/Jahr',0,2000,1,144,{hint:'G
 <div class="dv">${tog('variable','Variable Netzentgelte hinzufügen',0)}
 <p>Modul 3 ergänzt Modul 1 und ersetzt eine Auswahl von Modul 2. Voraussetzung sind eine geeignete steuerbare Anlage und ein intelligentes Messsystem.</p>
 <div id="varBox" class="hide"><p id="varHint"></p>
-<p>Vorlage <a href="https://www.stromnetz.berlin/files/globalassets/dokumente/entgelte/zugang/entgelte-01-01-2026/nne-b-2026_20260522.pdf" target="_blank" rel="noopener">Stromnetz Berlin 2026</a>. Prüfe Preise und Zeitfenster für deinen Netzbetreiber. Standardpreis und Pauschale bearbeitest du unter <a href="#netz">§ 14a</a>.</p>
+<div id="sheetPeriods"></div><div id="manualWindows">
 <div class="f">${num('ht','Hochtarif brutto','ct/kWh',0,100,.01,16.59)}${num('nt','Niedertarif brutto','ct/kWh',0,100,.01,3.11)}
 ${[['hiFrom','Hochtarif ab','17:15'],['hiTo','Hochtarif bis','20:15'],['loFrom','Niedertarif ab','22:15'],['loTo','Niedertarif bis','06:30']].map(([id,l,t])=>'<label class="fld">'+l+'<span class="in"><input type="time" required id="'+id+'" value="'+t+'"></span></label>').join('')}
-${num('meterExtra','Zusatzkosten nur für Modul 3','€/Jahr',0,1000,1,0)}</div>
-<p class="hint">Täglich, ganzjährig. In der übrigen Zeit gilt der Standardtarif. Der stündliche Netzbezug wird innerhalb der Stunde gleichmäßig verteilt. Messkosten nur einmal ansetzen.</p></div></div></div>`,true)}
+</div><p class="hint">Täglich, ganzjährig. In der übrigen Zeit gilt der Standardtarif. Der stündliche Netzbezug wird innerhalb der Stunde gleichmäßig verteilt. Messkosten nur einmal ansetzen.</p></div>${num('meterExtra','Zusatzkosten nur für Modul 3','€/Jahr',0,1000,1,0)}
+</div></div></div>`,true)}
 ,{id:'wirt',nav:'Wirtschaft',render:()=>sect('wirt','bolt','Wirtschaftliche Annahmen','Beispielannahmen, bitte mit eigenen Angeboten ersetzen',
  `<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,20,0.1,8)}${num('wart','Wartung','% der Investition/Jahr',0,5,0.1,1)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Material und Einbau</h3>
 <p>Der Einbau kommt zum Materialpreis hinzu. Passe beide Beträge pro Komponente an. Bei Eigenmontage oder einem Komplettpreis kannst du den Einbau auf 0 € setzen. Bestand zählt nur im Betrieb.</p>

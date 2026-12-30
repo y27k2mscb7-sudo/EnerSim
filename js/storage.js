@@ -38,6 +38,9 @@ for(const e of FE()){
  else if(e.type==='checkbox')e.checked=o[k]
  else e.value=o[k]
 }
+if(!o.sheetYear)$('#sheetYear').value=String(Math.min(2027,Math.max(2026,new Date().getFullYear())))
+if(!Object.hasOwn(o,'manualFees'))$('#manualFees').checked=!!o.nb
+applySheet()
 // Restore dependent controls only once. The tariff checkbox follows the selected module.
 for(const id of ['hasPv','hasBat','hasHp','hasWb'])$('#'+id).onchange({target:$('#'+id)})
 previousModule=$('#m14').selectedIndex===3?1:$('#m14').selectedIndex
@@ -48,6 +51,7 @@ $('#cap').dispatchEvent(new Event('input',{bubbles:true}))
 }
 const DEMO={lat:49.0134,lng:12.1016,wohn:160,rf1:100,ru1:75,kwh:4500,preis:0.32,kwp:12,cap:10,heat:14000,jaz:3.5,hpP:6,nev:1,km:15000,evc:20};
 $('#demo').onclick=()=>{for(const key of hwKeys){$('#brand_'+key).selectedIndex=0;populateModels(key)}$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
+initSheets()
 const blankProject=captureInputs()
 $('#reset').onclick=()=>{if(signedIn){if(confirm('Aktuelle Eingaben zurücksetzen? Gespeicherte Projekte bleiben erhalten.'))restoreInputs(blankProject);return}try{localStorage.removeItem(SK)}catch(e){}location.reload()};
 let tm;const sched=e=>{if(!e.target.closest('#form'))return;clearTimeout(tm);tm=setTimeout(()=>{save()},250)};

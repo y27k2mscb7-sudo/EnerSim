@@ -1,5 +1,5 @@
 function run(){
- build();gridRates=tariffWindows()||Array(24).fill(0);
+ build();gridRates=tariffWindows()||new Float64Array(H);
  const hp=$('#hasHp').checked,wb=$('#hasWb').checked,kwp=nv('kwp')+($('#hasPv').checked?nv('exPv'):0),cap=nv('cap')+($('#hasBat').checked?nv('exBat'):0);
  const price=nv('preis'),fit=nv('fit')/100,gr=nv('grund'),life=Math.max(1,nv('life'));
  const dynamic=$('#dyn').checked,extra=nv('surcharge')/100,dBase=nv('dynBase');
@@ -32,7 +32,7 @@ function run(){
  const sys={kwp,cap,wp:hp,ev:wb}
  const useNetwork=$('#variable').checked&&window.G14.has
  const solar=showSolar(sys,r,q=>cost(q)-benefit(q),fit,ser)
- const hems=hemsAnalysis(sys,r,q=>cost(q)-benefit(q),fit,i=>(dynamic?spot2025[i]*1.19/1000+extra:price)-(useNetwork?gridRates[civilHour[i]]:0))
+ const hems=hemsAnalysis(sys,r,q=>cost(q)-benefit(q),fit,i=>(dynamic?spot2025[i]*1.19/1000+extra:price)-(useNetwork?gridRates[i]:0))
  let alt=null
  if(hems?.focus.plan){alt=Object.fromEntries(Object.keys(ser).map(key=>[key,new Float32Array(H)]));sim({...sys,plan:hems.focus.plan},alt)}
  $('#showPlan').hidden=!hems?.focus.compatible

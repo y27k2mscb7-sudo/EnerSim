@@ -60,12 +60,7 @@ function operatorMatches(lat,lng){
  search.oninput=filter
  search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(list.options.length===2)choose(list.options[1].value)}}
  list.onchange=()=>choose(list.value)
- field.addEventListener('input',()=>{
-  refresh()
-  const preset=NETZ14A[field.value]
-  if(preset)$('#nbH').textContent='Pauschale aus Vorlage '+preset.j+' übernommen. Bitte beide Preise prüfen.'
-  else if(field.value)$('#nbH').textContent='Bisherige Preiswerte bleiben bestehen. Bitte Pauschale und Arbeitspreis selbst anpassen.'
- })
+ field.addEventListener('input',refresh)
  document.addEventListener('operatorLocation',()=>{search.value='';filter();refresh()})
  filter();refresh()
 })()
