@@ -78,7 +78,7 @@ const modules=[
 <div class="geoFrame">
 ${germanyMap}
 <div class="geoTools"><button type="button" class="btn" id="zoomIn" aria-label="Vergrößern">+</button><span id="zoomLevel"></span><button type="button" class="btn" id="zoomOut" aria-label="Verkleinern">−</button></div></div>
-<div id="geoInfo" role="status"></div>
+<div id="geoInfo" role="status"></div><p class="hint" id="grantLocation"></p>
 <div class="hint">Tippen setzt die Markierung. Mit + / − oder Mausrad zoomen und durch Ziehen verschieben. Die Ortung benötigt deine Freigabe. Koordinaten werden lokal gespeichert.</div>
 <div class="sub"><strong>Wetterprofil 2025</strong><p id="weatherSites" aria-live="polite"></p><p class="hint">Quelle: <a href="https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/" target="_blank" rel="noopener">Deutscher Wetterdienst, Climate Data Center</a>. Die Simulation gewichtet stündliche Temperatur, Global- und Diffusstrahlung nach Entfernung. Fehlende Stunden werden über weitere Stationen ergänzt. Die Messwerte stammen aus der Region, nicht direkt von deinem Dach.</p></div>
 <div class="hint">Grenzen (VG250, projiziert) © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2026) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> · <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a></div>`)},
@@ -195,7 +195,21 @@ ${sel('fundIncome','Einkommensbonus',['Kein Bonus','10 %','30 %','40 %'],'Kein B
 <div id="pumpManual">${num('grant3','Eigener Zuschuss Wärmepumpe','€',0,200000,.01,0)}</div>
 <p id="fundPreview" class="st" aria-live="polite"></p>
 <p class="hint">Keine Förderzusage. Voraussetzungen vor Beginn prüfen. <a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 ↗</a> · <a href="https://meine.kfw.de/zuschussrechner/458" target="_blank" rel="noopener">KfW-Zuschussrechner ↗</a></p></div>
-<h3>Weitere Zuschüsse</h3>
+<div class="dv">
+<h3>Regionale Förderungen</h3>
+<div id="localInfo"></div>
+<div id="localStuttgart" class="hide">
+${num('localCost','Förderfähige PV-Begleitkosten im Einbau (netto)','€',0,100000,.01,0)}
+${num('localDuty','Verpflichtende PV-Leistung','kWp',0,100,.1,0)}
+</div>
+<div id="localKleve" class="hide">${tog('localClever','CleverStrom-Kunde',0)}</div>
+<div id="localConfirm" class="hide">${tog('localApproved','Standort und Voraussetzungen geprüft. Regionale Schätzung einrechnen.',0)}</div>
+<p id="localPreview" class="st" aria-live="polite"></p>
+${tog('localAuto','Regionale Schätzungen automatisch berücksichtigen',1)}
+<p class="hint">Stand 30.12.2026 · Auswahl regionaler Programme, keine Live-Abfrage oder Förderzusage. Prüfe Fristen, Budget und Kombinierbarkeit vor Beauftragung. Gemeindegrenzen VG250 vom 31.12.2025, bearbeitet © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> 2026 · <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a> · <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>.</p>
+</div>
+<h3>Eigene Zuschüsse</h3>
+<p>Ein Betrag über 0 € ersetzt die regionale Schätzung der jeweiligen Komponente. Für weitere kombinierbare Zuschüsse den Gesamtbetrag eintragen.</p>
 <p>Für PV, Speicher und Wallbox gibt es für dieses Einfamilienhaus keinen einheitlichen Bundeszuschuss. <a href="https://www.kfw.de/270" target="_blank" rel="noopener">KfW 270 ↗</a> ist ein Kredit für erneuerbare Energien. Trage nur kombinierbare Zuschüsse ein, etwa aus <a href="https://www.foerderdatenbank.de/" target="_blank" rel="noopener">regionalen Programmen ↗</a>. Bei förderfähiger digitaler Anlagentechnik kommen laut <a href="https://www.bafa.de/SharedDocs/Downloads/DE/Energie/beg_em_foerderuebersicht.pdf?__blob=publicationFile&amp;v=13" target="_blank" rel="noopener">BAFA-Übersicht ↗</a> 15 % und gegebenenfalls 5 zusätzliche Prozentpunkte mit individuellem Sanierungsfahrplan infrage. Für ein HEMS nur den bestätigten Zuschuss ansetzen, falls dieser noch nicht im Kaufpreis enthalten ist.</p>
 <div class="f">${['PV mit Wechselrichter','Speicher','Wallbox','HEMS'].map((l,i)=>num('grant'+(i===3?4:i),'Zuschuss '+l,'€',0,200000,.01,0)).join('')}</div>
 <h3>Vergleich vor der Investition</h3>

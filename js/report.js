@@ -69,7 +69,7 @@ function makeReport(){
  para(410,'Mit angesetzten Zuschüssen: '+budget.term+'. Ohne Zuschüsse: '+budget.without+'.')
  rows(441,budget.summary.filter((_,i)=>i!==1).map(([l,v])=>[l,money(v)]))
  para(665,budget.assumption)
- para(730,budget.funding.label+(budget.notes.length?' Zuschüsse auf Investition begrenzt.':''))
+ para(730,budget.region.pdf+' '+budget.funding.label+(budget.notes.length?' Zuschüsse auf Investition begrenzt.':''))
  if(snapshot.hems){
  const {focus,years,rec,rows:compare,fmtPay,options}=snapshot.hems
  page('Home Energy Management','Ohne und mit '+focus.m.name+'   /   Betrachtung über '+years+' Jahre')
