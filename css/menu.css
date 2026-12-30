@@ -19,7 +19,8 @@ body:has(#siteMenu[open]){overflow:hidden}
 #siteMenu nav :is(:hover,[aria-current]){color:#acfa68}
 #siteMenu small{margin-top:30px;text-transform:uppercase;letter-spacing:1.6px;font-size:11px;color:#93bab6}
 .bookingPreview{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:30px;padding:18px 14px;background:#acfa6810;color:#acfa68;border:1px solid #acfa6844;border-radius:16px}
-.bookingPreview span{padding:4px 9px;border-radius:20px;background:#acfa68;color:#0a201c;font:bold 12px system-ui}
+.menuPreview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:12px 4px;font:600 16px system-ui;color:#bed3cd;border-bottom:1px solid #ffffff20}
+.menuPreview span,.bookingPreview span{padding:4px 9px;border-radius:20px;background:#acfa68;color:#0a201c;font:bold 12px system-ui}
 #intro #faq{padding-block:52px}
 #faq details{border-top:1px solid #ffffff26}
 #faq summary{font:600 17px system-ui;cursor:pointer;padding:18px 0}
