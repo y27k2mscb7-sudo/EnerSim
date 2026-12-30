@@ -130,12 +130,12 @@ function leafFit(){
 }
 function leafCatalogue(){
  const el=$('#leafBrowser')
- el.innerHTML='<summary>Consolinno-Gerätekatalog · '+leafRows.length+' Einträge</summary><p>Offizielle <a href="'+leafOrigin+'/1KL0001/v10.10" target="_blank" rel="noopener">Kompatibilitätsliste v10.10 ↗</a>. Die Einträge umfassen Modelle, Baureihen und Schnittstellen. Wähle dein Gerät im jeweiligen Kapitel aus.</p><div class="f"><label class="fld">Suche<span class="in"><input type="text" placeholder="Hersteller oder Modell" id="leafQuery"></span></label>'+sel('leafKind','Geräteart',['Alle Geräte',...Object.values(leafTypes)],'Alle Geräte')+sel('leafFeature','Unterstützte Funktion',['Alle Funktionen',...Object.values(leafFeatures)],'Alle Funktionen')+'</div><p id="leafCount"></p><div id="leafList"></div>'
+ el.innerHTML='<summary>Consolinno-Gerätekatalog · '+leafRows.length+' Einträge</summary><p>Offizielle <a href="'+leafOrigin+'/1KL0001/v10.10" target="_blank" rel="noopener">Kompatibilitätsliste v10.10 ↗</a>. Die Einträge umfassen Modelle, Baureihen und Schnittstellen. Die Geräteauswahl findest du oben im HEMS-Schritt.</p><div class="f"><label class="fld">Suche<span class="in"><input type="text" placeholder="Hersteller oder Modell" id="leafQuery"></span></label>'+sel('leafKind','Geräteart',['Alle Geräte',...Object.values(leafTypes)],'Alle Geräte')+sel('leafFeature','Unterstützte Funktion',['Alle Funktionen',...Object.values(leafFeatures)],'Alle Funktionen')+'</div><p id="leafCount"></p><div id="leafList"></div>'
  function render(){
  const q=$('#leafQuery').value.toLowerCase().trim(),kind=Object.keys(leafTypes)[$('#leafKind').selectedIndex-1],feature=Object.keys(leafFeatures)[$('#leafFeature').selectedIndex-1]
  const list=leafRows.filter(r=>(!kind||r.type===kind)&&(!feature||r[feature]&&!['nein','geplant'].includes(r[feature]))&&[r.brand,r.make,r.model,...r.variants].join(' ').toLowerCase().includes(q))
  $('#leafCount').textContent=list.length+' von '+leafRows.length+' Einträgen'
- $('#leafList').innerHTML=list.map(r=>'<details class="as"><summary>'+r.make+' · '+r.model+' · '+leafTypes[r.type]+'</summary>'+leafCard(r)+'<p>'+r.variants.join(' · ')+'</p><a href="#'+(r.type==='hybrid'?'pv':r.type==='ac'?'speicher':r.type)+'">Zur Geräteauswahl →</a></details>').join('')
+ $('#leafList').innerHTML=list.map(r=>'<details class="as"><summary>'+r.make+' · '+r.model+' · '+leafTypes[r.type]+'</summary>'+leafCard(r)+'<p>'+r.variants.join(' · ')+'</p><a href="#hems" data-device="'+(r.type==='hybrid'?'pv':r.type==='ac'?'speicher':r.type)+'">Zur Geräteauswahl →</a></details>').join('')
  }
  $('#leafQuery').oninput=render;$('#leafKind').onchange=render;$('#leafFeature').onchange=render
  el.ontoggle=()=>{if(el.open)render()}
@@ -197,12 +197,12 @@ function deviceInfo(d){
 }
 function moreCatalogue(){
  const panel=$('#moreBrowser')
- panel.innerHTML='<summary>Gerätekatalog · evcc, clever-PV und SMA</summary><p>Durchsuche Messschnittstellen, Baureihen und Modelle. Wähle die Geräte in den jeweiligen Schritten aus. Die Listen sind lokal gespeichert. Einzelne Modelle erscheinen in mehreren Kategorien. Nimm bei einem Hybridgerät möglichst dieselbe Schnittstelle für PV und Speicher.</p><div class="f">'+sel('otherSystem','System',['Alle Systeme',...shortNames.slice(0,3)],'Alle Systeme')+sel('otherType','Kategorie',['Alle Kategorien',...hwKeys.map(k=>hardware[k][0])],'Alle Kategorien')+'<label>Suche<input type="search" id="otherQuery" placeholder="Modell oder Funktion"></label></div><p id="otherCount"></p><div id="otherList" style="max-height:24rem;overflow:auto"></div><p>Funktionsnachweise · <a target="_blank" rel="noopener" href="https://docs.evcc.io/de/features/battery/">evcc</a> · <a target="_blank" rel="noopener" href="https://clever-pv.com/de/batteriespeicher/">clever-PV</a> · <a target="_blank" rel="noopener" href="https://files.sma.de/downloads/DynTarif-BA-de-13.pdf">SMA</a></p>'
+ panel.innerHTML='<summary>Gerätekatalog · evcc, clever-PV und SMA</summary><p>Durchsuche Messschnittstellen, Baureihen und Modelle. Die Geräteauswahl findest du oben im HEMS-Schritt. Die Listen sind lokal gespeichert. Einzelne Modelle erscheinen in mehreren Kategorien. Nimm bei einem Hybridgerät möglichst dieselbe Schnittstelle für PV und Speicher.</p><div class="f">'+sel('otherSystem','System',['Alle Systeme',...shortNames.slice(0,3)],'Alle Systeme')+sel('otherType','Kategorie',['Alle Kategorien',...hwKeys.map(k=>hardware[k][0])],'Alle Kategorien')+'<label>Suche<input type="search" id="otherQuery" placeholder="Modell oder Funktion"></label></div><p id="otherCount"></p><div id="otherList" style="max-height:24rem;overflow:auto"></div><p>Funktionsnachweise · <a target="_blank" rel="noopener" href="https://docs.evcc.io/de/features/battery/">evcc</a> · <a target="_blank" rel="noopener" href="https://clever-pv.com/de/batteriespeicher/">clever-PV</a> · <a target="_blank" rel="noopener" href="https://files.sma.de/downloads/DynTarif-BA-de-13.pdf">SMA</a></p>'
  function render(){
  const i=$('#otherSystem').selectedIndex-1,k=hwKeys[$('#otherType').selectedIndex-1],q=canonical($('#otherQuery').value)
  const found=[...lookup.values()].filter(d=>(i<0||i===d.i)&&(!k||k===d.k)&&canonical(d.b+deviceInfo(d)).includes(q))
  $('#otherCount').textContent=found.length+' Gerätezuordnungen'
- $('#otherList').innerHTML=found.map(d=>'<p><b>'+shortNames[d.i]+' · '+d.b+'</b> · <a href="#'+d.k+'">'+hardware[d.k][0]+'</a><br>'+deviceInfo(d)+' <a target="_blank" rel="noopener" href="'+hwRefs[d.ref]+'">Quelle ↗</a></p>').join('')
+ $('#otherList').innerHTML=found.map(d=>'<p><b>'+shortNames[d.i]+' · '+d.b+'</b> · <a href="#hems" data-device="'+d.k+'">'+hardware[d.k][0]+'</a><br>'+deviceInfo(d)+' <a target="_blank" rel="noopener" href="'+hwRefs[d.ref]+'">Quelle ↗</a></p>').join('')
  }
  $('#otherQuery').oninput=render;$('#otherType').onchange=render;$('#otherSystem').onchange=render
  panel.ontoggle=()=>{if(panel.open)render()}
@@ -219,19 +219,18 @@ function populateModels(key,value=''){
 }
 for(const key of hwKeys){
  const [title,makes]=hardware[key]
- const container=$(key==='wp'?'#hpBox':key==='wb'?'#wbBox':'#'+key)
- container.insertAdjacentHTML('beforeend','<div class="sub hwFields"><h3>'+title+' · Geräteauswahl</h3><div class="f">'+sel('brand_'+key,'Hersteller',['Noch offen / anderer Hersteller',...Object.keys(makes).sort((a,b)=>a.localeCompare(b,'de'))],'Noch offen / anderer Hersteller')+sel('model_'+key,'Modell oder Baureihe',['Noch offen / anderes Modell'],'Noch offen / anderes Modell')+'</div><p class="hint">'+(key==='speicher'?'BYD HVS und SMA Home Storage setzen die Kapazität automatisch. Bei Hybridsystemen und AC-Speichern bitte die Kapazität selbst eintragen.':'Die Auswahl dient der HEMS-Prüfung. Leistungswerte und Verbrauch bitte separat eintragen.')+' <a href="#hems">HEMS prüfen →</a></p></div>')
+ const container=$('#hemsDevices')
+ container.insertAdjacentHTML('beforeend','<div class="sub hwFields"><h3>'+title+'</h3><div class="f">'+sel('brand_'+key,'Hersteller',['Noch offen / anderer Hersteller',...Object.keys(makes).sort((a,b)=>a.localeCompare(b,'de'))],'Noch offen / anderer Hersteller')+sel('model_'+key,'Modell oder Baureihe',['Noch offen / anderes Modell'],'Noch offen / anderes Modell')+'</div></div>')
  populateModels(key)
- container.querySelector('.hwFields').insertAdjacentHTML('beforeend','<div class="leafInfo" hidden id="leaf_'+key+'"></div>')
+ container.lastElementChild.insertAdjacentHTML('beforeend','<div class="leafInfo" hidden id="leaf_'+key+'"></div>')
  $('#brand_'+key).onchange=()=>{populateModels(key);leafDetails()}
 }
-$('#model_speicher').onchange=()=>{
- const el=$('#model_speicher')
- if(el.selectedIndex>0&&initialHW.speicher[1][$('#brand_speicher').value]?.includes(el.value)&&(!$('#hasBat').checked||nv('cap')>0)){
- setVal('cap',parseFloat(el.value.split(' ').pop()))
- $('#cap').dispatchEvent(new Event('input',{bubbles:true}))
- }
-}
+document.addEventListener('click',event=>{
+ const link=event.target.closest('a[data-device]')
+ if(!link)return
+ $('#hemsDevices').open=true
+ requestAnimationFrame(()=>$('#brand_'+link.dataset.device)?.focus())
+})
 $('#leaf_speicher').insertAdjacentHTML('beforebegin','<button class="btn" type="button" id="leafCopy" hidden>Hybridsystem aus Photovoltaik übernehmen</button>')
 $('#leafCopy').onclick=()=>{
  const id=selectedHardware('pv')
@@ -283,7 +282,7 @@ function hardwareFit(index){
 function fitMarkup(){
  return '<h3>Kompatibilität deiner Anlage</h3><div class="hwCards">'+managers.map((m,i)=>{if(i===3)return "";
  const f=hardwareFit(i)
- return '<div class="dv"><b>'+productLink(m)+'</b><p class="st '+(f.eligible?'':'w')+'">'+f.status+'</p>'+f.rows.map(r=>'<p><a href="#'+r.key+'">'+r.name+'</a><br>'+(r.ok?'✓ ':'? ')+r.reason+(r.ref?' <a href="'+hwRefs[r.ref]+'" target="_blank" rel="noopener">Quelle ↗</a>':'')+'</p>').join('')+'</div>'
+ return '<div class="dv"><b>'+productLink(m)+'</b><p class="st '+(f.eligible?'':'w')+'">'+f.status+'</p>'+f.rows.map(r=>'<p><a href="#hems" data-device="'+r.key+'">'+r.name+'</a><br>'+(r.ok?'✓ ':'? ')+r.reason+(r.ref?' <a href="'+hwRefs[r.ref]+'" target="_blank" rel="noopener">Quelle ↗</a>':'')+'</p>').join('')+'</div>'
  }).join('')+'</div><p class="hint">Lokale Listen von evcc, clever-PV, SMA (TI-de-18) und Consolinno (Leaflet v10.10). AC-Speicher werden separat geprüft, Hybridgeräte als System. Die allgemeine Gerätefreigabe ersetzt keine Batterie- oder Firmwarefreigabe. Geprüft werden Messdaten und die gewünschten Steuerfunktionen. Bei 0 % entfällt die jeweilige Steuerung. Eine fehlende Bestätigung bedeutet keine nachgewiesene Inkompatibilität. Firmware, Zähler, Zugänge und Freigaben vor dem Kauf prüfen.</p>'
 }
 
