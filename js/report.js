@@ -1,0 +1,136 @@
+let updateHouse;let snapshot,reportURL
+function makeReport(){
+ const {r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life}=snapshot
+ const pages=[],ink='0.03 0.16 0.18',green='0.02 0.40 0.33',mut='0.25 0.36 0.38',light='0.93 0.96 0.95',lime='0.70 0.98 0.43',orange='0.92 0.53 0.16'
+ const put=s=>pages[pages.length-1]+=s+'\n'
+ const rect=(x,y,w,h,c)=>put(c+' rg '+x+' '+(842-y-h).toFixed(2)+' '+w+' '+h.toFixed(2)+' re f')
+ const encode=s=>Array.from(String(s).normalize('NFC'),ch=>({ '€':128,'–':150,'—':151,'→':62,'₂':50,' ':32 }[ch]??(ch.charCodeAt(0)<=255?ch.charCodeAt(0):63)).toString(16).padStart(2,'0')).join('')
+ function text(x,y,s,size=11,b=false,color=ink){put('BT /F'+(b?2:1)+' '+size+' Tf '+color+' rg '+x+' '+(842-y)+' Td <'+encode(s)+'> Tj ET')}
+ function para(y,s){let line='';for(const word of s.split(' ')){if(line.length+word.length>86){text(42,y,line,11,false,mut);line='';y+=16}line+=word+' '}text(42,y,line,11,false,mut)}
+ const money=v=>n0(Math.round(v)||0)+' €',energy=v=>n0(v)+' kWh',pct=v=>n0(v*100)+' %',dec=v=>v.toLocaleString('de-DE',{maximumFractionDigits:3})
+ const verdict=v=>Math.abs(v)<.005?'Kosten gleich':Math.abs(v).toLocaleString('de-DE',{style:'currency',currency:'EUR'})+(v>0?' günstiger':' teurer')
+ function page(title,sub){
+ pages.push('');rect(0,0,595,68,ink);text(42,43,'EnerSim',21,true,lime);text(386,41,'ENERGIEBERICHT   /   '+new Date().toLocaleDateString('de-DE'),10,true,'1 1 1')
+ text(42,116,title,24,true);text(42,141,sub,11,false,mut)
+ rect(42,783,511,1,light);text(42,807,'EnerSim   /   Modellrechnung mit synthetischen Wetterdaten',9,false,mut);text(504,807,pages.length+'  /  '+(5+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
+ }
+ const heading=(y,s)=>text(42,y,s,15,true,green)
+ function rows(y,list){list.forEach(([l,v],i)=>{let top=y+i*29;if(i%2===0)rect(42,top,511,29,light);text(53,top+19,l);text(333,top+19,v,11,true)})}
+ function tile(x,y,l,v,dark=false){rect(x,y,248,81,dark?ink:light);text(x+15,y+25,l,11,true,dark?'1 1 1':mut);text(x+15,y+60,v,22,true,dark?lime:ink)}
+ const variable=$('#variable').checked, dynamic=$('#dyn').checked,net=variable&&window.G14.has?r.network-nv('meterExtra'):0
+ const base=r.grid*nv('preis')+nv('grund')-r.paid*nv('fit')/100,market=base-cb
+ page('Dein Energiejahr auf einen Blick','Deine Auswahl   /   '+dec(kwp)+' kWp Photovoltaik   /   '+dec(cap)+' kWh Speicher   /   '+(dynamic?'Dynamischer Tarif':'Festpreis'))
+ tile(42,173,'Stromkosten pro Jahr',money(ct),true);tile(305,173,sav<0?'Mehrkosten pro Jahr':'Ersparnis pro Jahr',money(Math.abs(sav)))
+ tile(42,266,'Autarkiegrad',pct(r.self/(r.L||1)));tile(305,266,'Strom aus Photovoltaik',energy(r.pv))
+ heading(392,'Was bedeutet das für dich?')
+ para(417,'Ohne PV, Speicher und § 14a lägen deine Stromkosten beim gleichen Verbrauch und Tarif bei '+money(c0)+' pro Jahr. Mit deiner Auswahl sind es im Monatsmittel '+money(ct/12)+'. Investition und Wartung sind hier noch nicht abgezogen.')
+ rows(484,[['Stromverbrauch',energy(r.L)],['Davon selbst gedeckt',energy(r.self)],['Aus dem Netz bezogen',energy(r.grid)],['Eigenanteil / Amortisation',money(snapshot.budget.totals.net)+' / '+snapshot.budget.term]])
+ heading(645,'Tarifvergleich bei identischer Anlage')
+ para(670,(dynamic||variable?'So verändert sich dein Jahrespreis gegenüber dem Festpreis mit Standardnetzentgelt.':'Du verwendest den Festpreis ohne variable Netzentgelte. Auf Seite 3 siehst du die einzelnen Kostenbestandteile.'))
+ text(42,734,verdict(market+net),18,true,green)
+ page('Woher dein Strom kommt','Jahresbilanz in Kilowattstunden   /   simuliert für 8.760 Stunden')
+ rows(168,[['Haushalt',energy(tot.hh)],['Wärmepumpe',hp?energy(tot.wp):'Nicht aktiviert'],['Wallbox',wb?energy(tot.ev):'Nicht aktiviert'],['Gesamtverbrauch',energy(r.L)]])
+ heading(321,'Erzeugung und Verbrauch im Jahresverlauf')
+ rect(42,341,10,10,green);text(59,350,'PV-Erzeugung',10);rect(155,341,10,10,orange);text(172,350,'Verbrauch',10)
+ const max=Math.max(1,...pm,...lm)
+ for(let i=0;i<12;i++){
+ let x=45+i*42;[pm[i],lm[i]].forEach((v,j)=>{const h=140*v/max;rect(x+j*16,520-h,14,h,j?orange:green);text(x+j*16,515-Math.round(h),n0(v),6,true)})
+ text(x+3,541,MS[i],9,true)}
+ heading(590,'Autarkie und Eigenverbrauch')
+ para(616,'Von '+energy(r.L)+' Strombedarf deckst du '+energy(r.dir)+' direkt mit Solarstrom und '+energy(r.dis)+' aus dem Speicher. Zusammen entspricht das '+pct(r.self/(r.L||1))+' deines Verbrauchs. Den Rest liefert das Netz.')
+ para(687,r.pv?'Von deinem erzeugten Solarstrom nutzt du '+pct(r.self/r.pv)+' selbst. '+energy(r.feed)+' fließen ins Netz. Speicherverluste und Restladung erklären Abweichungen in der Bilanz.':'Ohne Solarerzeugung wird der gesamte Bedarf aus dem Netz gedeckt.')
+ page('So entstehen deine Stromkosten','Alle Beträge sind Jahreswerte. Die Einspeisevergütung vermindert die Kosten.')
+ rows(165,[['Netzbezug zum gewählten Arbeitspreis',money(dynamic?r.spot+r.grid*nv('surcharge')/100:r.grid*nv('preis'))],['Grundpreis',money(dynamic?nv('dynBase'):nv('grund'))],['Gutschrift für Einspeisung',money(-r.paid*nv('fit')/100)],['Kosten vor § 14a',money(cb)],['Kostenänderung durch § 14a',money(-g14)],['Stromkosten nach Verrechnung',money(ct)]])
+ heading(377,'Was der Tarifwechsel bringt')
+ rows(395,[['Festpreis mit Standardnetzentgelt',money(base-g14+net)],['Dynamischer Strompreis allein',dynamic?verdict(market):'Nicht gewählt'],['Zeitvariables Netzentgelt allein',variable?(window.G14.has?verdict(net):'Nicht angerechnet'):'Nicht gewählt'],['Gesamtunterschied',verdict(market+net)]])
+ para(545,'Referenz sind '+dec(nv('preis')*100)+' ct/kWh und '+money(nv('grund'))+' Grundpreis bei identischem Netzbezug. Die Grundentlastung nach § 14a bleibt in beiden Tarifen gleich. Dieser Vergleich ist bereits in den Jahreskosten berücksichtigt.')
+ para(612,dynamic?'Für jede Stunde gilt der Börsenpreis von SMARD (DE-LU, 2025) plus 19 % MwSt. und '+dec(nv('surcharge'))+' ct/kWh Aufschlag. Der Verbrauch wird nicht automatisch in günstige Stunden verlegt.':'Der Festpreis gilt für jede bezogene Kilowattstunde. Die Einspeisevergütung beträgt '+dec(nv('fit'))+' ct/kWh.')
+ para(681,'§ 14a EnWG   /   '+['Kein Modul','Modul 1','Modul 2','Modul 1 und 3'][$('#m14').selectedIndex]+'. '+(variable?'Standard '+dec(nv('ap'))+' ct/kWh, Hochpreis '+dec(nv('ht'))+' ct/kWh ('+$('#hiFrom').value+'–'+$('#hiTo').value+'), Niedrigpreis '+dec(nv('nt'))+' ct/kWh ('+$('#loFrom').value+'–'+$('#loTo').value+'). Zusatzkosten '+money(nv('meterExtra'))+'.':'Die Höhe der Entlastung hängt von der Anmeldung und dem Preisblatt deines Netzbetreibers ab.'))
+ page('Welche Anlage zu dir passt','Vergleich der simulierten Varianten und der untersuchten Anlagengrößen')
+ const data=[['Variante','Bedarf','Netz','Eigenstrom','Kosten','Ersparnis'],...Array.from($('#cV').querySelectorAll('tr')).slice(1).map(tr=>Array.from(tr.querySelectorAll('td'),td=>td.textContent))]
+ data.forEach((row,i)=>{const y=165+i*28;if(i%2===0)rect(42,y,511,28,i?light:ink);row.forEach((v,j)=>text([50,219,279,332,415,482][j],y+18,v,9,!i||j===0,i?ink:'1 1 1'))})
+ para(388,'Bedarf, Netzbezug und Eigenstrom in kWh. Jede Zeile vergleicht dieselben Verbraucher mit und ohne Solaranlage. Kosten für Gas, Öl und Kraftstoff sind nicht berücksichtigt.')
+ heading(455,'Drei Ziele für die Anlagengröße')
+ ;[['Höchster jährlicher Nutzen',eco],['Höchste Autarkie',aut],['Geringste Investition in der Auswahl',chp]].forEach(([l,o],i)=>{
+ const y=490+i*61;text(42,y,l,12,true);text(337,y,o.k+' kWp PV  /  '+o.c+' kWh Speicher',11,true,green)
+ text(42,y+20,'Investition '+money(o.inv)+'     /     Autarkie '+pct(o.aut)+'     /     Nutzen '+money(o.net)+' pro Jahr',10,false,mut)})
+ para(688,'Der Nutzen berücksichtigt die auf '+life+' Jahre verteilten Kosten von PV und Speicher sowie '+dec(nv('wart'))+' % Wartung pro Jahr. Die Ergebnisse beruhen auf Modellprofilen. Prüfe Dachfläche, Tarife und konkrete Angebote vor einer Investition.')
+ const budget=snapshot.budget
+ page('Investition und Amortisation','Neue Komponenten in Euro   /   Gesamtpreis = Material + Einbau')
+ const positions=[185,261,328,400,474]
+ budget.titles.forEach((v,i)=>text(positions[i],181,v,9,true,green))
+ ;[...budget.items,budget.totals].forEach((item,j)=>{
+ const y=206+j*27
+ if(j%2===0)rect(42,y-16,511,26,light)
+ text(48,y,item.label,10,true)
+ budget.keys.forEach((key,i)=>text(positions[i],y,item[key]===null?'inkl.':n0(item[key]),9,i===4))
+ })
+ heading(386,'Amortisation ab Inbetriebnahme')
+ para(410,'Mit angesetzten Zuschüssen: '+budget.term+'. Ohne Zuschüsse: '+budget.without+'.')
+ rows(441,budget.summary.filter((_,i)=>i!==1).map(([l,v])=>[l,money(v)]))
+ para(665,budget.assumption)
+ para(730,budget.notes.length?'Zuschüsse wurden begrenzt. Bitte die Eingaben prüfen.':budget.beyond?budget.beyond:snapshot.hems?'HEMS und Einrichtung sind als Paket im Gesamtpreis enthalten.':'Bestandsgeräte sind ohne erneute Anschaffungskosten berücksichtigt.')
+ if(snapshot.hems){
+ const {focus,years,rec,rows:compare,fmtPay,options}=snapshot.hems
+ page('Home Energy Management','Ohne und mit '+focus.m.name+'   /   Betrachtung über '+years+' Jahre')
+ para(175,rec)
+ heading(230,'Jahreswerte ohne und mit Steuerung')
+ rows(247,compare.map(([key,a,b,u])=>[key,hNum(a)+' '+u+'   /   '+hNum(b)+' '+u]))
+ para(448,'Kauf und Installation: '+hMoney(focus.start)+'. Laufende Kosten: '+hMoney(focus.fee)+' pro Jahr. Jährlicher Vorteil nach Gebühren: '+hMoney(focus.net)+'. Amortisation: '+fmtPay+'.')
+ heading(524,'Saldo nach Abzug aller HEMS-Kosten')
+ rows(532,options.map(x=>[x.m.name,x.compatible?hMoney(x.balance):x.fitCheck.status]))
+ para(698,'Modelle: '+hwKeys.map(k=>selectedHardware(k)).filter(Boolean).map(d=>d.brand+' '+d.model).join(' / '))
+ para(756,'Geräte und Preise prüfen. Seiten 1 bis 4 zeigen die Anlage ohne HEMS.')
+ page('HEMS im Vergleich','Jährlicher Vorteil je Funktion in Euro · gleiche Anlage und gleiche Tarife')
+ const width=330/options.length
+ options.forEach((x,j)=>text(227+width*j,193,['evcc','clever-PV','SMA','Eigenes','Consolinno'][x.index],9,true,green))
+ snapshot.hems.labels.forEach((label,i)=>{
+ const y=207+i*34
+ if(i%2===0)rect(42,y,511,34,light)
+ text(49,y+22,label,10,i===9)
+ options.forEach((x,j)=>{
+ const v=x.values[i]
+ text(227+width*j,y+22,v===null?'–':v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}),9,i===9,v<0?orange:ink)
+ })
+ })
+ para(583,'Ein Strich bedeutet fehlende Freigabe, deaktivierte Funktion oder unvollständige Gerätezuordnung. Null bedeutet keinen zusätzlichen Vorteil im gewählten Plan.')
+ para(653,'Die Beiträge werden in Tabellenreihenfolge berechnet. Netzbefehle sind ein Szenario. Die Anschaffungskosten sind im Mehrjahresvergleich enthalten.')
+ para(721,'Voraussetzungen wie Firmware, Schnittstelle und Freigabe zur Netzladung vor dem Kauf anhand der Herstellerlisten prüfen.')
+ page('HEMS-Funktionen',focus.m.name+'   /   Jährlicher Kostenvergleich')
+ heading(182,'Beitrag zum jährlichen Vorteil')
+ rows(200,[...focus.breakdown.map(([name,value])=>[name,hMoney(value)]),['Stromkostenvorteil',hMoney(focus.gross)],['Laufende Kosten',hMoney(-focus.fee)],['Nettovorteil',hMoney(focus.net)]])
+ para(516,'Jede Stufe zeigt den zusätzlichen Vorteil gegenüber der vorherigen Stufe. Die Reihenfolge beeinflusst die Aufteilung. Negative Werte bedeuten Mehrkosten.')
+ para(600,focus.breakdown.slice(2).map(([name,value,note])=>name+' - '+note).join(' / '))
+ para(730,'Modellrechnung ohne Batteriealterung. Keine doppelte Anrechnung der Entlastung nach § 14a EnWG.')
+ }
+ if(snapshot.solar){
+ const a=snapshot.solar
+ page('Solarspitzen und Batteriespeicher',a.title)
+ heading(187,'Standardladung')
+ rows(204,a.rows.map(([l,v])=>[l,energy(v)]))
+ if(a.enabled){
+ heading(390,'Prognosebasierte Ladung')
+ rows(408,a.rows.map(([l,v,w])=>[l,energy(w)]))
+ para(584,'Effekt der Ladeverschiebung allein: '+verdict(a.gain)+'. Der Bedarf bleibt gleich. Dieser Betrag ist nicht zum HEMS-Vorteil zu addieren.')
+ }
+ para(650,'Der Speicher kann Platz für spätere Überschüsse lassen. Die Simulation nutzt stündliche SMARD-Preise 2025 und modellierte PV-Werte. Die EEG-Regeln sind manuell gewählte Szenarien. Eine Verlängerung der Förderung ist nicht berücksichtigt.')
+ para(737,snapshot.hems?.focus.plan?.delay?'Im gewählten HEMS-Plan wird die Ladung verschoben.':'Die Vergleichswerte sind ein separates technisches Szenario.')
+ }
+ const objs=['','<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')+'] >>',...['Helvetica','Helvetica-Bold'].map(f=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+f+' /Encoding /WinAnsiEncoding >>')]
+ pages.forEach((p,i)=>objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+i*2)+' 0 R >>','<< /Length '+p.length+' >>\nstream\n'+p+'endstream'))
+ let pdf='%PDF-1.4\n',xref='xref\n0 '+objs.length+'\n0000000000 65535 f \n'
+ for(let i=1;i<objs.length;i++){xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';pdf+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+ return new Blob([pdf+xref+'trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+pdf.length+'\n%%EOF\n'],{type:'application/pdf'})
+}
+$('#pdf').onclick=()=>{
+ try{
+ const blob=makeReport()
+ if(reportURL)URL.revokeObjectURL(reportURL)
+ reportURL=URL.createObjectURL(blob)
+ const preview=$('#openPDF');preview.href=reportURL;preview.hidden=false
+ const link=document.createElement('a');link.href=reportURL;link.download='EnerSim-Energiebericht.pdf'
+ document.body.append(link);link.click();link.remove()
+ toast('PDF erstellt. Du kannst es auch direkt öffnen.')
+ }catch(err){console.error(err);toast('PDF konnte nicht erstellt werden. Bitte erneut berechnen.')}
+}
+

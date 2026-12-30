@@ -1,0 +1,186 @@
+/* ---- Icons ---- */
+const I={
+loc:'<path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+pv:'<path d="M4 8h16l-2 9H6z"/><path d="M9.3 8 8.5 17M14.7 8l.8 9M5 12.5h14"/><path d="M12 17v4M8 21h8"/>',
+bat:'<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3"/><path d="m11 9-2 3h3l-2 3"/>',
+hp:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="4"/><path d="M12 8v4l2.5 1.5"/>',
+ev:'<path d="M5 15l1.6-5A2 2 0 0 1 8.5 8.5h7a2 2 0 0 1 1.9 1.5L19 15"/><rect x="3" y="15" width="18" height="4" rx="1.5"/><path d="m12.5 10.5-1.5 2h2l-1.5 2"/>'};
+const ico=k=>`<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg></span>`;
+
+/* ---- State & Feld-Helfer ---- */
+const S={};const rules={};
+const num=(id,label,unit,min,max,step,val,o={})=>{S[id]=val;rules[id]={min,max,label};
+ return `<label class="fld" data-f="${id}"><span>${label}</span><span class="in"><input type="number" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}" inputmode="decimal"><span class="u">${unit}</span></span>${o.slider?`<input type="range" data-r="${id}" min="${min}" max="${max}" step="${step}" value="${val}" aria-label="${label}">`:''}${o.hint?`<span class="hint">${o.hint}</span>`:''}<span class="msg"></span></label>`};
+const driveHours=Array.from({length:24},(_,h)=>String(h).padStart(2,"0")+":00")
+const sel=(id,label,opts,val)=>{S[id]=val;return `<label class="fld"><span>${label}</span><span class="in"><select id="${id}">${opts.map(o=>`<option${o==val?' selected':''}>${o}</option>`).join('')}</select></span></label>`};
+const tog=(id,text,val)=>{S[id]=val;return `<label class="tog"><span class="sw"><input type="checkbox" id="${id}"${val?' checked':''}><i></i></span>${text}</label>`};
+const sect=(id,icon,title,sub,body,wide)=>`<section class="card${wide?' wide':''}" id="${id}">${`<div class="ch">${ico(icon)}<div><h2>${title}</h2><p>${sub}</p></div></div>`}${body}</section>`;
+const DIR=['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'];
+
+/* ---- Module (jeder Abschnitt ist eine eigenständige Funktion) ---- */
+const appliances=[
+ ['wash','Waschmaschine',.045],['dry','Trockner',.07],['oven','Backofen',.055],
+ ['fridge','Kühlschrank',.065],['tv','Fernseher',.04],['office','Büro · PC und Monitor',.04],['other','Übriger Haushalt',.685]
+]
+const managers=[
+ {name:'evcc',url:'https://docs.evcc.io/de/features/plans/',start:150,fee:0,desc:'Lokale Ladesteuerung. Wallbox, Wärmepumpe und aktive Speichersteuerung je nach Anbindung. 150 € für ein optionales unbefristetes Sponsortoken. Je nach Gerät kann es entfallen. Rechner und Einrichtung ggf. ergänzen.'},
+ {name:'clever-PV',url:'https://clever-pv.com/de/dynamische-preissteuerung/',start:0,fee:90,desc:'Cloud-Steuerung für Wallboxen, Wärmepumpen und freigegebene Speicher. Beispiel für ein Abo bei vorhandenen Schnittstellen.'},
+ {name:'SMA Sunny Home Manager 2.0',url:'https://www.sma.de/produkte/energiemanagement/sunny-home-manager',start:800,fee:0,desc:'Hardware für kompatible SMA-Anlagen. Beispielbetrag einschließlich Montage. Wechselrichter und Geräte vorab prüfen.'},
+ {name:'Eigenes Angebot',start:500,fee:0,desc:'Trage hier dein Angebot inklusive Installation und notwendiger Zusatzgeräte ein.'},
+ {name:'Consolinno Leaflet HEMS',url:'https://consolinno.de/produkte/hems/',start:750,fee:0,desc:'Lokales Energiemanagement. Beispielkosten inklusive Einbau, kein Herstellerpreis. Solarspitzenfunktion nur bei dokumentierter Speichersteuerung.'}
+]
+function productLink(m){return m.url?'<a target="_blank" rel="noopener" href="'+m.url+'">'+m.name+' ↗</a>':m.name}
+function hemsForm(){
+ return sect('hems','bolt','Home Energy Management','Optionaler Vergleich mit deiner bisherigen Anlagenplanung',
+ tog('useHems','Energiemanagement hinzufügen',0)+
+ `<p>Was bringt es, das Auto zur günstigsten Stunde zu laden oder die Wärmepumpe bei Solarüberschuss laufen zu lassen? EnerSim vergleicht dieselbe Anlage mit und ohne Steuerung.</p>
+ <div class="dv" id="solarLaw">
+ <h3>Solarspitzengesetz · Speicherladung verschieben</h3>
+ <p>Wähle die Regeln, die für deine Anlage gelten. Sie wirken auch ohne HEMS. Bei einer Erweiterung wird hier die gesamte PV-Leistung gemeinsam betrachtet.</p>
+ ${tog('limitSolar','Einspeisung am Netzanschluss auf 60 % der PV-Leistung begrenzen',0)}
+ ${tog('zeroSolar','Keine Einspeisevergütung in Stunden mit negativem Börsenpreis',0)}
+ <p class="hint">Die Grenze betrifft die Einspeisung nach Hausverbrauch und Speicherladung. Sie kann bis zur erfolgreichen Steuerungsprüfung gelten. Für die Nullvergütung gelten eigene Ausnahmen und Übergangsregeln. Inbetriebnahme, Messsystem und Vermarktungsform prüfen. <a target="_blank" rel="noopener" href="https://www.gesetze-im-internet.de/eeg_2014/__9.html">§ 9 EEG ↗</a> · <a target="_blank" rel="noopener" href="https://www.gesetze-im-internet.de/eeg_2014/__51.html">§ 51 EEG ↗</a> · <a target="_blank" rel="noopener" href="https://www.gesetze-im-internet.de/eeg_2014/__100.html">§ 100 EEG ↗</a></p>
+ ${tog('shiftSolar','Prognosebasierte Speicherladung vergleichen',1)}
+ <p id="solarHint" class="hint"></p>
+ </div>
+ <details class="as dv" id="moreBrowser"></details><details class="as dv" id="leafBrowser"></details><div id="hwReview"></div><div id="hemBox" class="hide">
+ <div class="f">${sel('hemChoice','System für den Detailvergleich',['Automatisch vergleichen',...managers.map(m=>m.name)],'Automatisch vergleichen')}
+ ${num('hemYears','Vergleichszeitraum','Jahre',1,30,1,10)}
+ ${num('hemEV','Verschiebbarer Ladestrom','%',0,100,1,100)}
+ ${num('hemHeat','Verschiebbarer Wärmepumpenstrom','%',0,100,1,25)}</div>
+ <p id="hemFit" class="st"></p>
+ <p>Die Wallbox bleibt im <a href="#wb">gewählten Ladezeitraum</a>. Für die Wärmepumpe gelten Zeitblöcke von sechs Stunden. Setze den Anteil auf 0, wenn sich ein Gerät nicht steuern lässt.</p>
+ <details class="as dv"><summary>HEMS · Ladefunktionen und Netzbefehle</summary>
+ ${tog('phaseAuto','Automatische Phasenumschaltung testen',1)}
+ ${tog('genThree','Fox ESS Gen3 mit Phasenwechsel bestätigt',0)}
+ ${tog('gridAuto','Dynamische Netzladung testen (Freigabe und Messkonzept prüfen)',1)}
+ <p class="hint">Nur bei bestätigter Gerätefunktion. Die Simulation nutzt Netzstrom ausschließlich für spätere Lasten im Haus. Bitte prüfe die Freigabe für dein Speichersystem.</p>
+ <h3>Netzbefehle als Szenario</h3>
+ <p>Trage eine angenommene Zahl von Eingriffstagen ein. Pro Tag gilt eine Stunde zur gewählten Ortszeit. Die Tage sind gleichmäßig über das Jahr verteilt. Bei der Zeitumstellung im Frühjahr wird die fehlende Stunde nachgeholt. 0 deaktiviert den jeweiligen Eingriff.</p>
+ <div class="f">${num('lpcDays','Bezugsbegrenzung (LPC)','Tage/Jahr',0,365,1,0)}${num('lpcHour','Beginn LPC','Uhr',0,23,1,18)}${num('lpcMax','Leistungsgrenze je Gerät','kW',0,100,.1,4.2)}
+ ${num('lppDays','Einspeisebegrenzung (LPP)','Tage/Jahr',0,365,1,0)}${num('lppHour','Beginn LPP','Uhr',0,23,1,12)}${num('lppMax','Restliche Einspeiseleistung','% der PV-Leistung',0,100,1,0)}</div>
+ <p class="hint">Vereinfachter Stresstest ohne Ausgleichszahlungen. LPC begrenzt die elektrische Leistung der Wärmepumpe und die Netzladung des Speichers separat. LPP begrenzt die Einspeisung am Haus. Ohne HEMS wird Wärme nachgeholt, mit HEMS kann sie vorgezogen und Speicherplatz für die Mittagsspitze reserviert werden. Die §-14a-Entlastung bleibt separat.</p></details>
+ <h3>Kosten und Kompatibilität</h3>
+ <p>Die Beträge sind bearbeitbare Annahmen, keine Angebote. Prüfe bei den Herstellern deine Geräte und schließe unpassende Systeme aus. Die Automatik vergleicht aktivierte Produkte mit belegter Anbindung. Eigene Angebote werden separat gerechnet und nicht als geprüft empfohlen. Ein eigenes Angebot kannst du direkt auswählen.</p>
+ <div class="tarGrid">${managers.map((m,i)=>`<div class="dv">
+ <h3>${productLink(m)}</h3><p>${m.desc}</p>
+ ${i!==3?tog('consider'+i,'Im Vergleich berücksichtigen',1):''}
+ <div class="f">${num('hemStart'+i,'Kauf und Einrichtung','€',0,100000,.01,m.start)}${num('hemFee'+i,'Laufende Kosten','€/Jahr',0,10000,.01,m.fee)}</div></div>`).join('')}</div>
+ <p class="hint">Leaflet: Für die Wärmepumpe zählen nur freigegebene Tarif- und PV-Funktionen. SSG steuert die Ladeverschiebung. Je System zählen die zugeordneten Schnittstellen. Dimmfähigkeit oder Nulleinspeisung allein belegen keine netzseitigen Steuerbefehle. Bei Herstelleranbindungen sind die Werte bedingt durch die Modellfreigabe.</p>
+ <p class="hint"><a href="https://docs.evcc.io/de/sponsorship/" target="_blank" rel="noopener">evcc-Sponsoring prüfen ↗</a> · Für alle Produkte wird dieselbe vereinfachte Planung verwendet. Die Prüfung basiert auf dokumentierten Anbindungen. Herstelleralgorithmen werden nicht nachgebildet.</p></div>`,true)
+}
+
+const modules=[
+{id:'standort',nav:'Standort',render:()=>sect('standort','loc','Standort','Grundlage für Wetter- und Solarstrahlungsdaten',
+ `<div class="f">${num('lat','Breitengrad','°',-90,90,0.0001,51.1657)}${num('lng','Längengrad','°',-180,180,0.0001,10.4515)}</div>
+ <label class="fld" style="margin-top:14px"><span>Adresse (optional)</span><span class="in"><input type="text" id="addr" placeholder="Straße, Hausnummer, Ort"></span><span class="hint">Nur für den Bericht. Die Position legst du auf der Karte fest.</span></label>
+ <div class="geoBar"><button class="btn" type="button" id="locate">◎ Mein Standort</button><button type="button" class="btn" id="geoHome">Deutschland</button></div>
+<div class="geoFrame">
+${germanyMap}
+<div class="geoTools"><button type="button" class="btn" id="zoomIn" aria-label="Vergrößern">+</button><span id="zoomLevel"></span><button type="button" class="btn" id="zoomOut" aria-label="Verkleinern">−</button></div></div>
+<div id="geoInfo" role="status"></div>
+<div class="hint">Tippen setzt die Markierung. Mit + / − oder Mausrad zoomen und durch Ziehen verschieben. Die Ortung benötigt deine Freigabe. Koordinaten werden lokal gespeichert.</div>
+<div class="hint">Grenzen (VG250, projiziert) © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2026) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> · <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a></div>`)},
+{id:'gebaeude',nav:'Gebäude',render:()=>sect('gebaeude','home','Gebäude und Dach','Hausdaten und Dachflächen für die Ertragsberechnung',
+ `<div class="f">${sel('typ','Gebäudetyp',['Einfamilienhaus'],'Einfamilienhaus')}${num('baujahr','Baujahr','',1850,2026,1,1995)}${num('wohn','Wohnfläche','m²',30,600,5,140)}${sel('zustand','Energetischer Zustand (optional)',['Unbekannt','Unsaniert','Teilsaniert','Vollsaniert','Neubau / KfW-Standard'],'Unbekannt')}</div>
+ <div class="sub"><div class="ch" style="margin-bottom:12px"><div><h2 style="font-size:15px">Dachflächen</h2><p>Mehrere Flächen mit unterschiedlicher Ausrichtung möglich.</p></div><button type="button" class="btn" id="addRoof" style="margin-left:auto">+ Dachfläche</button></div><div id="roofs"></div></div>`,true)},
+{id:'strom',nav:'Strom',render:()=>sect('strom','bolt','Stromverbrauch','Haushalt und bestehende Anlagen',
+ `<div class="f">${num('kwh','Jahresverbrauch Haushalt','kWh',500,20000,100,3500,{slider:1})}${num('pers','Personen im Haushalt','',1,12,1,3)}${num('preis','Aktueller Strompreis','€/kWh',0.1,1,0.01,0.35)}</div>
+ <div class="sub">
+ ${tog('manualLoads','Jahresverbrauch einzelner Geräte eingeben',0)}
+ <div class="dv hide" id="loadFields">
+ <p>Trage deine Jahreswerte ein. Leere Felder verwenden die grauen Schätzwerte aus dem Haushaltsverbrauch oben. Für nicht vorhandene Geräte gib 0 ein.</p>
+ <div class="f">${appliances.map(([id,name])=>num('annual_'+id,name,'kWh/Jahr',0,100000,.01,'')).join('')}</div>
+ <p class="hint">Zum übrigen Haushalt zählen etwa Licht, Computer und Geschirrspüler. Wärmepumpe und Wallbox werden separat berechnet.</p>
+ <div class="row tot"><span>Haushalt gesamt pro Jahr</span><output id="loadSum" aria-live="polite"></output></div>
+ <div class="hint">Diese Summe ersetzt den Haushaltsverbrauch oben. Die Uhrzeiten werden anhand typischer Tagesabläufe modelliert.</div>
+ </div></div>
+ <div class="sub">${tog('hasPv','Bestehende Photovoltaikanlage vorhanden',0)}<div id="pvEx" class="f hide">${num('exPv','Bestehende PV-Leistung','kWp',0.5,50,0.1,5)}</div>${tog('hasBat','Bestehender Batteriespeicher vorhanden',0)}<div id="batEx" class="f hide">${num('exBat','Bestehende Speicherkapazität','kWh',1,50,0.5,5)}</div></div>`)},
+{id:'pv',nav:'Photovoltaik',render:()=>sect('pv','pv','Photovoltaikanlage','Gewünschte Größe und Modultechnik',
+ `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',1,30,0.1,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',1,50,0.1,12,{hint:'Wird aus der nutzbaren Dachfläche geschätzt.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
+ <p class="hint" style="margin:12px 0 0">Ausrichtung und Neigung der Module übernimmt EnerSim aus den Dachflächen. Die wirtschaftlich beste Größe schlägt die Simulation später vor.</p>`)},
+{id:'speicher',nav:'Speicher',render:()=>sect('speicher','bat','Batteriespeicher','Kapazität und technische Eckwerte',
+ `<div class="hint" style="font-weight:600;color:var(--ink);font-size:13px">Speichergröße</div><div class="sel" id="batSizes"></div>
+ <div class="f" style="margin-top:14px">${num('cap','Kapazität','kWh',0,30,0.1,8,{slider:1})}${num('bEta','Wirkungsgrad','%',70,100,1,92)}${num('bP','Lade-/Entladeleistung','kW',0.5,20,0.5,4)}</div>`)},
+{id:'wp',nav:'Wärmepumpe',render:()=>sect('wp','hp','Wärmepumpe','Zusätzlicher Stromverbraucher im System',
+ `${tog('hasHp','Wärmepumpe vorhanden oder geplant',1)}<div id="hpBox"><div class="f">${sel('hpStat','Status',['Vorhanden','Geplant'],'Geplant')}${num('hpP','Elektrische Leistungsaufnahme','kW',0.5,15,0.1,3)}${num('heat','Jährlicher Wärmebedarf','kWh',2000,60000,500,18000,{slider:1})}${sel('alt','Bisheriger Energieträger',['Gas','Öl','Strom','Fernwärme'],'Gas')}${num('vl','Vorlauftemperatur','°C',25,70,1,35,{slider:1})}${num('jaz','Erwartete Jahresarbeitszahl (JAZ)','',1.5,6,0.1,3.5,{slider:1})}</div></div>`)},
+{id:'wb',nav:'Wallbox',render:()=>sect('wb','ev','Wallbox und Elektromobilität','Ladeverhalten für die Eigenverbrauchsberechnung',
+ `${tog('hasWb','Wallbox vorhanden oder geplant',1)}<div id="wbBox"><div class="f">${sel('wallStatus','Status der Wallbox',['Vorhanden','Geplant'],'Geplant')}${sel('wbP','Ladeleistung',['3,7 kW','7,4 kW','11 kW','22 kW'],'11 kW')}${num('nev','Anzahl Elektrofahrzeuge','',1,4,1,1)}${num('km','Jahresfahrleistung','km',1000,60000,500,12000,{slider:1})}${num('evc','Verbrauch Fahrzeug','kWh/100 km',10,35,0.5,18)}</div>
+ <div class="sub"><strong>Tägliche Fahrzeiten</strong>
+ <div class="f">${sel('departure','Abfahrt',driveHours,'07:00')}${sel('arrival','Rückkehr',driveHours,'18:00')}</div>
+ <p class="hint">Gilt täglich für alle Fahrzeuge. Gleiche Zeiten bedeuten ganztägig zu Hause. Geladen wird nur während der Standzeit im gewählten Ladefenster.</p>
+ <div id="driveNote" aria-live="polite"></div></div>
+ <div class="sub"><div style="font-weight:600;font-size:13px">Bevorzugter Ladezeitraum</div><div class="sel" id="chg"></div><div class="f" id="chgT" style="margin-top:12px"><label class="fld"><span>Von</span><span class="in"><input type="time" id="t1" value="18:00"></span></label><label class="fld"><span>Bis</span><span class="in"><input type="time" id="t2" value="07:00"></span></label></div></div></div>`)}
+,{id:'netz',nav:'§ 14a',render:()=>sect('netz','bolt','Steuerbare Verbraucher und reduzierte Netzentgelte (§ 14a EnWG)','Netzentgeltvorteile für Wärmepumpe und Wallbox',
+ `${sel('m14','Auswahl',['§ 14a EnWG nicht genutzt','Modul 1 – Pauschale Netzentgeltreduzierung','Modul 2 – Prozentuale Netzentgeltreduzierung (reduzierter Arbeitspreis)','Modul 3 – Zeitvariables Netzentgelt (nur in Kombination mit Modul 1)'],'§ 14a EnWG nicht genutzt')}
+ <div class="hint">Modul 3 schließt die Pauschale aus Modul 1 automatisch ein. Modul 2 und Modul 3 lassen sich nicht kombinieren.</div>
+ <div id="n14Box" class="hide">
+ <div class="sub"><div class="f">
+ <div class="dv"><h3><span>Wärmepumpe</span><span class="st" id="hpSt"></span></h3><div class="hint" id="hpInfo" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wärmepumpe.</div>${tog('hp14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="hpD"></span></label></div>
+ <div class="dv"><h3><span>Wallbox</span><span class="st" id="wbSt"></span></h3><div class="hint" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wallbox.</div>${tog('wb14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="wbD"></span></label></div>
+ </div><p class="hint">Mehrere steuerbare Verbraucher hinter demselben Netzanschluss werden gemeinsam betrachtet. Die Pauschale wird deshalb nur einmal angesetzt.</p></div>
+ <div class="sub"><div class="f">
+ <label class="fld"><span>Netzbetreiber</span><span class="in"><input type="text" id="nb" list="nbl" placeholder="Netzbetreiber wählen oder eintragen" autocomplete="off"><datalist id="nbl"><option value="Stromnetz Hamburg"><option value="Stromnetz Berlin"></datalist></span><span class="hint" id="nbH">Bekannte Netzbetreiber übernehmen ihre Pauschale automatisch. Bei anderen trägst du den Wert aus dem Preisblatt ein.</span></label>
+ ${num('pausch','Jährliche Pauschale (Modul 1)','€',0,300,.01,146.58,{hint:'Beispielwert. Üblich sind 110 bis 190 €, bitte Preisblatt prüfen.'})}
+ ${num('ap','Netzentgelt-Arbeitspreis','ct/kWh',1,50,.01,8.88,{hint:'Brutto, Vorlage Berlin 2026. An deinen Netzbetreiber anpassen.'})}
+ ${num('red','Reduzierung Arbeitspreis (Modul 2)','%',0,100,1,60)}
+ <label class="fld"><span>Verbrauch der steuerbaren Verbraucher</span><span class="in"><input type="number" id="v2kwh" min="0" step="100" placeholder="automatisch"><span class="u">kWh</span></span><span class="hint" id="v2auto"></span></label>
+ ${num('gp','Netzentgelt-Grundpreis Zusatzzähler','€/Jahr',0,300,1,65,{hint:'Beispielwert.'})}
+ </div>${tog('gpEr','Grundpreis des Zusatzzählers entfällt bzw. wird erstattet (Modul 2)',1)}</div>
+<p class="hint">Zeitfenster für Modul 3 im nächsten Schritt bearbeiten.</p>
+ </div>`,true)},{id:'tarife',nav:'Dynamischer Strompreis & variable Netzentgelte',render:()=>sect('tarife','bolt','Dynamischer Strompreis & variable Netzentgelte','Beide Optionen lassen sich einzeln oder zusammen vergleichen.',
+`<div class="tarGrid"><div class="dv">
+${tog('dyn','Dynamischen Strompreis hinzufügen',0)}
+<p>8.760 Stundenpreise aus dem deutschen Marktgebiet DE-LU, Januar bis Dezember 2025. Durchschnitt an der Börse <b>8,93 ct/kWh netto</b>.</p>
+<div id="dynBox" class="hide"><div class="f">
+${num('surcharge','Aufschläge brutto','ct/kWh',0,100,.01,18,{hint:'Beispiel inkl. Standardnetzentgelt, Abgaben, Steuern und Anbieteraufschlag. Börsenpreis zzgl. 19 % MwSt. kommt hinzu.'})}
+${num('dynBase','Dynamischer Grundpreis brutto','€/Jahr',0,2000,1,144,{hint:'Gesamter Jahresgrundpreis inkl. eventueller Messkosten.'})}</div></div>
+<p class="hint">Historischer Rückblick mit deinem simulierten Netzbezug. Keine automatische Lastverschiebung. <a href="https://www.smard.de/home/downloadcenter/download-marktdaten/" target="_blank" rel="noopener">Bundesnetzagentur · SMARD</a> (Day-Ahead, Stundenmittel, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p></div>
+<div class="dv">${tog('variable','Variable Netzentgelte hinzufügen',0)}
+<p>Modul 3 ergänzt Modul 1 und ersetzt eine Auswahl von Modul 2. Voraussetzung sind eine geeignete steuerbare Anlage und ein intelligentes Messsystem.</p>
+<div id="varBox" class="hide"><p id="varHint"></p>
+<p>Vorlage <a href="https://www.stromnetz.berlin/files/globalassets/dokumente/entgelte/zugang/entgelte-01-01-2026/nne-b-2026_20260522.pdf" target="_blank" rel="noopener">Stromnetz Berlin 2026</a>. Prüfe Preise und Zeitfenster für deinen Netzbetreiber. Standardpreis und Pauschale bearbeitest du unter <a href="#netz">§ 14a</a>.</p>
+<div class="f">${num('ht','Hochtarif brutto','ct/kWh',0,100,.01,16.59)}${num('nt','Niedertarif brutto','ct/kWh',0,100,.01,3.11)}
+${[['hiFrom','Hochtarif ab','17:15'],['hiTo','Hochtarif bis','20:15'],['loFrom','Niedertarif ab','22:15'],['loTo','Niedertarif bis','06:30']].map(([id,l,t])=>'<label class="fld">'+l+'<span class="in"><input type="time" required id="'+id+'" value="'+t+'"></span></label>').join('')}
+${num('meterExtra','Zusatzkosten nur für Modul 3','€/Jahr',0,1000,1,0)}</div>
+<p class="hint">Täglich, ganzjährig. In der übrigen Zeit gilt der Standardtarif. Der stündliche Netzbezug wird innerhalb der Stunde gleichmäßig verteilt. Messkosten nur einmal ansetzen.</p></div></div></div>`,true)}
+,{id:'wirt',nav:'Wirtschaft',render:()=>sect('wirt','bolt','Wirtschaftliche Annahmen','Beispielannahmen, bitte mit eigenen Angeboten ersetzen',
+ `<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,20,0.1,8)}${num('wart','Wartung','% der Investition/Jahr',0,5,0.1,1)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Material und Einbau</h3>
+<p>Der Einbau kommt zum Materialpreis hinzu. Passe beide Beträge pro Komponente an. Bei Eigenmontage oder einem Komplettpreis kannst du den Einbau auf 0 € setzen. Bestand zählt nur im Betrieb.</p>
+<div class="f pricePair">
+${num('cPv','PV mit Wechselrichter · Material','€/kWp',0,3000,1,500)}
+${num('installPV','PV · Einbau','€/kWp',0,3000,1,145)}
+</div><div class="f pricePair">
+${num('cBat','Speicher · Material','€/kWh',0,1500,1,300)}
+${num('installBat','Speicher · Einbau','€/kWh',0,1500,1,43)}
+</div><div class="f pricePair">
+${num('priceWall','Wallbox · Material','€',0,50000,1,500)}
+${num('installWall','Wallbox · Einbau','€',0,50000,1,300)}
+</div><div class="f pricePair">
+${num('pricePump','Wärmepumpe · Material','€',0,200000,1,12000)}
+${num('installPump','Wärmepumpe · Einbau','€',0,200000,1,4500)}
+</div>
+<p class="hint">Material und Einbau sind anpassbare Beispielwerte. <a target="_blank" rel="noopener" href="https://www.adac.de/rund-ums-haus/energie/versorgung/solaranlage-mit-speicher/">PV und Speicher ↗</a> · <a target="_blank" rel="noopener" href="https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/wallbox-kosten/">Wallbox ↗</a></p>
+<h3>Einmalige Zuschüsse</h3>
+<p>Standardmäßig sind keine Zuschüsse abgezogen. Das 30-%-Beispiel setzt voraus, dass der gesamte Preis der Wärmepumpe einschließlich Einbau förderfähig ist. Prüfe deinen Anspruch bei der <a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 ↗</a>. Trage je Gerät die Summe der kombinierbaren Zuschüsse ein.</p><button id="sampleGrant" class="btn" type="button">Beispiel übernehmen · 30 % Wärmepumpenzuschuss</button>
+<div class="f">${['PV mit Wechselrichter','Speicher','Wallbox','Wärmepumpe'].map((l,i)=>num('grant'+i,'Zuschuss '+l,'€',0,200000,1,0)).join('')}</div>
+<h3>Vergleich vor der Investition</h3>
+<p>Bei geplanter Wärmepumpe zählt der bisherige Heizaufwand je kWh Nutzwärme, bei geplanter Wallbox der bisherige Ladepreis für dasselbe E-Auto. Bestehende Geräte werden mit ihrem Stromverbrauch simuliert.</p>
+<div class="f">
+${num('oldHeatRate','Bisherige Wärmekosten','ct/kWh',0,200,0.1,12)}
+${num('oldCarRate','Bisheriger Ladepreis','ct/kWh',0,200,0.1,50)}
+${num('priorRelief','Bisherige Entlastung § 14a','€/Jahr',0,10000,1,0)}
+</div></div>
+`,true)}
+,{id:'hems',nav:'HEMS',render:hemsForm}
+];
+
+const demo=[['Empfohlene PV-Anlage','9,8','kWp',1],['Empfohlener Speicher','8','kWh',1],['PV-Ertrag pro Jahr','9.400','kWh'],['Jahresverbrauch gesamt','11.600','kWh'],
+['Eigenverbrauch','5.900','kWh'],['Autarkiegrad','64','%'],['Eigenverbrauchsquote','63','%'],['Netzstrombezug','4.200','kWh'],
+['Stromkosten ohne PV','4.060','€'],['Stromkosten mit Energiesystem','1.470','€'],['Jährliche Einsparung','2.590','€',1],['CO₂-Einsparung','3.350','kg']];
+
+/* ---- Aufbau ---- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$('#form').innerHTML=modules.map(m=>m.render()).join('');
