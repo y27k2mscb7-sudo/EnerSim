@@ -30,6 +30,9 @@ if(roofs.length){
  }
 }
 migratePrices(o)
+// Preserve earlier project totals, including a deliberate zero subsidy.
+for(const key of ['fundOwner','fundSpeed','fundIncome','grant4'])if(!(key in o))o[key]=blankProject[key]
+if(!o.fundMode)o.fundMode=Number(o.grant3)>0?'Eigener Betrag':'Ohne Zuschuss'
 if(o.manualLoads&&o.annual_other&&o.annual_office==null)o.annual_office='0'
 for(const e of FE()){
  const k=e.id
@@ -46,7 +49,7 @@ previousModule=$('#m14').selectedIndex===3?1:$('#m14').selectedIndex
 $$('#chg .chip').find(b=>b.textContent===o.chargeChoice)?.click()
 $$('[data-r]').forEach(r=>{const e=$('#'+r.dataset.r);if(e)r.value=e.value})
 $('#cap').dispatchEvent(new Event('input',{bubbles:true}))
- syncHems();displayLoads();pin();calc14a()
+ refreshFunding();syncHems();displayLoads();pin();calc14a()
 }
 const DEMO={lat:49.0134,lng:12.1016,wohn:160,rf1:100,ru1:75,kwh:4500,preis:0.32,kwp:12,cap:10,heat:14000,jaz:3.5,hpP:6,nev:1,km:15000,evc:20};
 $('#demo').onclick=()=>{$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
