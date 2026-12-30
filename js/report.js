@@ -79,7 +79,7 @@ function makeReport(){
  para(448,'Kauf und Installation: '+hMoney(focus.start)+'. Laufende Kosten: '+hMoney(focus.fee)+' pro Jahr. Jährlicher Vorteil nach Gebühren: '+hMoney(focus.net)+'. Amortisation: '+fmtPay+'.')
  heading(524,'Saldo nach Abzug aller HEMS-Kosten')
  rows(532,options.map(x=>[x.m.name,x.compatible?hMoney(x.balance):x.fitCheck.status]))
- para(698,'Modelle: '+hwKeys.map(k=>selectedHardware(k)).filter(Boolean).map(d=>d.brand+' '+d.model).join(' / '))
+ para(698,'Kostenszenario mit gleichen Funktionen für alle Systeme. Gerätekompatibilität ungeprüft.')
  para(756,'Geräte und Preise prüfen. Seiten 1 bis 4 zeigen die Anlage ohne HEMS.')
  page('HEMS im Vergleich','Jährlicher Vorteil je Funktion in Euro · gleiche Anlage und gleiche Tarife')
  const width=330/options.length

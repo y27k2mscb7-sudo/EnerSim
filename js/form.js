@@ -45,9 +45,7 @@ function hemsForm(){
  ${tog('shiftSolar','Prognosebasierte Speicherladung vergleichen',1)}
  <p id="solarHint" class="hint"></p>
  </div>
- <details class="as dv" id="hemsDevices"><summary>Geräte für die Kompatibilitätsprüfung auswählen (optional)</summary>
- <p>Hersteller und Modell helfen beim Vergleich der Energiemanagementsysteme. Leistung, Kapazität und Verbrauch legst du in den jeweiligen Schritten fest.</p></details>
- <details class="as dv" id="moreBrowser"></details><details class="as dv" id="leafBrowser"></details><div id="hwReview"></div><div id="hemBox" class="hide">
+ <details class="as dv" id="moreBrowser"></details><details class="as dv" id="leafBrowser"></details><div id="hemBox" class="hide">
  <div class="f">${sel('hemChoice','System für den Detailvergleich',['Automatisch vergleichen',...managers.map(m=>m.name)],'Automatisch vergleichen')}
  ${num('hemYears','Vergleichszeitraum','Jahre',1,30,1,10)}
  ${num('hemEV','Verschiebbarer Ladestrom','%',0,100,1,100)}
@@ -56,7 +54,6 @@ function hemsForm(){
  <p>Die Wallbox bleibt im <a href="#wb">gewählten Ladezeitraum</a>. Für die Wärmepumpe gelten Zeitblöcke von sechs Stunden. Setze den Anteil auf 0, wenn sich ein Gerät nicht steuern lässt.</p>
  <details class="as dv"><summary>HEMS · Ladefunktionen und Netzbefehle</summary>
  ${tog('phaseAuto','Automatische Phasenumschaltung testen',1)}
- ${tog('genThree','Fox ESS Gen3 mit Phasenwechsel bestätigt',0)}
  ${tog('gridAuto','Dynamische Netzladung testen (Freigabe und Messkonzept prüfen)',1)}
  <p class="hint">Nur bei bestätigter Gerätefunktion. Die Simulation nutzt Netzstrom ausschließlich für spätere Lasten im Haus. Bitte prüfe die Freigabe für dein Speichersystem.</p>
  <h3>Netzbefehle als Szenario</h3>
@@ -64,14 +61,13 @@ function hemsForm(){
  <div class="f">${num('lpcDays','Bezugsbegrenzung (LPC)','Tage/Jahr',0,365,1,0)}${num('lpcHour','Beginn LPC','Uhr',0,23,1,18)}${num('lpcMax','Leistungsgrenze je Gerät','kW',0,100,.1,4.2)}
  ${num('lppDays','Einspeisebegrenzung (LPP)','Tage/Jahr',0,365,1,0)}${num('lppHour','Beginn LPP','Uhr',0,23,1,12)}${num('lppMax','Restliche Einspeiseleistung','% der PV-Leistung',0,100,1,0)}</div>
  <p class="hint">Vereinfachter Stresstest ohne Ausgleichszahlungen. LPC begrenzt die elektrische Leistung der Wärmepumpe und die Netzladung des Speichers separat. LPP begrenzt die Einspeisung am Haus. Ohne HEMS wird Wärme nachgeholt, mit HEMS kann sie vorgezogen und Speicherplatz für die Mittagsspitze reserviert werden. Die §-14a-Entlastung bleibt separat.</p></details>
- <h3>Kosten und Kompatibilität</h3>
- <p>Die Beträge sind bearbeitbare Annahmen, keine Angebote. Prüfe bei den Herstellern deine Geräte und schließe unpassende Systeme aus. Die Automatik vergleicht aktivierte Produkte mit belegter Anbindung. Eigene Angebote werden separat gerechnet und nicht als geprüft empfohlen. Ein eigenes Angebot kannst du direkt auswählen.</p>
+ <h3>Kostenvergleich</h3>
+ <p>Für alle Systeme gelten dieselben angenommenen Funktionen. Unterschiede ergeben sich aus Kaufpreis und laufenden Kosten. Prüfe vor dem Kauf, ob das System die Funktionen deiner Anlage unterstützt.</p>
  <div class="tarGrid">${managers.map((m,i)=>`<div class="dv">
  <h3>${productLink(m)}</h3><p>${m.desc}</p>
  ${i!==3?tog('consider'+i,'Im Vergleich berücksichtigen',1):''}
  <div class="f">${num('hemStart'+i,'Kauf und Einrichtung','€',0,100000,.01,m.start)}${num('hemFee'+i,'Laufende Kosten','€/Jahr',0,10000,.01,m.fee)}</div></div>`).join('')}</div>
- <p class="hint">Leaflet: Für die Wärmepumpe zählen nur freigegebene Tarif- und PV-Funktionen. SSG steuert die Ladeverschiebung. Je System zählen die zugeordneten Schnittstellen. Dimmfähigkeit oder Nulleinspeisung allein belegen keine netzseitigen Steuerbefehle. Bei Herstelleranbindungen sind die Werte bedingt durch die Modellfreigabe.</p>
- <p class="hint"><a href="https://docs.evcc.io/de/sponsorship/" target="_blank" rel="noopener">evcc-Sponsoring prüfen ↗</a> · Für alle Produkte wird dieselbe vereinfachte Planung verwendet. Die Prüfung basiert auf dokumentierten Anbindungen. Herstelleralgorithmen werden nicht nachgebildet.</p></div>`,true)
+ <p class="hint"><a href="https://docs.evcc.io/de/sponsorship/" target="_blank" rel="noopener">evcc-Sponsoring prüfen ↗</a> · Der Vergleich simuliert keine herstellerspezifischen Algorithmen.</p></div>`,true)
 }
 
 const modules=[
