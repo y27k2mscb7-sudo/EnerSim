@@ -7,6 +7,7 @@
 <meta name="description" content="EnerSim simuliert PV-Anlage, Batteriespeicher, Wärmepumpe, Wallbox und § 14a EnWG für Einfamilienhäuser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/enersim.css">
+<link rel="stylesheet" href="css/projects.css">
 </head>
 <body>
 <div id="intro">
@@ -17,7 +18,7 @@
 <div class="eyebrow">ENERGIESIMULATION FÜR DEIN ZUHAUSE</div>
 <h1>Strom, Wärme<br>und Mobilität.<br><span>Ein System.</span></h1>
 <p>Wie viel kostet es, dein Haus zu heizen und dein Auto zu laden? Vergleiche Wärmepumpe und Wallbox im Zusammenspiel mit Photovoltaik und Speicher.</p>
-<div class="actions"><a class="pill" href="#planen">System planen <span>→</span></a><a href="#vorteile">Förderung entdecken ↓</a></div>
+<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#planen">System planen <span>→</span></a><a href="#vorteile">Förderung entdecken ↓</a></div>
 </div>
 <div class="visual">
 <svg class="scene" viewBox="0 0 600 490" role="img" aria-label="Vernetztes Haus mit Wärmepumpe, Wallbox, Photovoltaik und Batteriespeicher">
@@ -130,6 +131,7 @@
 <h1>Dein <span>Energiesystem.</span></h1>
 <div class="progressTrack"><div id="progressFill"></div></div></div>
 <div class="planLinks" aria-label="Direkt zu den Anlagen"></div></div>
+<button class="vaultOpen" type="button">Meine Projekte</button>
 <form id="form" class="grid" novalidate></form>
 <div class="cta"><button class="btn" type="button" id="prevStep">Zurück</button><button class="btn p" type="button" id="nextStep">Weiter</button><button class="btn p" id="go" type="button">Berechnen</button><button class="btn" id="demo" type="button">Demoprojekt laden</button><button class="btn" id="reset" type="button">Zurücksetzen</button><span id="status">Alle Angaben lassen sich jederzeit ändern.</span></div>
 
@@ -188,4 +190,26 @@
 <script src="js/house.js"></script>
 <script src="js/report.js"></script>
 <script src="js/app.js"></script>
+<dialog id="vault" aria-labelledby="vaultTitle">
+<div class="vrow"><small>ENERSIM · LOKALES KONTO</small><button id="vClose" aria-label="Schließen">×</button></div>
+<h2 id="vaultTitle">Meine Projekte</h2>
+<form id="vLogin">
+<p>Speichere Anlagenvarianten und vergleiche ihre Kosten und Kennzahlen.</p>
+<label>Benutzername<input id="vUser" required maxlength="48" autocomplete="username"></label>
+<label>Passwort<input type="password" id="vPass" required minlength="12" maxlength="160" autocomplete="current-password"></label>
+<label id="vRepeatBox" hidden>Passwort wiederholen<input id="vRepeat" type="password" autocomplete="new-password"></label>
+<p>Mindestens 12 Zeichen. Die Projekte sind verschlüsselt und nur in diesem Browserprofil verfügbar. Ohne Passwort oder nach dem Löschen der Websitedaten gehen sie verloren.</p>
+<div class="vrow"><button class="primary" id="vSubmit">Anmelden</button><button type="button" id="vMode">Konto anlegen</button></div>
+</form>
+<div id="vPanel" hidden>
+<div class="vrow"><strong id="vWelcome"></strong><button id="vLogout">Abmelden</button></div>
+<p>Nur in diesem Browser · Vor dem Abmelden oder Neuladen speichern. Ein vorhandener Gastentwurf bleibt separat und unverschlüsselt erhalten.</p>
+<form id="vSave"><label>Aktuelle Planung speichern<input id="vName" required maxlength="64" placeholder="z. B. Haus mit 10 kWh Speicher"></label>
+<button class="primary">Berechnen und speichern</button></form>
+<div id="vList"></div>
+<div id="vCompare"></div>
+</div>
+<p role="status" id="vStatus"></p>
+</dialog>
+<script src="js/projects.js"></script>
 </body></html>
