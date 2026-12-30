@@ -10,9 +10,9 @@ function makeReport(){
  const money=v=>n0(Math.round(v)||0)+' €',energy=v=>n0(v)+' kWh',pct=v=>n0(v*100)+' %',dec=v=>v.toLocaleString('de-DE',{maximumFractionDigits:3})
  const verdict=v=>Math.abs(v)<.005?'Kosten gleich':Math.abs(v).toLocaleString('de-DE',{style:'currency',currency:'EUR'})+(v>0?' günstiger':' teurer')
  function page(title,sub){
- pages.push('');rect(0,0,595,68,ink);text(42,43,'EnerSim',21,true,lime);text(386,41,'ENERGIEBERICHT   /   '+new Date().toLocaleDateString('de-DE'),10,true,'1 1 1')
+ pages.push('');rect(0,0,595,68,ink);text(42,43,'Energy Simulation Tool',21,true,lime);text(386,41,'ENERGIEBERICHT   /   '+new Date().toLocaleDateString('de-DE'),10,true,'1 1 1')
  text(42,116,title,24,true);text(42,141,sub,11,false,mut)
- rect(42,783,511,1,light);text(42,807,'EnerSim   /   Modellrechnung mit synthetischen Wetterdaten',9,false,mut);text(504,807,pages.length+'  /  '+(5+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
+ rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung mit synthetischen Wetterdaten',9,false,mut);text(504,807,pages.length+'  /  '+(5+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
  }
  const heading=(y,s)=>text(42,y,s,15,true,green)
  function rows(y,list){list.forEach(([l,v],i)=>{let top=y+i*29;if(i%2===0)rect(42,top,511,29,light);text(53,top+19,l);text(333,top+19,v,11,true)})}
@@ -128,7 +128,7 @@ $('#pdf').onclick=()=>{
  if(reportURL)URL.revokeObjectURL(reportURL)
  reportURL=URL.createObjectURL(blob)
  const preview=$('#openPDF');preview.href=reportURL;preview.hidden=false
- const link=document.createElement('a');link.href=reportURL;link.download='EnerSim-Energiebericht.pdf'
+ const link=document.createElement('a');link.href=reportURL;link.download='Energy Simulation Tool - Energiebericht.pdf'
  document.body.append(link);link.click();link.remove()
  toast('PDF erstellt. Du kannst es auch direkt öffnen.')
  }catch(err){console.error(err);toast('PDF konnte nicht erstellt werden. Bitte erneut berechnen.')}

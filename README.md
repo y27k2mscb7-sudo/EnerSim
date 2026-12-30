@@ -1,4 +1,4 @@
-# EnerSim
+# Energy Simulation Tool
 
 [Energy-System-Rechner öffnen](EnerSim.html)
 
@@ -20,12 +20,12 @@ Das gesamte Repository herunterladen und entpacken. Öffne `EnerSim.html` in ein
 
 `js/storage.js` speichert Formulareingaben im lokalen Browserprofil. Auf gemeinsam genutzten Geräten nach der Nutzung die Eingaben zurücksetzen. PDF-Berichte und persönliche Projektdaten gehören nicht ins Repository.
 
-EnerSim simuliert Photovoltaik, Speicher, Haushaltsgeräte, Wärmepumpen und E-Mobilität. Im HEMS-Vergleich siehst du die jährlichen Kostenbeiträge einzelner Steuerfunktionen. Der Bericht lässt sich als PDF exportieren.
+Energy Simulation Tool simuliert Photovoltaik, Speicher, Haushaltsgeräte, Wärmepumpen und E-Mobilität. Im HEMS-Vergleich siehst du die jährlichen Kostenbeiträge einzelner Steuerfunktionen. Der Bericht lässt sich als PDF exportieren.
 
 Die Ergebnisse beruhen auf Modellannahmen und lokal gespeicherten Gerätelisten. Prüfe vor einer Investition die aktuellen Tarife, Firmwarestände und Gerätefreigaben.
 
 ## Lokale Projektkonten
 
-Unter „Meine Projekte“ ein Konto anlegen oder anmelden. Die aktuelle Planung im Rechner mit einem Namen speichern. Ein neuer Name legt eine Variante an. Die Markierungen in der Liste bestimmen die Spalten des Vergleichs. Der Vergleich verwendet die Ergebnisse zum Speicherzeitpunkt. Beim Öffnen berechnet EnerSim das Projekt erneut.
+Unter „Meine Projekte“ ein Konto anlegen oder anmelden. Die aktuelle Planung im Rechner mit einem Namen speichern. Ein neuer Name legt eine Variante an. Die Markierungen in der Liste bestimmen die Spalten des Vergleichs. Der Vergleich verwendet die Ergebnisse zum Speicherzeitpunkt. Beim Öffnen berechnet Energy Simulation Tool das Projekt erneut.
 
 Die Konten gelten für das aktuelle Browserprofil und die Website-Adresse. Projektdaten werden mit Web Crypto verschlüsselt, der Benutzername bleibt lokal lesbar. Das Passwort kann nicht zurückgesetzt werden. Löschen der Websitedaten entfernt auch die Konten. Es gibt keine Cloud-Sicherung. Der bisherige unverschlüsselte Gastentwurf bleibt separat bestehen. Bei angemeldetem Konto muss die Planung vor dem Neuladen oder Abmelden ausdrücklich gespeichert werden.

@@ -47,7 +47,7 @@
  $('#vLogin').onsubmit=e=>{
   e.preventDefault()
   perform(async()=>{
-   if(!crypto.subtle)throw Error('Bitte EnerSim über HTTPS öffnen.')
+   if(!crypto.subtle)throw Error('Bitte Energy Simulation Tool über HTTPS öffnen.')
    const user=$('#vUser').value.trim().normalize('NFC'),password=$('#vPass').value
    if(!user||password.length<12)throw Error('Benutzername und mindestens 12 Zeichen für das Passwort eingeben.')
    if(creating&&password!==$('#vRepeat').value)throw Error('Die Passwörter stimmen nicht überein.')
