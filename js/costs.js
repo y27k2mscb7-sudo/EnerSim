@@ -1,7 +1,28 @@
-$('#sampleGrant').onclick=()=>{
- const el=$('#grant3')
- el.value=Math.round((nv('pricePump')+nv('installPump'))*.3);el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()
+// KfW 458, one dwelling, conditions on 30 December 2026.
+function pumpFunding(){
+ const mode=$('#fundMode').selectedIndex
+ const planned=$('#hasHp').checked&&$('#hpStat').value==='Geplant'
+ const base=Math.min(28000,nv('pricePump')+nv('installPump'))
+ const owner=$('#fundOwner').checked
+ const income=owner?[0,10,30,40][$('#fundIncome').selectedIndex]:0
+ const speed=owner&&$('#fundSpeed').checked?16:0
+ const rate=Math.min(income===40?80:70,30+income+speed)
+ if(!planned)return {amount:0,label:'Kein Zuschuss für eine vorhandene oder nicht geplante Wärmepumpe.'}
+ if(mode===2)return {amount:0,label:'Wärmepumpe ohne Zuschuss kalkuliert. Unter Wirtschaft → Einmalige Zuschüsse kannst du die KfW-Schätzung aktivieren.'}
+ if(mode===1)return {amount:nv('grant3'),label:'Wärmepumpe mit eigenem Zuschuss.'}
+ if(!nv('baujahr')||nv('baujahr')>2021)return {amount:0,label:'Kein automatischer Zuschuss laut Baujahr. Falls der Bauantrag mindestens fünf Jahre zurückliegt, eigenen Betrag eintragen.'}
+ return {amount:Math.round(base*rate)/100,label:'KfW 458 · Schätzung (12/2026) · '+rate+' % von '+hMoney(base)+' · Förderfähigkeit angenommen.'}
 }
+function refreshFunding(){
+ const mode=$('#fundMode').selectedIndex
+ $('#kfwOptions').classList.toggle('hide',mode!==0)
+ $('#pumpManual').classList.toggle('hide',mode!==1)
+ $('#fundBonuses').classList.toggle('hide',!$('#fundOwner').checked)
+ const estimate=pumpFunding()
+ $('#fundPreview').textContent=hMoney(estimate.amount)+' · '+estimate.label
+}
+for(const type of ['input','change'])$('#form').addEventListener(type,refreshFunding)
+refreshFunding()
 let balanceObserver
 function balanceGraph(series,totals,life){
  const box=$('#balanceGraph'),chart=$('#balancePlot'),slider=$('#balanceYear')
@@ -67,9 +88,9 @@ function balanceGraph(series,totals,life){
 }
 function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const pump=hp&&$('#hpStat').value==='Geplant',wall=wb&&$('#wallStatus').value==='Geplant'
- const items=[],notes=[]
+ const items=[],notes=[],funding=pumpFunding()
  function add(label,units,price,install,status){
- const hardware=units*nv(price),work=units*nv(install),gross=hardware+work,grant=nv('grant'+items.length)
+ const hardware=units*nv(price),work=units*nv(install),gross=hardware+work,grant=items.length===3?funding.amount:nv('grant'+items.length)
  if(grant>gross)notes.push(label+' – Zuschuss auf die Neuinvestition begrenzt.')
  items.push({label,status,hardware,work,gross,grant:Math.min(gross,grant),net:Math.max(0,gross-grant)})
  }
@@ -79,7 +100,11 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  add('Wärmepumpe',Number(pump),'pricePump','installPump',pump?'Neu':hp?'Bestand':'Entfällt')
  const sum=k=>items.reduce((a,x)=>a+x[k],0)
  const maintenance=sum('gross')*nv('wart')/100
- if(focus)items.push({label:'HEMS inkl. Einrichtung',status:focus.m.name,hardware:null,work:null,gross:focus.start,grant:0,net:focus.start})
+ if(focus){
+ const subsidy=Math.min(nv('grant4'),focus.start)
+ if(nv('grant4')>focus.start)notes.push('HEMS – Zuschuss auf Kaufpreis begrenzt.')
+ items.push({label:'HEMS inkl. Einrichtung',status:focus.m.name,hardware:null,work:null,gross:focus.start,grant:subsidy,net:focus.start-subsidy})
+ }
  const totals={label:'Gesamt',status:'',...Object.fromEntries(['hardware','work','gross','grant','net'].map(k=>[k,sum(k)]))}
  const before=S($('#hasPv').checked?nv('exPv'):0,$('#hasBat').checked?nv('exBat'):0,hp&&!pump,wb&&!wall)
  const heat=pump?nv('heat')*nv('oldHeatRate')/100:0
@@ -112,6 +137,7 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  $('#projectResult').innerHTML=`<h3>Was kostet deine Anlage?</h3>
  <div class="kpis">${[['Eigenanteil',fmt(totals.net)],['Förderung',fmt(totals.grant)],['Ersparnis im 1. Jahr',fmt(gain)],['Amortisation',term(pay)]].map(([l,v],i)=>'<div class="kpi '+(i===0||i===3?'hl':'')+'"><div class="l">'+l+'</div><strong>'+v+'</strong></div>').join('')}</div>
  <div class="hemTable"><table class="tb"><thead><tr><th>Komponente</th>${titles.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${[...items,totals].map(x=>'<tr><td>'+x.label+'<small>'+x.status+'</small></td>'+keys.map(k=>'<td>'+fmt(x[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
+ <p>${funding.label} <a href="#wirt">Förderung prüfen →</a> ${focus?'Der HEMS-Zuschuss gilt nur für die Gesamtinvestition. Der Produktvergleich rechnet vor Zuschüssen.':''}</p>
  <p class="hint">Nur neue Anschaffungen. Gesamtpreis = Material + Einbau. ${focus?'Das HEMS ist ein Paketpreis und nur im Gesamtpreis und Eigenanteil enthalten. ':''}${notes.join(' ')}</p>
  <h3>Wann zahlt sich die Investition aus?</h3>
  <p>${pay===null?'Die Einsparungen decken den Eigenanteil innerhalb der gewählten Laufzeit nicht.'+beyond:pay===0?'Es bleibt kein Eigenanteil.':'Im '+Math.ceil(pay)+'. Betriebsjahr decken die angesammelten Einsparungen den Eigenanteil.'} ${totals.grant?'Ohne Zuschüsse beträgt die Amortisationszeit im Modell '+(raw===null?'mehr als '+life+' Jahre':term(raw))+'.':''}</p>
@@ -130,6 +156,6 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  <a href="#wirt">Preise, Einbau und Förderungen anpassen →</a>`
  $('#annualGain').innerHTML='<h3>'+(gain<0?'Mehrkosten':'Ersparnis')+' im ersten Jahr</h3><strong>'+fmt(Math.abs(gain))+'</strong><p>Bisher '+fmt(prior)+' · Mit deiner Anlage '+fmt(annual)+'</p><p>Vergleich der jährlichen Betriebskosten einschließlich Wartung'+(focus?' und HEMS-Gebühren':'')+'. Die Investition und Förderungen findest du am Ende der Ergebnisse.</p>'
  balanceGraph(series,totals,life)
- return {items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
+ return {funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
 }
 

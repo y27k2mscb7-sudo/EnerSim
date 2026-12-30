@@ -179,8 +179,25 @@ ${num('installPump','Wärmepumpe · Einbau','€',0,200000,1,4500)}
 </div>
 <p class="hint">Material und Einbau sind anpassbare Beispielwerte. <a target="_blank" rel="noopener" href="https://www.adac.de/rund-ums-haus/energie/versorgung/solaranlage-mit-speicher/">PV und Speicher ↗</a> · <a target="_blank" rel="noopener" href="https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/wallbox-kosten/">Wallbox ↗</a></p>
 <h3>Einmalige Zuschüsse</h3>
-<p>Standardmäßig sind keine Zuschüsse abgezogen. Das 30-%-Beispiel setzt voraus, dass der gesamte Preis der Wärmepumpe einschließlich Einbau förderfähig ist. Prüfe deinen Anspruch bei der <a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 ↗</a>. Trage je Gerät die Summe der kombinierbaren Zuschüsse ein.</p><button id="sampleGrant" class="btn" type="button">Beispiel übernehmen · 30 % Wärmepumpenzuschuss</button>
-<div class="f">${['PV mit Wechselrichter','Speicher','Wallbox','Wärmepumpe'].map((l,i)=>num('grant'+i,'Zuschuss '+l,'€',0,200000,1,0)).join('')}</div>
+<div class="dv">
+<h3>Wärmepumpe · KfW 458</h3>
+${sel('fundMode','Zuschuss für den Heizungstausch',['KfW-Schätzung','Eigener Betrag','Ohne Zuschuss'],'KfW-Schätzung')}
+<div id="kfwOptions">
+<p>Modell für ein Einfamilienhaus mit einer Wohneinheit, Stand 30.12.2026. Annahme für private Eigentümer bei förderfähigem Heizungstausch im Bestand. Bauantrag oder Bauanzeige müssen mindestens fünf Jahre zurückliegen. Als Näherung dient das Baujahr.</p>
+<p>30 % Grundförderung auf Material und Einbau, höchstens auf 28.000 €. Bei nur teilweise förderfähigen Kosten bitte den eigenen Zuschuss eintragen. Ab Februar 2027 ändern sich die Konditionen.</p>
+${tog('fundOwner','Ich bewohne mein Eigentum als Hauptwohnsitz',0)}
+<div id="fundBonuses">
+${tog('fundSpeed','Voraussetzungen für den Klimageschwindigkeitsbonus erfüllt (+16 Prozentpunkte)',0)}
+<p class="hint">Austausch einer funktionstüchtigen Öl-, Kohle-, Gasetagen- oder Nachtspeicherheizung oder einer mindestens 20 Jahre alten Gas- oder Biomasseheizung. Fachgerechte Demontage und Entsorgung vorausgesetzt.</p>
+${sel('fundIncome','Einkommensbonus',['Kein Bonus','10 %','30 %','40 %'],'Kein Bonus')}
+<p class="hint">Maßgebliches zu versteuerndes Haushaltseinkommen bis 30.000 € → 40 %, bis 40.000 € → 30 %, bis 50.000 € → 10 %. Die Grenzen steigen einmalig um 10.000 € bei mindestens einem minderjährigen Kind mit Kindergeldanspruch im Haushalt. Gesamtgrenze 70 %, bei 40 % Einkommensbonus 80 %.</p>
+</div></div>
+<div id="pumpManual">${num('grant3','Eigener Zuschuss Wärmepumpe','€',0,200000,.01,0)}</div>
+<p id="fundPreview" class="st" aria-live="polite"></p>
+<p class="hint">Keine Förderzusage. Voraussetzungen vor Beginn prüfen. <a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 ↗</a> · <a href="https://meine.kfw.de/zuschussrechner/458" target="_blank" rel="noopener">KfW-Zuschussrechner ↗</a></p></div>
+<h3>Weitere Zuschüsse</h3>
+<p>Für PV, Speicher und Wallbox gibt es für dieses Einfamilienhaus keinen einheitlichen Bundeszuschuss. <a href="https://www.kfw.de/270" target="_blank" rel="noopener">KfW 270 ↗</a> ist ein Kredit für erneuerbare Energien. Trage nur kombinierbare Zuschüsse ein, etwa aus <a href="https://www.foerderdatenbank.de/" target="_blank" rel="noopener">regionalen Programmen ↗</a>. Bei förderfähiger digitaler Anlagentechnik kommen laut <a href="https://www.bafa.de/SharedDocs/Downloads/DE/Energie/beg_em_foerderuebersicht.pdf?__blob=publicationFile&amp;v=13" target="_blank" rel="noopener">BAFA-Übersicht ↗</a> 15 % und gegebenenfalls 5 zusätzliche Prozentpunkte mit individuellem Sanierungsfahrplan infrage. Für ein HEMS nur den bestätigten Zuschuss ansetzen, falls dieser noch nicht im Kaufpreis enthalten ist.</p>
+<div class="f">${['PV mit Wechselrichter','Speicher','Wallbox','HEMS'].map((l,i)=>num('grant'+(i===3?4:i),'Zuschuss '+l,'€',0,200000,.01,0)).join('')}</div>
 <h3>Vergleich vor der Investition</h3>
 <p>Bei geplanter Wärmepumpe zählt der bisherige Heizaufwand je kWh Nutzwärme, bei geplanter Wallbox der bisherige Ladepreis für dasselbe E-Auto. Bestehende Geräte werden mit ihrem Stromverbrauch simuliert.</p>
 <div class="f">
