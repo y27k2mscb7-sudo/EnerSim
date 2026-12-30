@@ -44,7 +44,8 @@ function invalidFields(scope){
 $('#nextStep').onclick=()=>{if(!invalidFields(formSteps[step]))location.hash=modules[step+1].id}
 $('#prevStep').onclick=()=>location.hash=step?modules[step-1].id:'intro'
 $('#form').onsubmit=e=>{e.preventDefault();(step===modules.length-1?$('#go'):$('#nextStep')).click()}
-$('#go').onclick=()=>{
+$('#pdfTop').onclick=()=>$('#pdf').click()
+$('#resultShortcut').onclick=$('#go').onclick=()=>{
  if(invalidFields($('#form')))return
  clearTimeout(tm);save()
  location.hash='ergebnis'
@@ -64,7 +65,8 @@ function showEnerSim(){
  $('#res').hidden=!result
  $('#nextStep').hidden=result||last
  $('#go').hidden=!last
- $('#pdf').hidden=!result
+ $('#resultShortcut').hidden=result
+ $('#pdfTop').hidden=$('#pdf').hidden=!result
  $('#demo').hidden=$('#reset').hidden=step!==0
  $('#prevStep').textContent=step?'← Zurück':'← Startseite'
  $('#nextStep').textContent=last||result?'Weiter':'Weiter · '+modules[step+1].nav+' →'
