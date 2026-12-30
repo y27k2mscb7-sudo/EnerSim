@@ -33,7 +33,8 @@ function createEnergyHouse(T){
  sun.shadow.normalBias=.045
  sun.shadow.bias=-.0003
  }
- let skyState
+ const renderWeather=createSkyWeather()
+ let skyState,conditions,weatherTime=0
  function paintSky(){
  if(!skyState||!canvas.clientWidth)return
  const {progress,altitude}=skyState,w=canvas.clientWidth,h=canvas.clientHeight,g=skyPen
@@ -42,7 +43,8 @@ function createEnergyHouse(T){
  }
  g.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
  g.clearRect(0,0,w,h)
- if(floor!=='all'||altitude<=0)return
+ if(floor!=='all')return
+ if(altitude<=0){renderWeather(g,w,h,weatherTime,conditions,daylight);return}
  // Project the house and garage onto the ground beyond the model platform.
  g.save()
  g.beginPath()
@@ -85,6 +87,7 @@ function createEnergyHouse(T){
  g.fillStyle=altitude<.12?'#ffd17a':'#fff9ce'
  g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()
  g.restore()
+ renderWeather(g,w,h,weatherTime,conditions,daylight)
  }
  const fill=new T.DirectionalLight(0x99dfff,1);fill.position.set(-6,4,-5);scene.add(fill)
  const base=group(root),up=group(root),outside=group(root),garageRoof=group(outside)
@@ -110,7 +113,7 @@ function createEnergyHouse(T){
  }
  let daylight=1,darkness=0,lightPhase=0,lastSky=''
  const smooth=(x)=>{const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)}
- const skyColor=new T.Color(),warmSky=new T.Color(0xad674c),daySky=new T.Color(0x235768),nightSky=new T.Color(0x0c1935)
+ const cloudSky=new T.Color(0x465a70),skyColor=new T.Color(),warmSky=new T.Color(0xad674c),daySky=new T.Color(0x235768),nightSky=new T.Color(0x0c1935)
  function illuminate(){
  const hour=civilHour[(+$('#dayS').value-1)*24+ +clock.value]+phase/3
  drive(hour)
@@ -129,10 +132,11 @@ function createEnergyHouse(T){
  sun.intensity*=smooth(altitude/.09)*beam
  skyState={progress:.5+ha/(2*halfDay),altitude,beam}
  paintSky()
- ambient.intensity=.48+daylight*1.42
+ const overcast=(conditions?.cover||0)*(1-beam)
+ ambient.intensity=.48+daylight*(1.42-.5*overcast)
  ambient.color.setHex(0x89b4ff).lerp(dayColor,daylight)
  fill.intensity=.48+.52*daylight
- const sky=skyColor.copy(nightSky).lerp(daySky,daylight).lerp(warmSky,dusk*.66).getHexString()
+ const sky=skyColor.copy(nightSky).lerp(daySky,daylight).lerp(warmSky,dusk*.66).lerp(cloudSky,overcast*daylight*.85).getHexString()
  if(lastSky!==sky){
  $('#hStage').style.background='radial-gradient(ellipse at 48% 42%,#'+sky+',#050e20 86%)'
  lastSky=sky
@@ -580,8 +584,12 @@ function createEnergyHouse(T){
  dirty=true
  }
  function hourly(){
- illuminate()
  const d=+$('#dayS').value-1,i=d*24+ +clock.value,j=i+(i>=2114&&i<7154?1:0)
+ conditions=tot.conditions?.(i)
+ illuminate()
+ $('#weatherDate').value=new Date(Date.UTC(2025,0,d+1)).toISOString().slice(0,10)
+ $('#weatherSource').textContent=conditions?'DWD 2025 · '+conditions.source:'Synthetisches Wetter · keine Niederschlagsdaten'
+ for(const b of $$('#weatherTools button'))b.hidden=conditions?.mm==null
  const active=$('#housePlan').checked&&data.alt,series=active||SER,plan=active&&data.hems.focus.plan
  const grid=series.g[i]-series.feed[i],battery=series.charge[i]-series.dis[i]
  const loads=tot.devices
@@ -589,7 +597,7 @@ function createEnergyHouse(T){
  showDeviceHour()
  detail={mains:hh[j],grid,battery,solar:series.pv[i],heat:plan?plan.heat[i]:data.hp?wp[i]:0,ev:plan?plan.car[i]:data.wb?ev[j]:0,office:loads.office.hours[j],living:loads.tv.hours[j],laundry:loads.wash.hours[j]+loads.dry.hours[j],kitchen:loads.fridge.hours[j]+loads.oven.hours[j]}
  $('#hTime').textContent=new Date(2025,0,d+1).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+String(civilHour[i]).padStart(2,'0')+':00'
- $('#hStats').innerHTML=[...(tot.outdoor?['Außen '+tot.outdoor[i].toLocaleString('de-DE',{maximumFractionDigits:1})+' °C']:[]),...(data.wb?[plugLead[0].visible?'Auto zu Hause · '+kw(detail.ev):'Auto unterwegs']:[]),'PV '+kw(detail.solar),'Bedarf '+kw(series.l[i]),'Abgeregelt '+kw(series.cut[i]),(grid<0?'Einspeisung ':'Netzbezug ')+kw(Math.abs(grid)),(battery<0?'Entladen ':'Laden ')+kw(Math.abs(battery))].map(s=>'<span>'+s+'</span>').join('')
+ $('#hStats').innerHTML=[...(conditions?[conditions.label, ...(conditions.cover===null?[]:[Math.round(conditions.cover*100)+' % Wolken']),...(conditions.mm===null?[]:[conditions.mm.toLocaleString('de-DE')+' mm/h']),Math.round(tot.irradiance[i])+' W/m² global']:[]),...(tot.outdoor?['Außen '+tot.outdoor[i].toLocaleString('de-DE',{maximumFractionDigits:1})+' °C']:[]),...(data.wb?[plugLead[0].visible?'Auto zu Hause · '+kw(detail.ev):'Auto unterwegs']:[]),'PV '+kw(detail.solar),'Bedarf '+kw(series.l[i]),'Abgeregelt '+kw(series.cut[i]),(grid<0?'Einspeisung ':'Netzbezug ')+kw(Math.abs(grid)),(battery<0?'Entladen ':'Laden ')+kw(Math.abs(battery))].map(s=>'<span>'+s+'</span>').join('')
  paths.forEach(p=>{p.rate=detail[p.key];const active=Math.abs(p.rate)>.00001;p.tube.material.color.setHex(active?colors[p.key==='solar'?'pv':p.key==='grid'?'grid':p.key==='battery'?'bat':'use']:0x476267);p.tube.material.color.multiplyScalar(active?.43:.45);p.dots.forEach((m,k)=>{m.visible=active&&p.tube.visible;m.position.copy(p.line.getPoint(k/p.dots.length))})})
  dirty=true
  }
@@ -710,9 +718,10 @@ function createEnergyHouse(T){
  if(!renderer&&!dirty&&t-lastDraw<90){raf=requestAnimationFrame(frame);return}
  const dt=stamp?Math.min(.2,(t-stamp)/1000):0;stamp=t
  if(playing){
+ weatherTime+=dt
  phase+=dt
  if(phase>=3){phase-=3;clock.value=(+clock.value+1)%24;hourly()}
- if(phase-lightPhase>.08)illuminate();else drive(civilHour[(+$('#dayS').value-1)*24+ +clock.value]+phase/3)
+ if(phase-lightPhase>.08)illuminate();else {if(conditions?.type)paintSky();drive(civilHour[(+$('#dayS').value-1)*24+ +clock.value]+phase/3)}
  if(detail.heat>0)rotor.rotation.z+=dt*3
  for(const p of paths)if(p.tube.visible&&p.rate)for(let k=0;k<p.dots.length;k++){
  const u=(k+phase*Math.sign(p.rate)*2+6)%p.dots.length/p.dots.length
@@ -783,6 +792,25 @@ function createEnergyHouse(T){
  const dest=id==='office'?'office':['wash','dry'].includes(id)?'og':['tv','oven','fridge'].includes(id)?'eg':['car','charger','bat','inv'].includes(id)?'garage':'all'
  if(!open||floor!==dest)level(dest)
  select(id);request()
+ }
+ function goToHour(i){
+ phase=0
+ clock.value=i%24
+ $('#dayS').value=Math.floor(i/24)+1
+ $('#dayS').dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ $('#weatherDate').onchange=e=>{
+ if(e.target.value&&e.target.validity.valid)goToHour((e.target.valueAsNumber-Date.UTC(2025,0,1))/3600000+ +clock.value)
+ }
+ for(const button of $$('#weatherTools button'))button.onclick=()=>{
+ const type=+button.dataset.weather,start=(+$('#dayS').value-1)*24+ +clock.value
+ for(let k=1;k<=H;k++){
+ const i=(start+k)%H,w=tot.conditions(i)
+ if(type?w.type===type&&!w.estimate:!w.type&&tot.beam[i]>.7&&w.cover!==null&&w.cover<=.25){
+ level('all');goToHour(i);return
+ }
+ }
+ toast('Kein passender Messwert im Wetterjahr gefunden.')
  }
  clock.oninput=()=>{phase=0;playback(false);hourly()}
  $('#dayS').addEventListener('input',()=>{hourly();request()})
