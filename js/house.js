@@ -311,22 +311,22 @@ function createEnergyHouse(T){
  const words=(v,x,y,size,c)=>{pen.font='bold '+size+'px system-ui';pen.fillStyle=c;pen.fillText(v,x,y)}
  words('Energy Simulation Tool',36,58,32,'#f2faf8')
  words('ENERGIESIMULATION FÜR DEIN ZUHAUSE',36,145,17,'#acfa68')
- words('Strom, Wärme',36,216,54,'#ffffff');words('und Mobilität.',36,277,54,'#ffffff')
- words('Ein System.',36,338,54,'#acfa68')
+ words('Was kostet dein',36,216,45,'#ffffff');words('Haus im',36,277,54,'#ffffff')
+ words('Betrieb?',36,338,54,'#acfa68')
  pen.fillStyle='#acfa68';pen.beginPath();pen.roundRect(36,396,270,66,33);pen.fill()
- words('System planen →',58,440,26,'#071916')
+ words('Rechner öffnen →',58,440,26,'#071916')
  const texture=new T.CanvasTexture(display);texture.colorSpace=T.SRGBColorSpace
  const monitor=mesh('office',new T.PlaneGeometry(1.98,1.07),0xffffff,0,1.92,-.337,1,1,1,study,false)
  monitor.material=new T.MeshBasicMaterial({map:texture})
  let screenPixels
  const illustration=new Image(),art=$('#intro .scene').cloneNode(true)
- art.setAttribute('xmlns','http://www.w3.org/2000/svg');art.setAttribute('width','600');art.setAttribute('height','490')
+ art.setAttribute('xmlns','http://www.w3.org/2000/svg');art.setAttribute('width','720');art.setAttribute('height','510')
  function refreshScreen(){
  texture.needsUpdate=true
  if(!renderer)screenPixels=new Uint32Array(pen.getImageData(0,0,960,520).data.buffer)
  request()
  }
- illustration.onload=()=>{pen.drawImage(illustration,425,57,531,434);refreshScreen()}
+ illustration.onload=()=>{pen.drawImage(illustration,451,94,500,354);refreshScreen()}
  illustration.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(art))
  if(!renderer)screenPixels=new Uint32Array(pen.getImageData(0,0,960,520).data.buffer)
  round('office',.68,.22,1.8,.51,.1,night,'y',study)

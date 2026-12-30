@@ -1,6 +1,6 @@
 (()=>{
  const byId=id=>document.getElementById(id)
- const day=byId('energyDay'),slider=byId('daySlider'),toggle=byId('dayToggle')
+ const visual=document.querySelector('#intro .visual'),day=byId('energyDay'),slider=byId('daySlider'),toggle=byId('dayToggle')
  const devices=[
  ['PV-Anlage',240,54,'#ffce78','M-22 8 -17 -7H17L22 8Z M-19 0H19 M-6 -7 -8 8 M6 -7 8 8 M0 8V13 M-10 13H10 M-7 -12A7 7 0 0 1 7 -12 M0 -23V-20 M-13 -19L-10 -16 M13 -19L10 -16','M240 110V131'],
  ['Speicher',74,186,'#c7a6ff','M-18 -10H16V10H-18Z M20 -4V4 M-11 -4V4 M-3 -4V4 M5 -4V4','M146 186H168'],
@@ -32,8 +32,18 @@
  const m=Math.floor(minute),p=periods.filter(x=>x[0]*60<=m).pop()
  const hour=Math.floor(m/60)
  if(slider.value!==String(m))slider.value=m
+ const fraction=Math.min(1,Math.max(0,(minute-360)/780))
+ const light=Math.min(1,Math.max(0,Math.sin(Math.PI*fraction)*3))
+ byId('villaSun').setAttribute('transform','translate('+720*fraction+' '+(241-788*fraction*(1-fraction))+')')
+ byId('villaSun').style.opacity=light
+ byId('villaLight').style.opacity=light
+ byId('villaLand').style.opacity=.38+light*.62
+ byId('villaHour').value=m
+ byId('villaHour').style.setProperty('--hour',m/14.39+'%')
  if(shown!==hour){
  const time=String(hour).padStart(2,'0')
+ byId('villaTime').textContent=time+' Uhr'
+ byId('villaHour').setAttribute('aria-valuetext',time+' Uhr')
  byId('dayTime').textContent=time+' Uhr'
  byId('dayTime').dateTime=time+':00'
  slider.setAttribute('aria-valuetext',time+' Uhr');shown=hour
@@ -41,6 +51,8 @@
  if(stage!==p){
  stage=p
  const [,pv,bat,home,hp,car,title,story]=p
+ byId('villaPower').textContent=pv.toFixed(1).replace('.',',')+' kW'
+ for(const [id,power] of [['villaPV',pv],['villaHP',hp],['villaEV',car]])byId(id).style.display=power?'':'none'
  const values=[pv,bat,Math.round((home+hp+car-pv-bat)*10)/10,hp,car,home]
  byId('dayTitle').textContent=title;byId('dayStory').textContent=story
  values.forEach((v,i)=>{
@@ -61,12 +73,22 @@
  }
  function update(){
  cancelAnimationFrame(frame);last=0;render()
+ byId('villaPlay').textContent=playing?'Ⅱ':'▶'
+ byId('villaPlay').setAttribute('aria-label',playing?'Tagesbeispiel pausieren':'Tagesbeispiel abspielen')
+ visual.classList.toggle('paused',!playing)
  toggle.textContent=playing?'Pause':'Abspielen'
  if(playing&&visible&&!document.hidden)frame=requestAnimationFrame(tick)
  }
  toggle.onclick=()=>{playing=!playing;update()}
  slider.oninput=()=>{minute=Number(slider.value);playing=false;update()}
  document.addEventListener('visibilitychange',update)
- new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()}).observe(day)
+ byId('villaPlay').onclick=toggle.onclick
+ byId('villaHour').oninput=e=>{slider.value=e.target.value;slider.oninput()}
+ const inView=new Set()
+ const observer=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting)inView.add(entry.target);else inView.delete(entry.target)
+ visible=inView.size>0;update()
+ })
+ observer.observe(day);observer.observe(visual)
  update()
 })()

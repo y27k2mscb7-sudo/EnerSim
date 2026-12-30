@@ -2,7 +2,7 @@ document.querySelector('.planLinks').innerHTML=['pv','speicher','wp','wb'].map(i
  const title=modules.find(m=>m.id===id).nav;
  return `<a href="#${id}" title="${title}" aria-label="${title}">${ico(({pv:'pv',speicher:'bat',wp:'hp',wb:'ev'})[id])}</a>`
 }).join('');
-$('#nav').innerHTML=modules.map(m=>`<a href="#${m.id}">${m.nav}</a>`).join('');
+$('#nav').innerHTML=modules.map(m=>`<a href="#${m.id}" title="${m.nav}">${m.id==="tarife"?"Stromtarif & Netz":m.nav}</a>`).join('');
 $('#kpis').innerHTML=demo.map(d=>`<div class="kpi${d[3]?' hl':''}"><div class="l">${d[0]}</div><div class="v">${d[1]}<small>${d[2]}</small></div></div>`).join('');
 $('#kpis').insertAdjacentHTML('beforeend','<div class="kpi"><div class="l">Einsparung durch § 14a EnWG</div><div class="v"><span id="k14v">0</span><small>€</small></div></div><div class="kpi hl"><div class="l">Gesamteinsparung inkl. § 14a EnWG</div><div class="v"><span id="kTv">2.590</span><small>€</small></div></div>');
 

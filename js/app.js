@@ -47,12 +47,14 @@ function showEnerSim(){
  step=result?modules.length:target==='planen'?0:modules.findIndex(m=>m.id===target)
  document.body.classList.toggle('planning',step>=0)
  if(step<0){
+ document.body.classList.remove('showResults')
  if(['ablauf','vorteile','sektorenkopplung','faq'].includes(target))document.getElementById(target).scrollIntoView()
  else window.scrollTo(0,0)
  return
  }
  const last=step===modules.length-1
  formSteps.forEach((el,i)=>el.hidden=i!==step)
+ document.body.classList.toggle('showResults',result)
  $('#form').hidden=result
  $('#res').hidden=!result
  $('#nextStep').hidden=result||last
