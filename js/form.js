@@ -35,7 +35,7 @@ function productLink(m){return m.url?'<a target="_blank" rel="noopener" href="'+
 function hemsForm(){
  return sect('hems','bolt','Home Energy Management','Optionaler Vergleich mit deiner bisherigen Anlagenplanung',
  tog('useHems','Energiemanagement hinzufügen',0)+
- `<p>Was bringt es, das Auto zur günstigsten Stunde zu laden oder die Wärmepumpe bei Solarüberschuss laufen zu lassen? EnerSim vergleicht dieselbe Anlage mit und ohne Steuerung.</p>
+ `<p>Was bringt es, das Auto zur günstigsten Stunde zu laden oder die Wärmepumpe bei Solarüberschuss laufen zu lassen? Energy Simulation Tool vergleicht dieselbe Anlage mit und ohne Steuerung.</p>
  <div class="dv" id="solarLaw">
  <h3>Solarspitzengesetz · Speicherladung verschieben</h3>
  <p>Wähle die Regeln, die für deine Anlage gelten. Sie wirken auch ohne HEMS. Bei einer Erweiterung wird hier die gesamte PV-Leistung gemeinsam betrachtet.</p>
@@ -100,7 +100,7 @@ ${germanyMap}
  <div class="sub">${tog('hasPv','Bestehende Photovoltaikanlage vorhanden',0)}<div id="pvEx" class="f hide">${num('exPv','Bestehende PV-Leistung','kWp',0.5,50,0.1,5)}</div>${tog('hasBat','Bestehender Batteriespeicher vorhanden',0)}<div id="batEx" class="f hide">${num('exBat','Bestehende Speicherkapazität','kWh',1,50,0.5,5)}</div></div>`)},
 {id:'pv',nav:'Photovoltaik',render:()=>sect('pv','pv','Photovoltaikanlage','Gewünschte Größe und Modultechnik',
  `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',1,30,0.1,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',1,50,0.1,12,{hint:'Wird aus der nutzbaren Dachfläche geschätzt.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
- <p class="hint" style="margin:12px 0 0">Ausrichtung und Neigung der Module übernimmt EnerSim aus den Dachflächen. Die wirtschaftlich beste Größe schlägt die Simulation später vor.</p>`)},
+ <p class="hint" style="margin:12px 0 0">Ausrichtung und Neigung der Module übernimmt Energy Simulation Tool aus den Dachflächen. Die wirtschaftlich beste Größe schlägt die Simulation später vor.</p>`)},
 {id:'speicher',nav:'Speicher',render:()=>sect('speicher','bat','Batteriespeicher','Kapazität und technische Eckwerte',
  `<div class="hint" style="font-weight:600;color:var(--ink);font-size:13px">Speichergröße</div><div class="sel" id="batSizes"></div>
  <div class="f" style="margin-top:14px">${num('cap','Kapazität','kWh',0,30,0.1,8,{slider:1})}${num('bEta','Wirkungsgrad','%',70,100,1,92)}${num('bP','Lade-/Entladeleistung','kW',0.5,20,0.5,4)}</div>`)},

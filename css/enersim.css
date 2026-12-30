@@ -437,3 +437,11 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
  #energyDay{gap:4px}
  #energyDay #dayStory{min-height:6.6em}
 }
+
+@media(max-width:600px){
+ #intro .logo{font-size:clamp(15px,4.2vw,20px);line-height:1.12;letter-spacing:-.4px}
+ #intro .logo svg{flex:none}
+ #intro .top .pill{flex:none;font-size:13px;padding:11px 10px}
+ .planning .brand b{font-size:clamp(16px,4.4vw,21px);letter-spacing:-.5px}
+ .planning .brand small{display:block;margin-left:0}
+}
