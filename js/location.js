@@ -11,6 +11,7 @@ function redraw(){
  $('#zoomLevel').textContent=zoom.toLocaleString('de-DE',{maximumFractionDigits:1})+'×'
 }
 function pin(){
+ $('#weatherSites').textContent=describeWeather(weatherSites())
  const lat=$('#lat').value,lng=$('#lng').value,[x,y]=project(+lat,+lng)
  const valid=lat!==''&&lng!==''&&x>=0&&x<=400&&y>=0&&y<=440
  $('#pin').style.display=valid?'':'none'

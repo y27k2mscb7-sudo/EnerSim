@@ -123,7 +123,7 @@
  <details><summary>Wo finde ich meine gespeicherten Projekte?</summary><p>Öffne „Meine Projekte“ im selben Browserprofil, in dem du dein Konto angelegt hast. Die Projekte sind lokal verschlüsselt. Wenn du die Websitedaten löschst, gehen sie verloren.</p></details>
  <details><summary>Kann ich einen Beratungstermin buchen?</summary><p>Die Online-Buchung ist in Vorbereitung.</p></details>
 </section>
-<p class="wrap note">Deine Eingaben bleiben in deinem Browser. Die Simulation nutzt synthetische Wetterdaten und dient zur Orientierung.</p>
+<p class="wrap note">Deine Eingaben bleiben in deinem Browser. Die Simulation nutzt nach Verfügbarkeit regionale DWD-Messdaten aus 2025 und dient zur Orientierung.</p>
 </div>
 
 <script src="js/landing.js"></script>
@@ -167,8 +167,8 @@
 <p class="hint">Gerätewerte sind im Haushalt enthalten. Die zeitliche Verteilung ist modelliert. Türkise Punkte über Geräten zeigen die aktive Stunde. <a style="color:var(--g)" href="#strom">Geräteverbrauch bearbeiten →</a></p>
 </aside></div>
 </section>
-<section id="annualGain"></section><h2>Simulationsergebnisse <span class="badge">Synthetische Demo-Wetterdaten</span></h2>
-<p class="lead" style="margin:0">Stundenweise Simulation über 8.760 Stunden. Das Wetter ist ein synthetisches Modell aus Breitengrad und Jahreszeit, keine Messdaten. Vertragskosten und Netzentgelte sind anpassbare Annahmen. Der dynamische Tarif verwendet historische Börsenpreise.</p>
+<section id="annualGain"></section><h2>Simulationsergebnisse <span class="badge" id="weatherBadge">Wetterdaten</span></h2>
+<p class="lead" style="margin:0">Stundenweise Simulation über 8.760 Stunden. <span id="weatherInfo"></span> Vertragskosten und Netzentgelte sind anpassbare Annahmen. Der dynamische Tarif verwendet historische Börsenpreise.</p>
 <section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><div class="card cc" id="comparison"></div><div class="kpis" id="kpis"></div>
 <div id="r14" aria-live="polite"></div>
 <div class='card cc'><h3>Monatliche PV-Erzeugung und Verbrauch</h3><div class='hint' style='margin:0 0 6px'><b style='color:var(--g)'>■</b> PV-Erzeugung &nbsp; <b style='color:var(--load,#f08a24)'>■</b> Verbrauch</div><div id='cM'></div></div>
@@ -177,7 +177,7 @@
 <div class='card cc'><h3>Optimale Anlagengröße</h3><div id='cO'></div></div><section class="card cc" id="projectResult"></section><div class="cta"><a id="openPDF" hidden target="_blank" rel="noopener" style="color:var(--g)">PDF öffnen</a><button type="button" class="btn p" id="pdf">PDF-Bericht herunterladen</button></div>
 </section>
 </main>
-<footer>Energy Simulation Tool · Orientierungsrechnung mit synthetischen Wetterdaten · Kein Angebot und keine Energieberatung. Alle Eingaben bleiben lokal in deinem Browser.</footer>
+<footer>Energy Simulation Tool · Orientierungsrechnung mit regionalem Wetterprofil · Kein Angebot und keine Energieberatung. Alle Eingaben bleiben lokal in deinem Browser.</footer>
 <div class="toast" id="toast" role="status"></div>
 
 <div id="report"></div>
@@ -188,6 +188,8 @@
 <script src="js/form.js"></script>
 <script src="js/hardware.js"></script>
 <script src="js/inputs.js"></script>
+<script src="data/weather-2025.js"></script>
+<script src="js/weather.js"></script>
 <script src="js/location.js"></script>
 <script src="js/tariffs.js"></script>
 <script src="js/profiles.js"></script>

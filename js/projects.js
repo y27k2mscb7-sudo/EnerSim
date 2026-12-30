@@ -82,12 +82,12 @@
   const {kwp,cap,r,budget,ct}=snapshot
   return [kwp+' kWp',cap+' kWh',n0(r.pv)+' kWh',n0(r.L)+' kWh',n0(r.grid)+' kWh',
    n0(100*r.self/(r.L||1))+' %',r.pv?n0(100*r.self/r.pv)+' %':'–',
-   eur(budget.totals.net),eur(ct),eur(budget.summary.at(-3)[1]),eur(budget.summary.at(-2)[1]),budget.term]
+   eur(budget.totals.net),eur(ct),eur(budget.summary.at(-3)[1]),eur(budget.summary.at(-2)[1]),budget.term,tot.weather]
  }
  function compare(){
   const list=$$('#vList input:checked').map(el=>account.projects[+el.value])
-  const labels=['PV','Speicher','PV-Ertrag/Jahr','Verbrauch/Jahr','Netzbezug/Jahr','Autarkie','Eigenverbrauch','Investition nach Förderung','Stromkosten/Jahr','Betriebskosten im 1. Jahr','Ersparnis im 1. Jahr','Amortisation']
-  $('#vCompare').innerHTML=list.length<2?'':'<p>Gespeicherte Ergebnisse · Beträge nach den Annahmen des jeweiligen Projekts</p><table><tr><th>Vergleich</th>'+list.map(p=>'<th>'+esc(p.name)+'</th>').join('')+'</tr>'+labels.map((label,i)=>'<tr class="'+(i===10?'gain':'')+'"><th>'+label+'</th>'+list.map(p=>'<td>'+esc(String(p.values[i]))+'</td>').join('')+'</tr>').join('')+'</table>'
+  const labels=['PV','Speicher','PV-Ertrag/Jahr','Verbrauch/Jahr','Netzbezug/Jahr','Autarkie','Eigenverbrauch','Investition nach Förderung','Stromkosten/Jahr','Betriebskosten im 1. Jahr','Ersparnis im 1. Jahr','Amortisation','Wetterprofil']
+  $('#vCompare').innerHTML=list.length<2?'':'<p>Gespeicherte Ergebnisse · Beträge nach den Annahmen des jeweiligen Projekts</p><table><tr><th>Vergleich</th>'+list.map(p=>'<th>'+esc(p.name)+'</th>').join('')+'</tr>'+labels.map((label,i)=>'<tr class="'+(i===10?'gain':'')+'"><th>'+label+'</th>'+list.map(p=>'<td>'+esc(String(p.values[i]??'Synthetisches Wetter'))+'</td>').join('')+'</tr>').join('')+'</table>'
  }
  function render(){
   const list=account.projects

@@ -30,7 +30,7 @@ function hemsAnalysis(o,base,bill,fit,rate){
  const amtEV=o.ev?nv('hemEV')/100:0,amtHeat=o.wp?nv('hemHeat')/100:0
  const evLimit=nv('wbP'),heatLimit=nv('hpP')
  const local=i=>i+(i>=2114&&i<7154?1:0)
- const originalHeat=Float64Array.from({length:H},(_,i)=>o.wp?wp[local(i)]:0)
+ const originalHeat=Float64Array.from({length:H},(_,i)=>o.wp?wp[i]:0)
  const originalCar=Float64Array.from({length:H},(_,i)=>o.ev?ev[local(i)]:0)
  const prices=Float64Array.from({length:H},(_,i)=>rate(i)),solarRules=solarSettings()
  const eventHours=kind=>{
@@ -72,7 +72,7 @@ function hemsAnalysis(o,base,bill,fit,rate){
  const key=mode+String(phase)+Number(useCar)+2*Number(useHeat)
  if(cache.has(key))return cache.get(key)
  const heat=originalHeat.slice(),car=originalCar.slice()
- const net=Float64Array.from({length:H},(_,i)=>hh[local(i)]+heat[i]+car[i]-o.kwp*pk[local(i)])
+ const net=Float64Array.from({length:H},(_,i)=>hh[local(i)]+heat[i]+car[i]-o.kwp*pk[i])
  function shift(load,limit,fraction,block,policy="both"){
  let a=0
  while(a<H){

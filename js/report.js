@@ -12,7 +12,7 @@ function makeReport(){
  function page(title,sub){
  pages.push('');rect(0,0,595,68,ink);text(42,43,'Energy Simulation Tool',21,true,lime);text(386,41,'ENERGIEBERICHT   /   '+new Date().toLocaleDateString('de-DE'),10,true,'1 1 1')
  text(42,116,title,24,true);text(42,141,sub,11,false,mut)
- rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung mit synthetischen Wetterdaten',9,false,mut);text(504,807,pages.length+'  /  '+(5+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
+ rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung · '+tot.weather,9,false,mut);text(504,807,pages.length+'  /  '+(5+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
  }
  const heading=(y,s)=>text(42,y,s,15,true,green)
  function rows(y,list){list.forEach(([l,v],i)=>{let top=y+i*29;if(i%2===0)rect(42,top,511,29,light);text(53,top+19,l);text(333,top+19,v,11,true)})}
