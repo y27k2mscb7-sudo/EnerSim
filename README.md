@@ -11,7 +11,7 @@ Das gesamte Repository herunterladen und entpacken. Öffne `EnerSim.html` in ein
 - `index.html` leitet auf GitHub Pages zur App weiter und erhält Direktlinks.
 - `EnerSim.html` enthält die Seitenstruktur und legt die Ladereihenfolge der klassischen Skripte fest. Sie teilen sich einen globalen Gültigkeitsbereich und funktionieren auch über lokale Dateipfade.
 - `css/enersim.css` enthält Layout, Farben und responsive Regeln.
-- `js/form.js`, `inputs.js`, `location.js` und `hardware.js` erzeugen und steuern die Eingaben.
+- `js/form.js`, `inputs.js` und `location.js` erzeugen und steuern die Eingaben.
 - `js/profiles.js`, `simulation.js`, `hems.js`, `tariffs.js` und `costs.js` berechnen Lastprofile, Energiebilanzen und Wirtschaftlichkeit.
 - `js/landing.js`, `app.js`, `results.js`, `house.js` und `report.js` steuern Startseite, Navigation, Ergebnisse, 3D-Modell und PDF.
 - `data/` enthält Kartengeometrie, Gerätelisten und Strompreise. `vendor/` enthält Three.js mit Lizenz.
