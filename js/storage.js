@@ -31,7 +31,7 @@ if(roofs.length){
 }
 migratePrices(o)
 // Preserve earlier project totals, including a deliberate zero subsidy.
-for(const key of ['fundOwner','fundSpeed','fundIncome','grant4'])if(!(key in o))o[key]=blankProject[key]
+for(const key of ['fundOwner','fundSpeed','fundIncome','grant4','localAuto','localApproved','localClever','localCost','localDuty'])if(!(key in o))o[key]=blankProject[key]
 if(!o.fundMode)o.fundMode=Number(o.grant3)>0?'Eigener Betrag':'Ohne Zuschuss'
 if(o.manualLoads&&o.annual_other&&o.annual_office==null)o.annual_office='0'
 for(const e of FE()){
@@ -42,6 +42,7 @@ for(const e of FE()){
 }
 if(!o.sheetYear)$('#sheetYear').value=String(Math.min(2027,Math.max(2026,new Date().getFullYear())))
 if(!Object.hasOwn(o,'manualFees'))$('#manualFees').checked=!!o.nb
+restoreRegion()
 applySheet()
 // Restore dependent controls only once. The tariff checkbox follows the selected module.
 for(const id of ['hasPv','hasBat','hasHp','hasWb'])$('#'+id).onchange({target:$('#'+id)})

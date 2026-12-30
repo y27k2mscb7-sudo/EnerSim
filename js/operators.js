@@ -1,8 +1,4 @@
-// Compressed municipal polygons. Only decode rings whose bounding box contains the chosen point.
-function operatorMatches(lat,lng){
- if(!Number.isFinite(lat)||!Number.isFinite(lng))return []
- const x=lng*1e5,y=lat*1e5,found=new Set()
- function inside(ring){
+function insideGridRing(ring,x,y){
   let pos=0,a=0,b=0,hit=false
   function delta(){
    let n=0,shift=0,c
@@ -16,9 +12,13 @@ function operatorMatches(lat,lng){
   }
   return hit
  }
+// Compressed municipal polygons. Only decode rings whose bounding box contains the chosen point.
+function operatorMatches(lat,lng){
+ if(!Number.isFinite(lat)||!Number.isFinite(lng))return []
+ const x=lng*1e5,y=lat*1e5,found=new Set()
  for(const [west,south,east,north,ids,rings] of window.gridOperators?.areas||[]){
   if(lng<west||lng>east||lat<south||lat>north)continue
-  if(inside(rings[0])&&!rings.slice(1).some(inside))ids.forEach(id=>found.add(gridOperators.names[id][0]))
+  if(insideGridRing(rings[0],x,y)&&!rings.slice(1).some(r=>insideGridRing(r,x,y)))ids.forEach(id=>found.add(gridOperators.names[id][0]))
  }
  return [...found]
 }

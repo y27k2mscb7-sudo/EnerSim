@@ -14,6 +14,7 @@ function pumpFunding(){
  return {amount:Math.round(base*rate)/100,label:'KfW 458 · Schätzung (12/2026) · '+rate+' % von '+hMoney(base)+' · Förderfähigkeit angenommen.'}
 }
 function refreshFunding(){
+ refreshRegion()
  const mode=$('#fundMode').selectedIndex
  $('#kfwOptions').classList.toggle('hide',mode!==0)
  $('#pumpManual').classList.toggle('hide',mode!==1)
@@ -88,10 +89,11 @@ function balanceGraph(series,totals,life){
 }
 function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const pump=hp&&$('#hpStat').value==='Geplant',wall=wb&&$('#wallStatus').value==='Geplant'
- const items=[],notes=[],funding=pumpFunding()
+ const items=[],notes=[],funding=pumpFunding(),region=regionalFunding()
  function add(label,units,price,install,status){
- const hardware=units*nv(price),work=units*nv(install),gross=hardware+work,grant=items.length===3?funding.amount:nv('grant'+items.length)
+ const hardware=units*nv(price),work=units*nv(install),gross=hardware+work,grant=items.length===3?funding.amount:region.grants[items.length]
  if(grant>gross)notes.push(label+' – Zuschuss auf die Neuinvestition begrenzt.')
+ if(region.applied[items.length])status+=' · regionale Schätzung'
  items.push({label,status,hardware,work,gross,grant:Math.min(gross,grant),net:Math.max(0,gross-grant)})
  }
  add('PV inkl. Wechselrichter',nv('kwp'),'cPv','installPV',hNum(nv('kwp'))+' kWp neu')
@@ -137,7 +139,7 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  $('#projectResult').innerHTML=`<h3>Was kostet deine Anlage?</h3>
  <div class="kpis">${[['Eigenanteil',fmt(totals.net)],['Förderung',fmt(totals.grant)],['Ersparnis im 1. Jahr',fmt(gain)],['Amortisation',term(pay)]].map(([l,v],i)=>'<div class="kpi '+(i===0||i===3?'hl':'')+'"><div class="l">'+l+'</div><strong>'+v+'</strong></div>').join('')}</div>
  <div class="hemTable"><table class="tb"><thead><tr><th>Komponente</th>${titles.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${[...items,totals].map(x=>'<tr><td>'+x.label+'<small>'+x.status+'</small></td>'+keys.map(k=>'<td>'+fmt(x[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
- <p>${funding.label} <a href="#wirt">Förderung prüfen →</a> ${focus?'Der HEMS-Zuschuss gilt nur für die Gesamtinvestition. Der Produktvergleich rechnet vor Zuschüssen.':''}</p>
+ <p>${esc(region.summary)}</p><p>${funding.label} <a href="#wirt">Förderung prüfen →</a> ${focus?'Der HEMS-Zuschuss gilt nur für die Gesamtinvestition. Der Produktvergleich rechnet vor Zuschüssen.':''}</p>
  <p class="hint">Nur neue Anschaffungen. Gesamtpreis = Material + Einbau. ${focus?'Das HEMS ist ein Paketpreis und nur im Gesamtpreis und Eigenanteil enthalten. ':''}${notes.join(' ')}</p>
  <h3>Wann zahlt sich die Investition aus?</h3>
  <p>${pay===null?'Die Einsparungen decken den Eigenanteil innerhalb der gewählten Laufzeit nicht.'+beyond:pay===0?'Es bleibt kein Eigenanteil.':'Im '+Math.ceil(pay)+'. Betriebsjahr decken die angesammelten Einsparungen den Eigenanteil.'} ${totals.grant?'Ohne Zuschüsse beträgt die Amortisationszeit im Modell '+(raw===null?'mehr als '+life+' Jahre':term(raw))+'.':''}</p>
@@ -156,6 +158,6 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  <a href="#wirt">Preise, Einbau und Förderungen anpassen →</a>`
  $('#annualGain').innerHTML='<h3>'+(gain<0?'Mehrkosten':'Ersparnis')+' im ersten Jahr</h3><strong>'+fmt(Math.abs(gain))+'</strong><p>Bisher '+fmt(prior)+' · Mit deiner Anlage '+fmt(annual)+'</p><p>Vergleich der jährlichen Betriebskosten einschließlich Wartung'+(focus?' und HEMS-Gebühren':'')+'. Die Investition und Förderungen findest du am Ende der Ergebnisse.</p>'
  balanceGraph(series,totals,life)
- return {funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
+ return {region,funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
 }
 
