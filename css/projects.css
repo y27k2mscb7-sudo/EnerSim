@@ -1,7 +1,7 @@
 .vaultOpen,#vault button{font:600 14px system-ui;color:#dcf6ef;background:#133435;border:1px solid #39605b;border-radius:12px;padding:10px 15px;cursor:pointer}
-.planActions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.planActions{display:flex;width:100%;align-items:center;gap:8px;margin-bottom:16px}
 .planActions .vaultOpen{min-width:0}
-.planActions .btn{flex-shrink:0}
+.planActions .btn{flex:none;margin-left:auto}
 .planning #pdfTop:after{content:none}
 @media(max-width:480px){
  .planning .planActions button{font-size:13px;padding:10px 8px;min-height:44px}
