@@ -1,0 +1,27 @@
+.menuToggle,#menuClose{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid #ffffff36;border-radius:14px;color:#edfff8;background:#143333;cursor:pointer}
+.menuToggle:hover,#menuClose:hover{color:#acfa68;border-color:currentColor}
+.planning .menuToggle{margin-left:auto}
+.planning .brand{max-width:calc(100% - 54px)}
+@media(max-width:540px){#intro .top .pill{display:none}}
+body:has(#siteMenu[open]){overflow:hidden}
+#siteMenu{position:fixed;inset:0 0 0 auto;margin:0;padding: max(24px,env(safe-area-inset-top)) clamp(18px,5vw,36px) max(24px,env(safe-area-inset-bottom));width:min(430px,100%);height:100dvh;max-height:none;max-width:none;overflow:auto;overscroll-behavior:contain;color:#effbf7;background:linear-gradient(155deg,#123534,#091c21 60%);border:none;border-left:1px solid #ffffff25}
+#siteMenu::backdrop{background:#010a10b0;backdrop-filter:blur(6px)}
+@media(prefers-reduced-motion:no-preference){
+ #siteMenu[open]{animation:menuIn .24s ease-out}
+ @keyframes menuIn{from{transform:translateX(100%)}}
+}
+.menuHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+#menuTitle{font:700 29px system-ui;margin:0}
+#menuClose{font:300 31px system-ui}
+#siteMenu nav{display:grid;gap:0;overflow:visible}
+#siteMenu nav :is(a,button){display:flex;align-items:center;justify-content:space-between;color:inherit;padding:15px 4px;font:600 17px system-ui;border:0;border-radius:0;border-bottom:1px solid #ffffff20;background:none;text-decoration:none;cursor:pointer;white-space:normal}
+#siteMenu nav :is(a,button)::after{content:'→';color:#88aca8}
+#siteMenu nav :is(:hover,[aria-current]){color:#acfa68}
+#siteMenu small{margin-top:30px;text-transform:uppercase;letter-spacing:1.6px;font-size:11px;color:#93bab6}
+.bookingPreview{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:30px;padding:18px 14px;background:#acfa6810;color:#acfa68;border:1px solid #acfa6844;border-radius:16px}
+.bookingPreview span{padding:4px 9px;border-radius:20px;background:#acfa68;color:#0a201c;font:bold 12px system-ui}
+#intro #faq{padding-block:52px}
+#faq details{border-top:1px solid #ffffff26}
+#faq summary{font:600 17px system-ui;cursor:pointer;padding:18px 0}
+#faq details[open] summary{color:#acfa68}
+#intro #faq p{max-width:760px;font-size:16px}
