@@ -1,0 +1,121 @@
+/* Shared visual language for the public site and the planning workspace. */
+@media screen {
+body.planning,#intro{background:#07171b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--sh:none}
+#intro .wrap,.planning .bar,.planning main{width:min(1280px,90%);margin-inline:auto}
+#intro .top{padding:21px 0;gap:32px}
+#intro .logo,.planning .brand b{font-size:20px;letter-spacing:-.7px;font-weight:650;line-height:1.13}
+#intro .top .pill,.menuToggle,#menuClose{background:none;color:#f2faf8;border:1px solid #416064;border-radius:6px;box-shadow:none}
+#intro .top .pill{padding:11px 17px}
+#intro .top a{font-weight:500}
+#intro .menuToggle{border:0;width:44px}
+#intro .hero{grid-template-columns:46% 52%;gap:2%;padding:clamp(54px,6.6vw,102px) 0}
+#intro .eyebrow,.planning :is(.planHead,#house3) small,#intro article b{font:500 12px/1.5 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.11em;color:#a6c4bf}
+#intro .eyebrow:before,.planHead small:before{content:"";display:inline-block;width:25px;height:2px;background:#acfa68;margin:0 12px 4px 0}
+#intro .hero h1{font-size:clamp(36px,4.7vw,68px);font-weight:550;letter-spacing:-.055em;line-height:1.07;margin:24px 0}
+#intro h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:#acfa68;letter-spacing:-.045em;font-size:1.09em}
+#intro .hero p{font-size:clamp(16px,1.35vw,19px);line-height:1.6;max-width:415px;margin-bottom:32px}
+#intro .actions{gap:12px 24px}
+#intro .pill,.planning .btn.p,#vault .primary{font-weight:600;background:#acfa68;border-radius:6px;box-shadow:none;font-size:15px;letter-spacing:0;padding:15px 20px}
+#intro .actions span{font-size:20px;line-height:1}
+#intro .vaultOpen,.planHead .vaultOpen{padding:10px 0;color:#d9ebe7;background:none;border:none;border-radius:0;border-bottom:1px solid #598084}
+#intro .vaultOpen:hover,.planHead .vaultOpen:hover{color:#acfa68}
+#intro .visual{display:block;position:relative}
+#intro .scene{display:block;width:100%;margin:0;max-width:none;overflow:hidden;border-radius:6px}
+#intro .visual.paused :is(.flow,.fan){animation-play-state:paused}
+.dayReadout,.dayCaption{display:flex;align-items:center;font:500 14px ui-monospace,Menlo,monospace;gap:12px;margin-top:12px}
+.dayReadout input{flex:1;min-width:40px;height:24px;accent-color:#acfa68;cursor:pointer;margin:0}
+.dayReadout output{color:#acfa68;min-width:6ch;text-align:right}
+.dayReadout button{border:1px solid #527174;border-radius:50%;width:32px;height:32px;background:transparent;color:#fff;cursor:pointer;font-size:13px}
+.dayCaption{margin-top:5px;justify-content:space-between;font:13px system-ui;color:#98b4b2}
+#intro h2,.planning .planHead h1,.planning .res>h2{font-weight:550;letter-spacing:-.04em}
+#intro h2{font-size:clamp(30px,3.55vw,52px);line-height:1.1}
+#intro .benefits,#intro .steps,#intro #faq{padding-block:clamp(44px,6vw,92px)}
+#intro article{border-top:1px solid #456063;padding-top:24px}
+#intro article h3{font-weight:550;font-size:23px}
+#intro article b{color:#acfa68}
+#intro article p{line-height:1.6}
+#intro .example,#energyDay,#vault,#siteMenu,.planning .card{background:#0d2329;border-radius:8px;box-shadow:none}
+#siteMenu{border-radius:0}
+#intro .example{margin-top:44px;border:0;border-left:3px solid #acfa68}
+.planning .bar{gap:10px;padding:12px 0 0}
+.planning .brand{gap:10px}
+.planning .brand svg{display:block;width:34px}
+.planning .brand small{font-weight:450;color:#adc4c3}
+.planning #nav{counter-reset:chapter;gap:0;flex-wrap:nowrap;justify-content:space-between}
+.planning #nav a{counter-increment:chapter;font-weight:500;color:#b5cbc9;border-radius:0;padding:11px 10px 14px;border-bottom:2px solid transparent}
+.planning #nav a:hover,.planning #nav a[aria-current]{background:none;border-color:#acfa68;color:#acfa68}
+.planning #nav a[aria-current]:before{content:counter(chapter,decimal-leading-zero);font:11px monospace;margin-right:6px}
+.planning .planHead{padding:32px 0 26px;gap:28px}
+.planHead h1{margin-bottom:4px}
+.planning .progressTrack{height:2px;background:#244348;margin-top:16px}
+.planLinks:before{display:none}
+.planLinks{gap:6px}
+.planLinks a,.planning .ico{background:none;border:0;border-radius:4px;width:36px;height:36px}
+.planLinks a:hover{background:#1d3b3d}
+.planning #standort{max-width:none}
+.planning .card{padding:clamp(16px,2.4vw,36px);border:1px solid #244348}
+.planning .card:target,.planning .card:focus-within{border-color:#315156}
+.planning .ch h2,.planning .cc h3{font-weight:600;letter-spacing:-.02em}
+.planning .fld .in,.planning :is(.roof,.dv,.btn,.chip,.kpi),#house3 :is(button,#hPick,#weatherDate),#vault :is(button,input:not([type=checkbox])){border-radius:6px}
+.planning .btn,.planning .chip,#house3 button{font-weight:500;box-shadow:none}
+.planning .kpi{background:#0d2329;box-shadow:none;border:0;border-left:2px solid #315156}
+.planning .kpi.hl{border-left-color:#acfa68}
+.planning .kpi .v{font-weight:550;font-variant-numeric:tabular-nums}
+#hStage{border-radius:6px}
+.planning #standort .geoFrame{max-width:520px}
+@media(min-width:1000px){
+ .planning #standort{display:grid;grid-template-columns:1fr 43%;column-gap:5%;align-content:start}
+ #standort .geoFrame{grid-column:2;grid-row:1/12;width:100%;margin:0}
+ #standort>:not(.geoFrame){grid-column:1}
+ #standort>.f{align-self:start}
+}
+@media(max-width:940px){
+ #intro .fundNav,.planning .planLinks{display:none}
+ #intro .top{gap:16px}
+ #intro .actions{gap:12px}
+}
+@media(max-width:800px){
+ #intro .hero{grid-template-columns:minmax(0,1fr);gap:34px;padding:42px 0}
+ #intro .hero h1{font-size:clamp(34px,10.45vw,60px);margin:18px 0}
+ #intro .hero p{margin-bottom:22px;max-width:550px}
+ #intro .eyebrow{font-size:10px}
+ #intro .pill{font-size:14px;padding:13px 15px;gap:12px}
+ #intro .visual{max-width:600px;width:100%;margin:auto}
+ #intro .columns{gap:22px}
+ #intro .top{padding-block:14px;gap:8px}
+ .planning .brand small{display:none}
+ #intro .logo,.planning .brand b{font-size:clamp(15px,4.6vw,19px);letter-spacing:-.5px}
+ .planning .planHead{gap:14px;flex-wrap:wrap;padding:24px 0}
+ .planning .planHead>div:first-child{min-width:165px}
+ .planning .planHead h1{font-size:27px;overflow-wrap:anywhere}
+ .planHead .vaultOpen{font-size:13px;max-width:40%}
+ .planning .bar{gap:4px}
+ .planning .brand svg{width:28px}
+ .planning .btn.p{font-size:14px;padding:12px}
+}
+@media(max-width:380px){
+ #intro .actions{gap:12px}
+ #intro .actions :is(button,a){font-size:13px}
+ #intro .actions .pill{padding:13px 10px}
+ .dayReadout{gap:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .planning main,#intro article,#intro .example,#intro .copy,#intro .scene{animation:none}
+}
+}
+@media screen{
+ #villaHour{appearance:none;background:transparent}
+ #villaHour::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,#acfa68 var(--hour),#446164 var(--hour))}
+ #villaHour::-webkit-slider-thumb{appearance:none;background:#acfa68;height:13px;width:13px;margin-top:-5px;border-radius:50%}
+ #villaHour::-moz-range-track{height:3px;background:#446164}
+ #villaHour::-moz-range-progress{height:3px;background:#acfa68}
+ #villaHour::-moz-range-thumb{background:#acfa68;border:none}
+ .planning #form>section{scroll-margin-top:160px}
+ .planning.showResults :is(.progressTrack,#status){display:none}
+ .planning.showResults .planHead{padding-bottom:8px}
+ .planning.showResults #form+.cta{border:0;margin:0;padding:0}
+ .planning.showResults #prevStep{background:none;border:none;padding:6px 0;color:#a6c4bf}
+ .planning.showResults #house3{margin-top:16px}
+ .planning #nav{scrollbar-width:none}
+ #intro .hero .actions a:hover{text-decoration:none;background:#c1ff8a}
+}

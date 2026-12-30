@@ -9,59 +9,93 @@
 <link rel="stylesheet" href="css/enersim.css">
 <link rel="stylesheet" href="css/projects.css">
 <link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/design.css">
 </head>
 <body>
 <div id="intro">
 <div class="wrap">
-<div class="top"><div class="logo"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg><span>Energy Simulation Tool</span></div><a href="#ablauf">So funktioniert’s</a><a class="pill" href="#planen">Zum Rechner ↗</a><button type="button" class="menuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12"/></svg></button></div>
+<div class="top"><div class="logo"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#acfa68" stroke-width="3.3"><path d="M2 32V18L19 4 38 19M10 32V21L20 13 32 23V32H19V24"/></svg><span>Energy Simulation Tool</span></div><a href="#ablauf">So funktioniert’s</a><a href="#vorteile" class="fundNav">Förderung</a><a class="pill" href="#planen">Zum Rechner ↗</a><button type="button" class="menuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12"/></svg></button></div>
 <div class="hero">
 <div class="copy">
-<div class="eyebrow">ENERGIESIMULATION FÜR DEIN ZUHAUSE</div>
-<h1>Strom, Wärme<br>und Mobilität.<br><span>Ein System.</span></h1>
-<p>Wie viel kostet es, dein Haus zu heizen und dein Auto zu laden? Vergleiche Wärmepumpe und Wallbox im Zusammenspiel mit Photovoltaik und Speicher.</p>
-<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#planen">System planen <span>→</span></a><a href="#vorteile">Förderung entdecken ↓</a></div>
+<div class="eyebrow">Energieplanung für dein Zuhause</div>
+<h1>Was kostet dein<br>Haus <em>im Betrieb?</em></h1>
+<p>Plane Solaranlage, Speicher, Wärmepumpe und Wallbox zusammen. Vergleiche, wie viel Strom du selbst nutzt und was du im Jahr sparst.</p>
+<div class="actions"><a class="pill" href="#planen">Berechnung starten <span>→</span></a><button type="button" class="vaultOpen">Meine Projekte</button></div>
 </div>
 <div class="visual">
-<svg class="scene" viewBox="0 0 600 490" role="img" aria-label="Vernetztes Haus mit Wärmepumpe, Wallbox, Photovoltaik und Batteriespeicher">
+<svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 510" role="img" aria-label="Haus mit Solardach, Wärmepumpe und Elektroauto im Tagesverlauf">
 <defs>
-<pattern id="dotsGrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#6ba6ae" opacity=".32"/></pattern>
-<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#368b99"/><stop offset="1" stop-color="#102838"/></linearGradient>
-<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#347076"/><stop offset="1" stop-color="#10252e"/></linearGradient>
-<path id="linksEnergy" d="M253 196L167 151V91H93 M366 221L452 166V91H510 M251 301L145 354V400H92 M375 303L474 360V400H510"/>
+ <linearGradient id="skyDay" x2="0" y2="1"><stop stop-color="#15535c"/><stop offset=".58" stop-color="#7eb6a5"/><stop offset=".88" stop-color="#f8cf8f"/></linearGradient>
+ <linearGradient id="skyNight" x2="0" y2="1"><stop stop-color="#061421"/><stop offset="1" stop-color="#255066"/></linearGradient>
+ <linearGradient id="interior" x2=".2" y2="1"><stop stop-color="#654936"/><stop offset=".42" stop-color="#d6965f"/><stop offset="1" stop-color="#ffe4a3"/></linearGradient>
+ <linearGradient id="panels" x2="1" y2=".6"><stop stop-color="#559399"/><stop offset=".52" stop-color="#244654"/><stop offset="1" stop-color="#102735"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#285749"/><stop offset="1" stop-color="#0b2427"/></linearGradient>
+ <pattern id="slats" width="6" height="8" patternUnits="userSpaceOnUse"><rect width="6" height="8" fill="#946742"/><path d="M1 0v8" stroke="#382a20" stroke-width="1.7"/></pattern>
+ <pattern id="cells" width="42" height="46" patternUnits="userSpaceOnUse"><path d="M0 0H42V46H0Z" fill="none" stroke="#a3d8d6" stroke-width="1.6"/><path d="M7 0V46M14 0V46M21 0V46M28 0V46M35 0V46M0 11H42M0 23H42M0 35H42" stroke="#a9d8da" stroke-width=".45" opacity=".6"/></pattern>
+ <g id="fir"><path d="M-1 0V-30H1V0M0-110L-13-68L-7-72L-19-42L-10-47L-24-15L0-21L24-15L11-47L19-44L7-74L13-70Z"/></g>
+ <g id="forest"><use href="#fir"/><use href="#fir" transform="translate(24) scale(.7)"/><use href="#fir" transform="translate(42) scale(.92)"/><use href="#fir" transform="translate(70) scale(1.13)"/><use href="#fir" transform="translate(102) scale(.79)"/></g>
+ <radialGradient id="sunlight"><stop stop-color="#ffec96" stop-opacity=".85"/><stop offset="1" stop-color="#fadc91" stop-opacity="0"/></radialGradient>
+ <g id="wheel"><circle r="14" fill="#06151a"/><circle r="9" fill="#8da5a2"/><circle r="6" fill="#223339"/><path d="M-7 0H7M0-7V7" stroke="#a1b6b3" stroke-width="2"/></g>
 </defs>
-<rect width="600" height="490" fill="url(#dotsGrid)"/>
-<g fill="none" stroke="#589f9e" opacity=".36"><ellipse cx="303" cy="284" rx="235" ry="112"/><ellipse cx="303" cy="284" rx="203" ry="92" stroke-dasharray="3 7"/></g>
-<path d="M133 296L305 208 481 294 310 387Z" fill="#112d37" stroke="#61ecd0"/>
-<path d="M133 296v11l177 92 171-94v-11l-171 93Z" fill="#1b5155"/>
-<use href="#linksEnergy" stroke="#459285" stroke-width="2" fill="none"/>
-<use href="#linksEnergy" class="flow" stroke="#bcff78" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 39" fill="none"/>
-<g stroke="#86dfd3" stroke-width="2" stroke-linejoin="round">
-<path fill="url(#wall)" d="M180 217L317 286V354L180 285Z"/>
-<path fill="#183641" d="M317 286L377 176 435 226V292L317 354Z"/>
-<path fill="#09232f" d="M165 216L228 105 379 177 314 292Z"/>
-<path fill="none" stroke-width="6" d="M315 292L379 177 449 229"/>
-<g transform="matrix(1 .49 -.56 .96 232 119)">
-<rect width="132" height="97" fill="url(#glass)"/>
-<path stroke-width="1.3" d="M33 0v97M66 0v97M99 0v97M0 32h132M0 65h132"/>
+<rect width="720" height="510" fill="url(#skyNight)"/>
+<g fill="#e7fff7"><circle cx="92" cy="68" r="1.6"/><circle cx="156" cy="121" r="1"/><circle cx="265" cy="36" r="1.3"/><circle cx="458" cy="105" r="1.4"/><circle cx="651" cy="68" r="1.2"/><circle cx="561" cy="31" r="1.3"/><path d="M568 61a19 19 0 1 0 19 28 23 23 0 0 1-19-28"/></g>
+<rect id="villaLight" width="720" height="510" fill="url(#skyDay)"/>
+<path d="M0 241Q360-153 720 241" fill="none" stroke="#e0fff3" opacity=".44" stroke-dasharray="3 6"/>
+<g id="villaSun" transform="translate(210 78)"><circle r="115" fill="url(#sunlight)"/><circle r="29" fill="#fff3c9"/></g>
+<g id="villaLand">
+<path fill="#447e77" d="M0 199L78 155 116 171 182 137 249 162 290 148 401 193 480 172 565 123 578 126 606 111 657 144 720 107V420H0Z"/>
+<path fill="#306462" d="M0 146L116 208 186 187 306 247 515 183 549 190 673 146 720 158V420H0Z"/>
+<path fill="#1e504e" d="M0 243Q76 175 232 232T467 247L720 165V420H0Z"/>
+<g fill="#193f3e"><use href="#forest" transform="translate(0 332) scale(.65 1.0)"/><use href="#forest" transform="translate(61 330) scale(.65 1.15)"/><use href="#forest" transform="translate(122 328) scale(.65 1.3)"/><use href="#forest" transform="translate(183 326) scale(.65 1.0)"/><use href="#forest" transform="translate(244 324) scale(.65 1.15)"/><use href="#forest" transform="translate(305 322) scale(.65 1.3)"/><use href="#forest" transform="translate(366 320) scale(.65 1.0)"/><use href="#forest" transform="translate(427 318) scale(.65 1.15)"/><use href="#forest" transform="translate(488 316) scale(.65 1.3)"/><use href="#forest" transform="translate(549 314) scale(.65 1.0)"/><use href="#forest" transform="translate(610 312) scale(.65 1.15)"/><use href="#forest" transform="translate(671 310) scale(.65 1.3)"/></g>
+<path fill="url(#grass)" d="M0 316L139 341 421 348 720 308V510H0Z"/>
+<path d="M0 405L422 386 720 396V417L0 439" fill="#40705b"/>
+<path d="M365 391L720 365V510H577L275 416Z" fill="#54706b"/>
+<path d="M51 410L453 447 701 409 410 385" fill="#0d282b" opacity=".85"/>
+<!-- Long elevation and recessed gable -->
+<path fill="#d2d7c3" d="M120 239H403V395H120Z"/>
+<path fill="url(#slats)" d="M401 236L492 139 574 238V392H401Z"/>
+<path d="M115 239H402V264H115ZM402 239L492 139 574 238V261L492 165 402 269Z" fill="#182f32" opacity=".65"/>
+<path d="M97 249L188 138H495L400 249Z" fill="#0a222d" stroke="#789d9b" stroke-width="2"/>
+<g transform="matrix(1 0 -.815 1 192 147)"><rect width="294" height="92" fill="url(#panels)"/><rect width="294" height="92" fill="url(#cells)" stroke="#98c9ce"/><path d="M39 0H104L194 92H129ZM123 0H139L229 92H213Z" fill="#9ac8c9" opacity=".1"/></g>
+<path d="M97 249H400L494 138 595 249" fill="none" stroke="#071a23" stroke-width="10"/>
+<path d="M401 243L494 133 598 246" fill="none" stroke="#aad0c1" stroke-width="2"/>
+<path d="M131 269H385V365H131Z" fill="url(#slats)"/>
+<path d="M395 298H647V393H395Z" fill="#132c30"/>
+<path d="M392 292H661V302H392Z" fill="#9bb6a5"/><path d="M391 302H662V310H391Z" fill="#10242c"/>
+<path d="M642 309H653V393H642Z" fill="#08171d"/>
+<path d="M310 267H386V398H310Z" fill="#1d3639"/>
+<path d="M320 276H368V396H320Z" fill="#10232a"/>
 </g>
-<path fill="#ffcf78" stroke="#ffe0a6" d="M200 251l53 27v33l-53-27zM368 244l23-12v24l-23 12zM390 277l29-15v28l-29 15z"/>
-<path stroke="#183640" stroke-width="4" d="M226 263v36M200 267l53 27"/>
-<path fill="#0c2530" d="M268 329v-43l30 15v43z"/>
+<g fill="url(#interior)" stroke="#10252a" stroke-width="5">
+<path d="M147 276H296V383H147Z"/><path d="M446 235L494 180 542 235V276H446Z"/>
+<path d="M378 277V389" stroke="#ffd48c"/>
 </g>
-<g transform="translate(92 77)">
-<circle r="39" fill="#112e36" stroke="#528087"/><circle class="pulse" r="39" fill="none" stroke="#adfa6e"/>
-<g stroke="#acfa68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-15-9H15L21 11H-21ZM-18 1H18M-5-9L-7 11M5-9L7 11M0 11V17M-9 17H9M0-20V-16M-12-19L-10-16M12-19L10-16"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Photovoltaik</text></g><g transform="translate(510 77)">
-<circle r="39" fill="#112e36" stroke="#528087"/><circle class="pulse" r="39" fill="none" stroke="#adfa6e"/>
-<g stroke="#acfa68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-13" y="-17" width="26" height="36" rx="4"/><path d="M-5-21H5M-6 12H6M-6 5H6M-6-2H6"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Speicher</text></g><g transform="translate(92 397)">
-<circle r="39" fill="#112e36" stroke="#528087"/><circle class="pulse" r="39" fill="none" stroke="#adfa6e"/>
-<g stroke="#ffcd79" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-21" y="-19" width="42" height="38" rx="5"/><circle r="14"/><path class="fan" d="M0 0Q-11-14 0-11Q5-9 0 0Q14-11 11 0Q9 5 0 0Q11 14 0 11Q-5 9 0 0Q-14 11-11 0Q-9-5 0 0" fill="#ffcd79" stroke="none"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Wärmepumpe</text></g><g transform="translate(510 397)">
-<circle r="39" fill="#112e36" stroke="#528087"/><circle class="pulse" r="39" fill="none" stroke="#adfa6e"/>
-<g stroke="#acfa68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-17" y="-19" width="25" height="34" rx="5"/><path d="M8 3Q13 3 13 12C13 20 22 20 22 12V-8L16-14M-3-11L-9-1H0L-6 8"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Wallbox</text></g>
-</svg></div>
+<path d="M150 360h19v-15h55v15h17v24h-91M256 383v-33h-12v-5h43v5h-12v33" fill="#584632"/>
+<path d="M157 280h12v101h-12M280 280h12v101h-12" fill="#fff4c9" opacity=".43"/>
+<path d="M196 276v108m50-108v108M494 182v94m-48-40h96" stroke="#132b30" stroke-width="5"/>
+<path d="M112 389H392V400H112Z" fill="#99ad9f"/><path d="M105 400H390V408H105Z" fill="#34494a"/>
+<g fill="#acbdb4" stroke="#10282c" stroke-width="2"><rect x="85" y="350" width="77" height="55" rx="3"/><circle cx="112" cy="377" r="22" fill="#183439"/><path d="M143 361H155M143 365H155M143 369H155"/></g>
+<g transform="translate(112 377)"><g class="fan" fill="#829e92"><path d="M0 0Q-16-15-2-18T0 0Q15-16 18-2T0 0Q16 15 2 18T0 0Q-15 16-18 2T0 0"/></g><circle r="4" fill="#cad4bd"/></g>
+<rect x="431" y="323" width="23" height="34" rx="4" fill="#c1d5cd"/><rect x="435" y="327" width="15" height="11" rx="2" fill="#0a2226"/>
+<path d="M441 354Q439 418 482 373" stroke="#09171d" stroke-width="4" fill="none"/>
+<g transform="translate(470 381)"><path d="M0 0V-23L24-28Q40-53 93-47L127-26 159-17 163 1 152 6H5Z" fill="#b3c9c4"/><path d="M32-27Q49-48 91-43L117-25Z" fill="#193640"/><path d="M74-45L77-24" stroke="#0f252d" stroke-width="5"/><path d="M1-5L160-9V2H0" fill="#517078"/><use href="#wheel" x="30"/><use href="#wheel" x="131"/><path d="M145-17L161-13" stroke="#fef5cc" stroke-width="4"/></g>
+<g stroke="#baff70" stroke-width="3" stroke-dasharray="5 19" fill="none" stroke-linecap="round">
+<path id="villaPV" class="flow" d="M326 214H379V422H211"/>
+<path id="villaHP" class="flow" d="M379 422H124V398"/>
+<path id="villaEV" class="flow" d="M379 422H442V352"/>
+</g>
+<g fill="#0c2828"><use href="#forest" transform="translate(-22 394) scale(1.1 2.4)"/><use href="#forest" transform="translate(693 394) scale(1.2 2.5)"/></g>
+<path d="M0 390L316 446 218 510H0ZM720 426L530 510H720Z" fill="#102e2c"/>
+<path d="M0 417L278 457 184 510H0ZM720 478L554 510H720Z" fill="#071d20"/>
+<path d="M287 441H349L373 449H303ZM307 464H393L424 474H330ZM348 494H455L491 508H378Z" fill="#78928a"/>
+</svg>
+<div class="dayReadout"><button id="villaPlay" type="button" aria-label="Tagesbeispiel pausieren">Ⅱ</button><time id="villaTime">08 Uhr</time><input type="range" min="0" max="1439" value="480" aria-label="Uhrzeit im Beispielhaus" id="villaHour"><output id="villaPower">2,5 kW</output></div>
+<div class="dayCaption"><span>Beispielhaus · 10 kWp</span><span>Solarleistung</span></div>
+</div>
 </div></div>
 <section class="wrap benefits" id="vorteile">
-<div class="eyebrow">FÖRDERUNG & NETZENTGELTE</div>
-<h2>Wie schnell rechnet sich der Umstieg?</h2>
+<div class="eyebrow">Förderung &amp; Netzentgelte</div>
+<h2>Was senkt deine Kosten?</h2>
 <div class="columns">
 <article><b>01 / HEIZUNGSTAUSCH</b><h3>30 % Grundförderung</h3><p>Beim Umstieg auf eine förderfähige Wärmepumpe im Bestandsgebäude kann die KfW 30 % der förderfähigen Kosten übernehmen. Je nach Voraussetzungen kommen Boni hinzu.</p><a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 prüfen ↗</a></article>
 <article><b>02 / HEIZUNGSOPTIMIERUNG</b><h3>15 % BAFA-Zuschuss</h3><p>Für geeignete Maßnahmen an deiner bestehenden Heizung, etwa einen hydraulischen Abgleich, sind 15 % möglich. Ein förderfähiger individueller Sanierungsfahrplan kann weitere 5 Prozentpunkte bringen.</p><a href="https://www.bafa.de/DE/Energie/Effiziente_Gebaeude/Sanierung_Wohngebaeude/Heizungsoptimierung/heizungsoptimierung_node.html" target="_blank" rel="noopener">BAFA-Heizungsoptimierung ↗</a></article>
@@ -88,7 +122,7 @@
 </div><a class="pill" href="#planen">Zum Energierechner →</a>
 </div></div>
 <section class="wrap sectors" id="sektorenkopplung" aria-labelledby="sectorTitle">
-<div class="eyebrow">SEKTORENKOPPLUNG</div>
+<div class="eyebrow">Sektorenkopplung</div>
 <h2 id="sectorTitle">Wie Solarstrom dein Haus heizt und dein Auto lädt</h2>
 <p>Sektorenkopplung verbindet Strom, Wärme und Mobilität. Wie das zu Hause funktioniert, zeigt ein sonniger Tag mit einer Photovoltaikanlage auf dem Dach.</p>
 <div id="energyDay" role="group" aria-label="Beispiel für die Stromflüsse an einem sonnigen Tag">
@@ -129,7 +163,7 @@
 <script src="js/landing.js"></script>
 <header><div class="bar">
 <a class="brand" href="#intro" aria-label="Zur Startseite">
-<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg>
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#acfa68" stroke-width="3.3"><path d="M2 32V18L19 4 38 19M10 32V21L20 13 32 23V32H19V24"/></svg>
 <div><b>Energy Simulation Tool</b><small>← Startseite</small></div></a>
 <nav id="nav"></nav>
 <button type="button" class="menuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12"/></svg></button>
@@ -139,8 +173,8 @@
 <div class="planHead"><div><small id="stepLabel"></small>
 <h1>Dein <span>Energiesystem.</span></h1>
 <div class="progressTrack"><div id="progressFill"></div></div></div>
-<div class="planLinks" aria-label="Direkt zu den Anlagen"></div></div>
-<button class="vaultOpen" type="button">Meine Projekte</button>
+<div class="planLinks" aria-label="Direkt zu den Anlagen"></div>
+<button class="vaultOpen" type="button">Meine Projekte</button></div>
 <form id="form" class="grid" novalidate></form>
 <div class="cta"><button class="btn" type="button" id="prevStep">Zurück</button><button class="btn p" type="button" id="nextStep">Weiter</button><button class="btn p" id="go" type="button">Berechnen</button><button class="btn" id="demo" type="button">Demoprojekt laden</button><button class="btn" id="reset" type="button">Zurücksetzen</button><span id="status">Alle Angaben lassen sich jederzeit ändern.</span></div>
 
