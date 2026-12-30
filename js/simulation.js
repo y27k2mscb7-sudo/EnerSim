@@ -87,6 +87,6 @@ function sim(o,s){const E=Math.sqrt(nv('bEta')/100),cp=o.cap*nv('dod')/100,P=nv(
   }}
   const cut=Math.max(0,sp-limit);sp-=cut
   r.cut+=cut;if(noPay)r.free+=sp;else r.paid+=sp
-  r.pv+=p-cut;r.L+=l;r.dir+=d;r.dis+=u;r.charge+=c;r.feed+=sp;r.grid+=df;r.spot+=df*spot2025[i]*1.19/1000;r.network+=df*gridRates[civilHour[i]];
+  r.pv+=p-cut;r.L+=l;r.dir+=d;r.dis+=u;r.charge+=c;r.feed+=sp;r.grid+=df;r.spot+=df*spot2025[i]*1.19/1000;r.network+=df*gridRates[i];
   if(s){s.pv[i]=p-cut;s.cut[i]=cut;s.l[i]=l;s.g[i]=df;s.s[i]=so+mains;s.charge[i]=c+purchased;s.dis[i]=u+fromGrid;s.feed[i]=sp}}
  r.self=r.dir+r.dis;return r}

@@ -17,6 +17,13 @@ updatePayback();
 let step=0
 const formSteps=modules.map(m=>document.getElementById(m.id))
 function invalidFields(scope){
+ const mi=$('#m14').selectedIndex
+ if(mi&&(scope.contains($('#nb'))||mi===3&&scope.contains($('#variable')))&&
+    (missingSheet()||mi===3&&automaticSheet()&&!hasPeriods(automaticSheet()))){
+  location.hash='netz'
+  toast('Preisblatt oder Zeitfenster fehlen. Bitte eigene Werte aktivieren oder ein verfügbares Modul wählen.')
+  return true
+ }
  const bad=Object.keys(rules).map(k=>$('#'+k)).filter(el=>el&&scope.contains(el)&&!el.disabled&&!el.closest('.hide')&&!check(el.id))
  scope.querySelectorAll('.roof').forEach(r=>{const n=r.dataset.roof;if(nv('ru'+n)>nv('rf'+n))bad.push($('#ru'+n))})
  if(scope.contains($('#hems'))&&$('#useHems').checked&&!$('#hemChoice').selectedIndex&&![0,1,2,4].some(i=>$('#consider'+i).checked)){
