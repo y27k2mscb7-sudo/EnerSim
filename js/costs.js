@@ -1,0 +1,135 @@
+$('#sampleGrant').onclick=()=>{
+ const el=$('#grant3')
+ el.value=Math.round((nv('pricePump')+nv('installPump'))*.3);el.dispatchEvent(new Event('input',{bubbles:true}));el.focus()
+}
+let balanceObserver
+function balanceGraph(series,totals,life){
+ const box=$('#balanceGraph'),chart=$('#balancePlot'),slider=$('#balanceYear')
+ const lines=[{cost:totals.net,name:'Mit Förderung',color:'#acfa68'},{cost:totals.gross,name:'Ohne Förderung',color:'#68e7ff'}]
+ for(const line of lines){
+ line.data=series.map(v=>v-line.cost)
+ const i=line.data.findIndex(v=>v>=0)
+ line.cross=i<=0?i:i-1-line.data[i-1]/(line.data[i]-line.data[i-1])
+ }
+ const term=t=>t<0?'Nicht innerhalb von 20 Jahren':t===0?'Sofort':'Nach '+hNum(Math.ceil(t*10)/10)+' Jahren'
+ const label=v=>v<-.005?'Fehlbetrag':v>.005?'Überschuss':'Ausgeglichen'
+ const euros=v=>hMoney(Math.abs(v))
+ const caption=lines.map((l,i)=>'<div style="--series:'+l.color+'"><b>'+l.name+'</b><span>'+term(l.cross)+'</span><strong id="balanceValue'+i+'"></strong><small id="balanceLabel'+i+'"></small></div>').join('')
+ $('#balanceCards').innerHTML=caption
+ let left,right,width,y
+ function select(year){
+ slider.value=year
+ const t=year===0?'Bei Inbetriebnahme':'Nach '+year+(year===1?' Jahr':' Jahren')
+ $('#balanceTime').textContent=t
+ slider.setAttribute('aria-valuetext',t)
+ const x=left+width*year/20
+ chart.querySelector('#yearLine').setAttribute('transform','translate('+x+' 0)')
+ lines.forEach((l,i)=>{
+ const v=l.data[year]
+ $('#balanceValue'+i).textContent=euros(v)
+ $('#balanceLabel'+i).textContent=label(v)
+ const dot=chart.querySelector('#balanceDot'+i)
+ dot.setAttribute('cy',y(v))
+ })
+ }
+ function draw(){
+ const w=Math.max(235,Math.floor(chart.clientWidth)),top=17,bottom=228
+ const all=lines.flatMap(l=>l.data),low=Math.min(...all,0),high=Math.max(...all,0)
+ const unit=Math.max(1,(high-low)/4),base=10**Math.floor(Math.log10(unit)),step=[1,2,2.5,5,10].find(n=>n*base>=unit)*base
+ const lo=Math.min(-step,Math.floor(low/step)*step),hi=Math.max(step,Math.ceil(high/step)*step)
+ const tick=v=>new Intl.NumberFormat('de-DE',{notation:'compact',maximumFractionDigits:1}).format(v)+' €'
+ left=Math.max(55,...[lo,hi].map(v=>tick(v).length*6.6+7));right=w-13;width=right-left
+ const x=i=>left+width*i/20
+ y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top)
+ let svg='<rect x="'+left+'" y="'+top+'" width="'+width+'" height="'+(y(0)-top)+'" fill="#acfa6809"/>'
+ for(let v=lo;v<=hi;v+=step){
+ svg+='<path d="M'+left+' '+y(v)+'H'+right+'" stroke="'+(v===0?'#b9cecc':'#29464d')+'"/><text x="'+(left-7)+'" y="'+(y(v)+4)+'" text-anchor="end">'+tick(v)+'</text>'
+ }
+ for(let i=0;i<=20;i+=5)svg+='<text x="'+x(i)+'" y="249" text-anchor="middle">'+i+'</text>'
+ for(const [i,l] of lines.entries()){
+ svg+='<polyline fill="none" stroke="'+l.color+'" stroke-width="3" '+(i?'stroke-dasharray="6 5"':'')+' points="'+l.data.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'
+ if(l.cross>=0)svg+='<circle cx="'+x(l.cross)+'" cy="'+y(0)+'" r="'+(i?4:7)+'" fill="#0b2025" stroke="'+l.color+'" stroke-width="2.5"/>'
+ }
+ chart.innerHTML=svg+'<g id="yearLine"><path d="M0 8V232" stroke="#fff" stroke-dasharray="3 4"/>'+lines.map((l,i)=>'<circle id="balanceDot'+i+'" r="'+(i?4:7)+'" fill="'+l.color+'" stroke="#0a1c20"/>').join('')+'</g>'
+ select(+slider.value)
+ }
+ slider.oninput=()=>select(+slider.value)
+ function point(e){
+ const year=Math.round((e.clientX-chart.getBoundingClientRect().left-left)*20/width)
+ select(Math.max(0,Math.min(20,year)))
+ }
+ chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);point(e)}
+ chart.onpointermove=e=>{if(e.buttons||e.pointerType==='mouse')point(e)}
+ balanceObserver?.disconnect()
+ balanceObserver=new ResizeObserver(()=>{if(box.clientWidth)draw()})
+ balanceObserver.observe(box)
+ draw()
+}
+function projectCosts(hp,wb,S,cost,ct,focus,life,r){
+ const pump=hp&&$('#hpStat').value==='Geplant',wall=wb&&$('#wallStatus').value==='Geplant'
+ const items=[],notes=[]
+ function add(label,units,price,install,status){
+ const hardware=units*nv(price),work=units*nv(install),gross=hardware+work,grant=nv('grant'+items.length)
+ if(grant>gross)notes.push(label+' – Zuschuss auf die Neuinvestition begrenzt.')
+ items.push({label,status,hardware,work,gross,grant:Math.min(gross,grant),net:Math.max(0,gross-grant)})
+ }
+ add('PV inkl. Wechselrichter',nv('kwp'),'cPv','installPV',hNum(nv('kwp'))+' kWp neu')
+ add('Speicher',nv('cap'),'cBat','installBat',nv('cap')?hNum(nv('cap'))+' kWh neu':$('#hasBat').checked?'Bestand':'Entfällt')
+ add('Wallbox',Number(wall),'priceWall','installWall',wall?'Neu':wb?'Bestand':'Entfällt')
+ add('Wärmepumpe',Number(pump),'pricePump','installPump',pump?'Neu':hp?'Bestand':'Entfällt')
+ const sum=k=>items.reduce((a,x)=>a+x[k],0)
+ const maintenance=sum('gross')*nv('wart')/100
+ if(focus)items.push({label:'HEMS inkl. Einrichtung',status:focus.m.name,hardware:null,work:null,gross:focus.start,grant:0,net:focus.start})
+ const totals={label:'Gesamt',status:'',...Object.fromEntries(['hardware','work','gross','grant','net'].map(k=>[k,sum(k)]))}
+ const before=S($('#hasPv').checked?nv('exPv'):0,$('#hasBat').checked?nv('exBat'):0,hp&&!pump,wb&&!wall)
+ const heat=pump?nv('heat')*nv('oldHeatRate')/100:0
+ const car=wall?tot.ev*nv('oldCarRate')/100:0
+ const prior=cost(before)+heat+car-nv('priorRelief')
+ const annual=ct+maintenance-(focus?.net||0)
+ const gain=prior-annual
+ const change=nv('steig')/100
+ const after=focus?.r||r
+ const powerDiff=cost(before)-cost(after)+(before.paid-after.paid)*nv('fit')/100
+ let surplus=0,pay=totals.net===0?0:null,raw=totals.gross===0?0:null
+ const path=[],series=[0]
+ for(let y=1;y<=Math.max(life,20);y++){
+ const benefit=gain+powerDiff*(Math.pow(1+change,y-1)-1)
+ const cross=target=>benefit>0&&surplus+benefit>=target?y-1+(target-surplus)/benefit:null
+ if(y<=20)series.push(surplus+benefit)
+ if(y>life){surplus+=benefit;continue}
+ if(pay===null)pay=cross(totals.net)
+ if(raw===null)raw=cross(totals.gross)
+ surplus+=benefit
+ path.push(surplus-totals.net)
+ }
+ const term=t=>t===null?'Nicht in '+life+' Jahren':t===0?'Sofort':hNum(Math.ceil(t*10)/10)+' Jahre'
+ const beyond=pay===null&&gain>0&&!change?' Bei unveränderter Ersparnis wären rechnerisch '+hNum(Math.ceil(totals.net/gain*10)/10)+' Jahre nötig. Das überschreitet die angenommene Nutzungsdauer.':''
+ const summary=[['Bisherige Kosten pro Jahr',prior],['Davon bisherige Heizung und Ladung außerhalb des Stromvertrags',heat+car],['Stromkosten nach Umstellung inkl. § 14a',ct],['Wartung der neuen Komponenten',maintenance],...(focus?[['HEMS-Vorteil nach Gebühren',focus.net]]:[]),['Neue Betriebskosten im ersten Jahr',annual],['Ersparnis im ersten Jahr',gain],['Saldo nach '+life+' Jahren',path.at(-1)]]
+ const assumption='Vergleich mit dem Bestand zum selben Stromtarif. Einmalige Zuschüsse gelten ab Start. Die Preissteigerung von '+hNum(nv('steig'))+' % pro Jahr gilt für den Strombezug. Übrige Preise bleiben konstant. Ohne Finanzierung, Abzinsung, Alterung oder Ersatzkäufe.'
+ const fmt=v=>v===null?'inkl.':hMoney(v)
+ const titles=['Material','Einbau','Gesamt','Zuschuss','Eigenanteil']
+ const keys=['hardware','work','gross','grant','net']
+ $('#projectResult').innerHTML=`<h3>Was kostet deine Anlage?</h3>
+ <div class="kpis">${[['Eigenanteil',fmt(totals.net)],['Förderung',fmt(totals.grant)],['Ersparnis im 1. Jahr',fmt(gain)],['Amortisation',term(pay)]].map(([l,v],i)=>'<div class="kpi '+(i===0||i===3?'hl':'')+'"><div class="l">'+l+'</div><strong>'+v+'</strong></div>').join('')}</div>
+ <div class="hemTable"><table class="tb"><thead><tr><th>Komponente</th>${titles.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${[...items,totals].map(x=>'<tr><td>'+x.label+'<small>'+x.status+'</small></td>'+keys.map(k=>'<td>'+fmt(x[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
+ <p class="hint">Nur neue Anschaffungen. Gesamtpreis = Material + Einbau. ${focus?'Das HEMS ist ein Paketpreis und nur im Gesamtpreis und Eigenanteil enthalten. ':''}${notes.join(' ')}</p>
+ <h3>Wann zahlt sich die Investition aus?</h3>
+ <p>${pay===null?'Die Einsparungen decken den Eigenanteil innerhalb der gewählten Laufzeit nicht.'+beyond:pay===0?'Es bleibt kein Eigenanteil.':'Im '+Math.ceil(pay)+'. Betriebsjahr decken die angesammelten Einsparungen den Eigenanteil.'} ${totals.grant?'Ohne Zuschüsse beträgt die Amortisationszeit im Modell '+(raw===null?'mehr als '+life+' Jahre':term(raw))+'.':''}</p>
+ <div id="balanceGraph">
+ <h3>Dein Saldo über 20 Jahre</h3>
+ <p class="hint">Die Linien starten beim jeweiligen Eigenanteil im Minus. Wo sie die Nulllinie erreichen, ist die Investition gedeckt. Darüber siehst du den angesammelten Überschuss nach laufenden Kosten.</p>
+ <div id="balanceCards"></div>
+ <svg id="balancePlot" role="img" aria-label="Saldo in Euro nach Betriebsjahren mit und ohne Förderung. Werte über den Jahresregler abrufen."></svg>
+ <label for="balanceYear">Betriebsjahre <output id="balanceTime" for="balanceYear"></output></label>
+ <input id="balanceYear" type="range" min="0" max="20" value="20" step="1" aria-label="Betriebsjahr im Kostenvergleich">
+ <p class="hint">Tippe ins Diagramm oder bewege den Regler. ${totals.grant?'Der Abstand entspricht deinem Zuschuss von '+fmt(totals.grant)+'.':'Ohne eingetragene Förderung sind beide Linien deckungsgleich. <a href="#wirt">Zuschuss eintragen →</a>'} ${life!==20?'Das Diagramm rechnet für 20 Jahre mit denselben Annahmen. Die übrige Bilanz nutzt deine gewählten '+life+' Jahre.':''}</p>
+ </div>
+ <div class="costRows">${summary.map(([l,v])=>'<div class="row"><span>'+l+'</span><b>'+fmt(v)+'</b></div>').join('')}</div>
+ <details class="as"><summary>Jährlicher Saldo nach Investition</summary>${path.map((v,i)=>'<div class="row"><span>Jahr '+(i+1)+'</span><b>'+fmt(v)+'</b></div>').join('')}</details>
+ <p class="hint">${assumption} Der separate Stromkostenvergleich bezieht sich auf dieselben Verbraucher ohne PV und Speicher.</p>
+ <a href="#wirt">Preise, Einbau und Förderungen anpassen →</a>`
+ $('#annualGain').innerHTML='<h3>'+(gain<0?'Mehrkosten':'Ersparnis')+' im ersten Jahr</h3><strong>'+fmt(Math.abs(gain))+'</strong><p>Bisher '+fmt(prior)+' · Mit deiner Anlage '+fmt(annual)+'</p><p>Vergleich der jährlichen Betriebskosten einschließlich Wartung'+(focus?' und HEMS-Gebühren':'')+'. Die Investition und Förderungen findest du am Ende der Ergebnisse.</p>'
+ balanceGraph(series,totals,life)
+ return {items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
+}
+
