@@ -45,6 +45,8 @@ function hemsForm(){
  ${tog('shiftSolar','Prognosebasierte Speicherladung vergleichen',1)}
  <p id="solarHint" class="hint"></p>
  </div>
+ <details class="as dv" id="hemsDevices"><summary>Geräte für die Kompatibilitätsprüfung auswählen (optional)</summary>
+ <p>Hersteller und Modell helfen beim Vergleich der Energiemanagementsysteme. Leistung, Kapazität und Verbrauch legst du in den jeweiligen Schritten fest.</p></details>
  <details class="as dv" id="moreBrowser"></details><details class="as dv" id="leafBrowser"></details><div id="hwReview"></div><div id="hemBox" class="hide">
  <div class="f">${sel('hemChoice','System für den Detailvergleich',['Automatisch vergleichen',...managers.map(m=>m.name)],'Automatisch vergleichen')}
  ${num('hemYears','Vergleichszeitraum','Jahre',1,30,1,10)}
