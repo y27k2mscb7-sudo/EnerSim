@@ -30,10 +30,10 @@ function grantMunicipality(lat,lng){
 }
 function currentArea(){return grantMunicipality($('#lat').valueAsNumber,$('#lng').valueAsNumber)}
 function restoreRegion(){grantArea=currentArea()?.id;refreshRegion()}
-function regionalFunding(){
+function regionalFunding(candidate){
  const area=currentArea(),id=area?.id,info=localPrograms[id]
  const city=area?area.name+' ('+area.state+')':'Gemeinde nicht eindeutig erkannt'
- const kw=nv('kwp'),kwh=nv('cap'),wall=$('#hasWb').checked&&$('#wallStatus').value==='Geplant'
+ const kw=candidate?.k??nv('kwp'),kwh=candidate?.c??nv('cap'),wall=candidate?.wall??($('#hasWb').checked&&$('#wallStatus').value==='Geplant')
  const cost=[kw*(nv('cPv')+nv('installPV')),kwh*(nv('cBat')+nv('installBat')),wall?nv('priceWall')+nv('installWall'):0]
  const rates=[0,0,0]
  let verify=false

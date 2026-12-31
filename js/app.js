@@ -88,7 +88,9 @@ function showEnerSim(){
 }
 // The navigation wraps on narrow screens and scrolls away in short landscape views.
 function positionPlanActions(){
- const header=$('body > header'),style=getComputedStyle(header)
+ const header=$('body > header')
+ if(!header)return
+ const style=getComputedStyle(header)
  const offset=style.position==='sticky'?header.offsetHeight+(parseFloat(style.top)||0):0
  const root=document.documentElement.style
  root.setProperty('--plan-offset',offset+'px')
