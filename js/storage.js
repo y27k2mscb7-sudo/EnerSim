@@ -19,6 +19,7 @@ function migratePrices(o){
 }
 function load(){try{const draft=localStorage.getItem(SK);if(draft)restoreInputs(JSON.parse(draft))}catch(e){console.warn('Entwurf konnte nicht geladen werden',e)}}
 function restoreInputs(input){
+window.clearMeasurements?.()
 const o={...input}
 const roofs=Object.keys(o).filter(k=>/^rf[1-9]\d*$/.test(k)).map(k=>Number(k.slice(2)))
 if(roofs.length){
@@ -57,7 +58,7 @@ $('#cap').dispatchEvent(new Event('input',{bubbles:true}))
  refreshFunding();syncThermal();syncHems();displayLoads();pin();calc14a()
 }
 const DEMO={lat:49.0134,lng:12.1016,wohn:160,rf1:100,ru1:75,kwh:4500,preis:0.32,kwp:12,cap:10,heat:14000,jaz:3.5,hpP:6,nev:1,km:15000,evc:20};
-$('#demo').onclick=()=>{$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
+$('#demo').onclick=()=>{window.clearMeasurements?.();$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
 initSheets()
 $('#heatModel').addEventListener('change',syncThermal)
 $('#emitter').addEventListener('change',()=>{

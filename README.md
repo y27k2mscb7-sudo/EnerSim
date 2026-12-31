@@ -87,3 +87,21 @@ Die Jahreswärme umfasst Raumwärme und Warmwasser. Der Gebäudezustand bestimmt
 Der Vergleich simuliert jede Maßnahme separat zur gleichen Basis mit vorhandener Batterie. Gebäude und Heizpuffer speichern nur PV-Überschuss für die nächsten 24 Stunden. Die Gebäudeverluste folgen dem aus Heizgradstunden geschätzten Wärmeverlustkoeffizienten und der wirksamen Speichermasse. Der Puffer verliert 1,5 % der Zusatzladung pro Stunde, zuzüglich vereinfachter Bereitschaftsverluste im Heizbetrieb. Die Vorschau kennt den künftigen Bedarf. Ein HEMS kann im Stundenmodell einen einstellbaren Anteil des PV-Überschusses zum Vorheizen nutzen. Rein preisbasierte Heizlastverschiebung gibt es nur bei fester JAZ.
 
 Alle Kennlinien und Kostenvorgaben sind Modellannahmen. Die Rechnung ersetzt weder eine Heizlastberechnung noch eine Anlagenplanung mit Herstellerdaten. Regressionstest mit `node scripts/test-thermal.cjs`.
+
+## Rechnungen und Messdaten
+
+Der Abschnitt `#datenimport` liest Text-PDFs über das lokale PDF.js. Er schlägt aus Stromrechnungen Jahresverbrauch, Arbeitspreis und Grundpreis vor. Bei Gas und Öl wird die Nutzwärme aus Brennstoffmenge und einem überprüfbaren Wirkungsgrad geschätzt. Beim Energieausweis sind Wohnfläche und Bezugsfläche getrennt. Der Endenergiekennwert eignet sich nur bei passender Heizungsart und Bezugsfläche zur Umrechnung. Installateursangebote laufen durch die separate Angebotsprüfung. Scans ohne Text enthalten keine automatisch lesbaren Werte. Keine Eingabe wird ohne Bestätigung übernommen.
+
+Für CSV eine Kopfzeile und chronologisch sortierte Viertelstunden des Marktjahres 2025 verwenden. Getrennte Datum- und Zeitspalten sind möglich. Beispiele mit fiktiven Intervallmengen:
+
+```csv
+Zeitstempel;Verbrauch kWh;PV kWh
+01.01.2025 00:00;0,125;0
+01.01.2025 00:15;0,140;0
+```
+
+Spalte, Einheit (kWh, Wh, mittlere kW oder W) und Intervallbeginn oder -ende bestätigen. Für Verbrauch und Erzeugung dieselbe Datei zweimal mit der jeweiligen Spalte einlesen. Nur nichtnegative Intervallwerte ohne Tausendertrennzeichen verwenden. Kumulative Zählerstände vorher differenzieren. Ortszeit gilt für Deutschland mit beiden Zeitumstellungen. ISO-Zeitstempel mit UTC-Versatz sind eindeutig. Im Herbst beide 02-Uhr-Stunden in zeitlicher Reihenfolge liefern. Lücken, Dubletten oder abweichende Zeiträume werden nicht aufgefüllt.
+
+Der Rückblick verwendet nur die importierten Messreihen. Bei reinem Netzbezug wird keine PV abgezogen. Die Simulation startet mit leerem Speicher und vergleicht die Betriebskosten über genau den Importzeitraum. Der dynamische Preis ist der jeweilige DE-LU-Stundenwert zuzüglich Mehrwertsteuer und Aufschlag. Beim HEMS wird die Batterie für teurere Verbraucherintervalle der nächsten zwölf Stunden aus dem Netz geladen, begrenzt durch Leistung, Kapazität und Verluste. Die Vorschau kennt den zukünftigen Verbrauch und die Preise. Sie bildet eine mögliche Regelstrategie ab. Keine zusätzliche Geräteverschiebung, Investitionen, §14a-Entlastung oder Abregelung im Rückblick.
+
+Vollständige Reihen mit 35.040 Werten können optional als Stundensummen in die Detailplanung eingehen. PV-Erträge werden auf die eingegebene Wechselrichteranlagenleistung in kWp normiert. Die bestätigten Eingabefelder werden regulär gespeichert, die Rohdateien und Messreihen dagegen nur temporär im Browser verarbeitet. Nach Projektwechsel oder Neuladen CSV erneut importieren. Tests mit `node scripts/test-meter.cjs`.

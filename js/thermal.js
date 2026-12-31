@@ -106,7 +106,7 @@ function heatYear(p,surplus=null){
 }
 function solarHeat(kwp,car,share=1){
  const base=tot.thermal
- const surplus=Float64Array.from(base.power,(v,i)=>share*(kwp*pk[i]-hh[i+(i>=2114&&i<7154?1:0)]-car[i]-v))
+ const surplus=Float64Array.from(base.power,(v,i)=>share*(kwp*pk[i]-householdAt(i)-car[i]-v))
  return heatYear(base.p,surplus)
 }
 function showThermal(sys,bill,life){

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/quick.css">
 <link rel="stylesheet" href="css/offers.css?v=transfer-1">
+<link rel="stylesheet" href="css/import.css?v=1">
 </head>
 <body>
 <div id="intro">
@@ -21,7 +22,7 @@
 <div class="eyebrow">ENERGIESIMULATION FÜR DEIN ZUHAUSE</div>
 <h1>Strom, Wärme<br>und Mobilität.<br><span>Ein System.</span></h1>
 <p>Wie viel kostet es, dein Haus zu heizen und dein Auto zu laden? Vergleiche Wärmepumpe und Wallbox im Zusammenspiel mit Photovoltaik und Speicher.</p>
-<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#schnellcheck">2-Minuten-Schnellcheck <span>→</span></a><a href="#angebote">Angebote prüfen →</a><a href="#planen">Detailplanung →</a><a href="#vorteile">Förderung entdecken ↓</a></div>
+<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#schnellcheck">2-Minuten-Schnellcheck <span>→</span></a><a href="#datenimport">Verbrauch importieren →</a><a href="#angebote">Angebote prüfen →</a><a href="#planen">Detailplanung →</a><a href="#vorteile">Förderung entdecken ↓</a></div>
 </div>
 <div class="visual">
 <svg class="scene" viewBox="0 0 600 490" role="img" aria-label="Vernetztes Haus mit Wärmepumpe, Wallbox, Photovoltaik und Batteriespeicher">
@@ -85,6 +86,32 @@
 </form>
 <div id="quickAnswer" hidden tabindex="-1" aria-live="polite"></div>
 </div>
+</section>
+
+<section class="wrap" id="datenimport" aria-labelledby="fileTitle">
+ <div><div class="eyebrow">DEINE VERBRAUCHSDATEN</div>
+ <h2 id="fileTitle">Was hätte dein Strom 2025 gekostet?</h2>
+ <p>Vergleiche Festpreis, dynamischen Tarif und Speicher mit deinen eigenen Viertelstundenwerten. Oder übernimm Werte aus deinen Rechnungen in die Planung.</p>
+ <p class="privacy">Die Dateien bleiben im Browser. Bestätigte Eingabewerte werden wie andere Projekteingaben gespeichert. Messreihen gelten nur bis zum Neuladen oder Projektwechsel.</p>
+ <a href="#angebote">Installateursangebote vergleichen →</a></div>
+ <div class="quickPanel">
+ <label>Dokument oder Messreihe<select id="fileKind">
+ <option value="load">Smart Meter / Wechselrichter · Verbrauch (CSV)</option>
+ <option value="pv">Wechselrichter · PV-Erzeugung (CSV)</option>
+ <option value="power">Stromrechnung (PDF)</option>
+ <option value="gas">Gasrechnung (PDF)</option>
+ <option value="oil">Heizölabrechnung (PDF)</option>
+ <option value="cert">Energieausweis (PDF)</option>
+ <option value="offer">Installateursangebot (PDF)</option>
+ </select></label>
+ <input id="meterFile" type="file" aria-label="Datei auswählen" accept=".csv,text/csv">
+ <p id="fileHelp"></p><div id="fileAlert" role="status"></div>
+ <form id="fileReview" hidden><div id="fileFields"></div><div id="filePreview" aria-live="polite"></div>
+ <label><input type="checkbox" required id="fileOK"> Ich habe Werte, Zeitraum und Einheiten geprüft.</label>
+ <button class="pill" type="submit">Daten übernehmen →</button> <button type="button" class="btn" id="fileCancel">Verwerfen</button></form>
+ <div id="fileActive"></div><a href="#strom">Zur Detailplanung →</a>
+ </div>
+ <div id="replayPanel" class="quickPanel" hidden></div>
 </section>
 <section class="wrap" id="angebote" aria-labelledby="offerTitle">
  <div class="eyebrow">ANGEBOTSPRÜFUNG</div>
@@ -246,7 +273,7 @@
 </section>
 <section id="annualGain"></section><section id="advice" class="card cc"></section><h2>Simulationsergebnisse <span class="badge" id="weatherBadge">Wetterdaten</span></h2>
 <p class="lead" style="margin:0">Stundenweise Simulation über 8.760 Stunden. <span id="weatherInfo"></span> Vertragskosten und Netzentgelte sind anpassbare Annahmen. Der dynamische Tarif verwendet historische Börsenpreise.</p>
-<section class="card cc" id="thermalResult" hidden></section><section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><div class="card cc" id="comparison"></div><div class="kpis" id="kpis"></div>
+<section class="card cc" id="replayResult" hidden></section><section class="card cc" id="thermalResult" hidden></section><section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><div class="card cc" id="comparison"></div><div class="kpis" id="kpis"></div>
 <div id="r14" aria-live="polite"></div>
 <div class='card cc'><h3>Monatliche PV-Erzeugung und Verbrauch</h3><div class='hint' style='margin:0 0 6px'><b style='color:var(--g)'>■</b> PV-Erzeugung &nbsp; <b style='color:var(--load,#f08a24)'>■</b> Verbrauch</div><div id='cM'></div></div>
 <div class='card cc'><h3>Tagesverlauf</h3><label class='fld'><span id='dayL'></span><input type='range' id='dayS' min='1' max='365' value='172' aria-label='Tag des Jahres'></label><div class='hint' style='margin:6px 0'><b style='color:var(--g)'>■</b> PV &nbsp; <b style='color:var(--load,#f08a24)'>■</b> Verbrauch &nbsp; <b style='color:var(--gridpower,#8a9499)'>■</b> Netzbezug &nbsp; <b style='color:var(--battery,#3a7bd5)'>■</b> Speicherstand (in % der nutzbaren Kapazität)</div><div id='cD'></div></div>
@@ -261,8 +288,8 @@
 <script src="vendor/three.min.js"></script>
 <script src="data/germany.js"></script>
 <script src="data/prices-2025.js"></script>
-<script src="js/thermal.js?v=thermal-1"></script>
-<script src="js/form.js?v=thermal-1"></script>
+<script src="js/thermal.js?v=meter-1"></script>
+<script src="js/form.js?v=meter-1"></script>
 <script src="js/inputs.js"></script>
 <script src="data/weather-2025.js"></script>
 <script src="data/conditions-2025.js"></script>
@@ -274,20 +301,20 @@
 <script src="data/operators.js"></script>
 <script src="js/operators.js"></script>
 <script src="js/price-sheets.js"></script>
-<script src="js/profiles.js?v=thermal-1"></script>
-<script src="js/hems.js?v=thermal-1"></script>
-<script src="js/simulation.js"></script>
+<script src="js/profiles.js?v=meter-1"></script>
+<script src="js/hems.js?v=meter-1"></script>
+<script src="js/simulation.js?v=meter-1"></script>
 <script src="data/municipalities.js"></script>
 <script src="js/regional.js?v=advisor-1"></script>
 <script src="js/costs.js?v=transfer-1"></script>
 <script src="js/advisor.js?v=transfer-1"></script>
-<script src="js/results.js?v=thermal-1"></script>
-<script src="js/storage.js?v=thermal-1"></script>
-<script src="js/house.js?v=thermal-1"></script>
+<script src="js/results.js?v=meter-1"></script>
+<script src="js/storage.js?v=meter-1"></script>
+<script src="js/house.js?v=meter-1"></script>
 <script src="js/report.js?v=thermal-1"></script>
-<script src="js/app.js?v=offers-1"></script>
+<script src="js/app.js?v=meter-1"></script>
 <script src="js/quick.js?v=transfer-1"></script>
-<script src="js/offers.js?v=thermal-1"></script>
+<script src="js/offers.js?v=meter-1"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <div class="vrow"><small>Energy Simulation Tool · LOKALES KONTO</small><button id="vClose" aria-label="Schließen">×</button></div>
 <h2 id="vaultTitle">Meine Projekte</h2>
@@ -314,6 +341,7 @@
  <div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
  <nav aria-label="Hauptmenü">
   <a href="#intro">Startseite</a>
+  <a href="#datenimport">Verbrauchsdaten importieren</a>
   <a href="#angebote">Angebotsprüfung</a>
   <a href="#schnellcheck">Schnellcheck</a>
   <a href="#planen">Energierechner</a>
@@ -334,5 +362,7 @@
   <strong>Beratung buchen</strong><span>Coming soon</span>
  </div>
 </dialog>
+<script src="js/meter.js?v=1"></script>
+<script src="js/import.js?v=1"></script>
 <script src="js/menu.js"></script>
 </body></html>
