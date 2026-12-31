@@ -43,6 +43,9 @@ function buildAppliances(){
  }
  tot.hh=total;tot.devices=items
 }
+function householdAt(i){
+ return tot.measuredLoad?.[i]??hh[i+(i>=2114&&i<7154?1:0)]
+}
 function build(){
  const lat=nv('lat')*Math.PI/180,rf=$$('.roof').map(r=>{const n=r.dataset.roof;return{a:nv('ru'+n),z:(DIR.indexOf($('#rd'+n).value)-4)*Math.PI/4,t:nv('rn'+n)*Math.PI/180}}),A=rf.reduce((s,x)=>s+x.a,0)||1;
  pk=new Float32Array(H);hh=new Float32Array(H);wp=new Float32Array(H);ev=new Float32Array(H);tot={hh:nv('kwh'),wp:0,ev:0};
@@ -77,6 +80,7 @@ function build(){
  }
  applyWeather(rf,A,el)
  buildAppliances()
+ if(calculationRoot===document)window.useMeasurements?.()
  if($('#hasHp').checked&&$('#heatModel').value==='Stundenmodell'){
   tot.thermal=heatYear(heatParameters(tot.outdoor||fallback))
   wp=tot.thermal.power

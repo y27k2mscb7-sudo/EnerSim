@@ -147,6 +147,7 @@ async function readFiles(input){
   status.textContent=messages.join(' ')+' '+rows.childElementCount+' Angebote erfasst. Bitte alle Werte prüfen.'
  }
 }
+window.invoiceReader={pdfLines,readFiles}
 files.onchange=()=>readFiles(files.files)
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')}
 drop.ondragleave=()=>drop.classList.remove('drag')

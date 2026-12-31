@@ -86,7 +86,7 @@ ${germanyMap}
  `<div class="f">${sel('typ','Gebäudetyp',['Einfamilienhaus'],'Einfamilienhaus')}${num('baujahr','Baujahr','',1850,2026,1,1995)}${num('wohn','Wohnfläche','m²',30,600,5,140)}${sel('zustand','Energetischer Zustand (optional)',['Unbekannt','Unsaniert','Teilsaniert','Vollsaniert','Neubau / KfW-Standard'],'Unbekannt')}</div>
  <div class="sub"><div class="ch" style="margin-bottom:12px"><div><h2 style="font-size:15px">Dachflächen</h2><p>Mehrere Flächen mit unterschiedlicher Ausrichtung möglich.</p></div><button type="button" class="btn" id="addRoof" style="margin-left:auto">+ Dachfläche</button></div><div id="roofs"></div></div>`,true)},
 {id:'strom',nav:'Strom',render:()=>sect('strom','bolt','Stromverbrauch','Haushalt und bestehende Anlagen',
- `<div class="f">${num('kwh','Jahresverbrauch Haushalt','kWh',500,20000,100,3500,{slider:1})}${num('pers','Personen im Haushalt','',1,12,1,3)}${num('preis','Aktueller Strompreis','€/kWh',0.01,2,'any',0.35)}</div>
+ `<p><a href="#datenimport">Rechnungen und Messdaten importieren →</a></p><p id="measurementHint" role="status"></p><div class="f">${num('kwh','Jahresverbrauch Haushalt','kWh',500,20000,100,3500,{slider:1})}${num('pers','Personen im Haushalt','',1,12,1,3)}${num('preis','Aktueller Strompreis','€/kWh',0.01,2,'any',0.35)}</div>
  <div class="sub">
  ${tog('manualLoads','Jahresverbrauch einzelner Geräte eingeben',0)}
  <div class="dv hide" id="loadFields">

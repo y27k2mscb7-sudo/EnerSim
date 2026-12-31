@@ -13,7 +13,7 @@ function forecastRoom(o,limit,cp,P,E,zero){
  for(let i=H-1;i>=0;i--){
  if(i===H-1||civilHour[i]===23)room=0
  const j=i+(i>=2114&&i<7154?1:0)
- const load=hh[j]+(o.plan?o.plan.heat[i]+o.plan.car[i]:(o.wp?wp[i]:0)+(o.ev?ev[j]:0))
+ const load=householdAt(i)+(o.plan?o.plan.heat[i]+o.plan.car[i]:(o.wp?wp[i]:0)+(o.ev?ev[j]:0))
  const excess=o.kwp*pk[i]-load
  const priority=Math.min(P,Math.max(0,excess-(zero&&spot2025[i]<0?0:Math.min(limit,o.plan?.reserveExport?o.plan.limits[i]:Infinity))))
  reserve[i]=room
@@ -59,7 +59,7 @@ function sim(o,s){const E=Math.sqrt(nv('bEta')/100),cp=o.cap*nv('dod')/100,P=nv(
  const plan=o.plan,buy=plan?.buy,delay=plan?.delay||o.delay
  const room=(delay||plan?.reserveExport)?forecastRoom(o,delay?fixedLimit:Infinity,cp,P,E,delay&&rules.zero):null
  const pending=buy?new Float64Array(H):null
- for(let i=0;i<H;i++){const j=i+(i>=2114&&i<7154?1:0),p=o.kwp*pk[i],l=hh[j]+(o.plan?o.plan.heat[i]+o.plan.car[i]:(o.wp?wp[i]:0)+(o.ev?ev[j]:0)),d=Math.min(l,p);let sp=p-d,df=l-d,u=0,c=0;
+ for(let i=0;i<H;i++){const j=i+(i>=2114&&i<7154?1:0),p=o.kwp*pk[i],l=householdAt(i)+(o.plan?o.plan.heat[i]+o.plan.car[i]:(o.wp?wp[i]:0)+(o.ev?ev[j]:0)),d=Math.min(l,p);let sp=p-d,df=l-d,u=0,c=0;
   const noPay=rules.zero&&spot2025[i]<0,limit=Math.min(fixedLimit,plan?.limits?.[i]??Infinity)
   let purchased=0,fromGrid=0
   if(cp>0){
@@ -74,7 +74,7 @@ function sim(o,s){const E=Math.sqrt(nv('bEta')/100),cp=o.cap*nv('dod')/100,P=nv(
     let budget=Math.min(space,importsLimit(plan,i,P))
     for(let k=i+1;k<Math.min(H,i+13)&&budget>1e-8;k++){
      const t=k+(k>=2114&&k<7154?1:0)
-     const demand=hh[t]+plan.heat[k]+plan.car[k]-o.kwp*pk[k]
+     const demand=householdAt(k)+plan.heat[k]+plan.car[k]-o.kwp*pk[k]
      if(demand<0)break
      if(buy[k]>Math.max(0,buy[i]/(E*E))+.00001){
       const delivered=Math.min(budget*E*E,demand,P)

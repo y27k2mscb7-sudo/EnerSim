@@ -71,7 +71,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  const key=mode+String(phase)+Number(useCar)+2*Number(useHeat)
  if(cache.has(key))return cache.get(key)
  const heat=originalHeat.slice(),car=originalCar.slice()
- const net=Float64Array.from({length:H},(_,i)=>hh[local(i)]+heat[i]+car[i]-o.kwp*pk[i])
+ const net=Float64Array.from({length:H},(_,i)=>householdAt(i)+heat[i]+car[i]-o.kwp*pk[i])
  function shift(load,limit,fraction,block,policy="both"){
  let a=0
  while(a<H){

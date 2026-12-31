@@ -40,6 +40,7 @@ function run(){
  const budget=projectCosts(hp,wb,S,cost,ct,hems?.focus,life,r)
  const advice=investmentAdvice({cost,life,fit,price,dynamic,extra})
  const thermal=showThermal(sys,q=>cost(q)-benefit(q),life)
+ window.renderReplay?.()
  snapshot={thermal,advice,budget,solar,r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life,hems,alt};$('#openPDF').hidden=true;
  const oc=(t,o,why)=>`<div class='kpi'><div class='l'>${t}</div><div class='v' style='font-size:20px'>${o.k} kWp + ${o.c} kWh</div><div class='l' style='margin-top:6px'>Investition ${n0(o.inv)} € · Autarkie ${n0(o.aut*100)} % · Nutzen ${n0(o.net)} €/Jahr${o.pay>0?' · Amortisation ca. '+o.pay.toFixed(1).replace('.',',')+' Jahre':''}</div><div class='hint'>${why}</div></div>`;
  const maxk=$$('.roof').reduce((s,x)=>s+nv('ru'+x.dataset.roof),0)*nv('eta')/100;
