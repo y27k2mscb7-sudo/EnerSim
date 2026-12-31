@@ -30,6 +30,8 @@ if(roofs.length){
  }
 }
 migratePrices(o)
+if(!o.heatModel)o.heatModel='Feste JAZ'
+for(const field of $$('#thermalSettings input,#thermalSettings select'))if(!(field.id in o))o[field.id]=blankProject[field.id]
 // Preserve earlier project totals, including a deliberate zero subsidy.
 for(const key of ['offerOrigin','offerFee','hpThermal','investGoal','investLimit','investHems','fundOwner','fundSpeed','fundIncome','grant4','localAuto','localApproved','localClever','localCost','localDuty'])if(!(key in o))o[key]=blankProject[key]
 if(!o.fundMode)o.fundMode=Number(o.grant3)>0?'Eigener Betrag':'Ohne Zuschuss'
@@ -52,13 +54,20 @@ previousModule=$('#m14').selectedIndex===3?1:$('#m14').selectedIndex
 $$('#chg .chip').find(b=>b.textContent===o.chargeChoice)?.click()
 $$('[data-r]').forEach(r=>{const e=$('#'+r.dataset.r);if(e)r.value=e.value})
 $('#cap').dispatchEvent(new Event('input',{bubbles:true}))
- refreshFunding();syncHems();displayLoads();pin();calc14a()
+ refreshFunding();syncThermal();syncHems();displayLoads();pin();calc14a()
 }
 const DEMO={lat:49.0134,lng:12.1016,wohn:160,rf1:100,ru1:75,kwh:4500,preis:0.32,kwp:12,cap:10,heat:14000,jaz:3.5,hpP:6,nev:1,km:15000,evc:20};
 $('#demo').onclick=()=>{$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
 initSheets()
+$('#heatModel').addEventListener('change',syncThermal)
+$('#emitter').addEventListener('change',()=>{
+ const radiator=$('#emitter').value==='Heizkörper'
+ setVal('vl',radiator?55:35)
+ setVal('spread',radiator?10:5)
+ save()
+})
 const blankProject=captureInputs()
 $('#reset').onclick=()=>{if(signedIn){if(confirm('Aktuelle Eingaben zurücksetzen? Gespeicherte Projekte bleiben erhalten.'))restoreInputs(blankProject);return}try{localStorage.removeItem(SK)}catch(e){}location.reload()};
 let tm;const sched=e=>{if(!e.target.closest('#form'))return;clearTimeout(tm);tm=setTimeout(()=>{save()},250)};
 document.addEventListener('input',sched);document.addEventListener('change',sched);document.addEventListener('click',sched);
-load();syncHems();displayLoads();pin();calc14a();
+load();syncThermal();syncHems();displayLoads();pin();calc14a();

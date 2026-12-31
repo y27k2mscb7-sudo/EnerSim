@@ -12,7 +12,7 @@ function makeReport(){
  function page(title,sub){
  pages.push('');rect(0,0,595,68,ink);text(42,43,'Energy Simulation Tool',21,true,lime);text(386,41,'ENERGIEBERICHT   /   '+new Date().toLocaleDateString('de-DE'),10,true,'1 1 1')
  text(42,116,title,24,true);text(42,141,sub,11,false,mut)
- rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung · '+tot.weather,9,false,mut);text(504,807,pages.length+'  /  '+(6+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
+ rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung · '+tot.weather,9,false,mut);text(504,807,pages.length+'  /  '+(6+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)+Number(!!snapshot.thermal)),10,true)
  }
  const heading=(y,s)=>text(42,y,s,15,true,green)
  function rows(y,list){list.forEach(([l,v],i)=>{let top=y+i*29;if(i%2===0)rect(42,top,511,29,light);text(53,top+19,l);text(333,top+19,v,11,true)})}
@@ -115,6 +115,16 @@ function makeReport(){
  }
  para(650,'Der Speicher kann Platz für spätere Überschüsse lassen. Die Simulation nutzt stündliche SMARD-Preise 2025 und modellierte PV-Werte. Die EEG-Regeln sind manuell gewählte Szenarien. Eine Verlängerung der Förderung ist nicht berücksichtigt.')
  para(737,snapshot.hems?.focus.plan?.delay?'Im gewählten HEMS-Plan wird die Ladung verschoben.':'Die Vergleichswerte sind ein separates technisches Szenario.')
+ }
+ if(snapshot.thermal){
+ const t=snapshot.thermal
+ page('Wärmepumpe','Stundenmodell   /   PV-Überschuss und Investitionsvergleich')
+ rows(170,t.stats)
+ heading(375,'Batterie oder Wärme?')
+ para(400,t.verdict)
+ para(452,t.note)
+ heading(525,'Mehrkosten / Ersparnis pro Jahr / Saldo nach '+life+' Jahren')
+ rows(545,t.variants.map(v=>[v.name,[v.investment,v.saving,v.balance].map(money).join(' / ')]))
  }
  const a=snapshot.advice,w=a.winner
  page('Investitionsberater',a.title+'   /   Budget '+money(a.limit)+'   /   '+a.count+' Varianten im Budget')

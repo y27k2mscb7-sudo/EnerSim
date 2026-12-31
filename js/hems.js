@@ -66,6 +66,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  if(nv('lpcDays')||nv('lppDays'))base=sim({...o,plan:initial})
  const cache=new Map(),plain=bill(base)
  // Reallocate only the flexible energy inside a single availability window.
+ let solarProfile
  function schedule(useCar,useHeat,mode="both",phase=false){
  const key=mode+String(phase)+Number(useCar)+2*Number(useHeat)
  if(cache.has(key))return cache.get(key)
@@ -114,7 +115,13 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  a=b
  }
  }
- if(useHeat)shift(heat,heatLimit,amtHeat,i=>Math.floor(local(i)/6),mode)
+ if(useHeat&&o.wp&&tot.thermal){
+  if(mode!=='price'){
+   solarProfile??=solarHeat(o.kwp,originalCar,amtHeat).power
+   for(let i=0;i<H;i++)net[i]+=solarProfile[i]-heat[i]
+   heat.set(solarProfile)
+  }
+ }else if(useHeat)shift(heat,heatLimit,amtHeat,i=>Math.floor(local(i)/6),mode)
  if(useCar){const start=tot.trip.away?tot.trip.arrive:evWin()[0]||0;shift(car,evLimit,amtEV,i=>Math.floor((local(i)-start)/24))}
  const plan={heat:recover(heat,false)||initial.heat,rawHeat:heat,car,...control}
  const r=sim({...o,plan}),gross=plain-bill(r)
@@ -214,7 +221,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  return '<td style="white-space:nowrap;'+(best?'color:var(--g);font-weight:700;background:rgba(78,225,171,.08)':v<0?'color:var(--err)':'')+'">'+(v===null?'–':hMoney(v))+'</td>'
  }).join('')+'</tr>'
  }).join('')+'</tbody></table></div><p class="hint">Grün markiert den höchsten positiven Beitrag je Zeile. Ein Strich bedeutet, dass die Funktion hier im Szenario inaktiv ist. 0 € bedeutet keinen zusätzlichen Vorteil im gewählten Plan. Die Beiträge hängen von der Reihenfolge ab. Alle Spalten nutzen dieselben Lasten und Preise. Die Investition folgt im Mehrjahresvergleich.</p>'
- const notes=[amtHeat?'6-Stunden-Fenster':'Kein flexibler Heizbedarf',amtEV?'Im gewählten Ladefenster':'Kein flexibler Ladebedarf',
+ const notes=[amtHeat?tot.thermal?'PV-Vorwärmung im Stundenmodell':'6-Stunden-Fenster':'Kein flexibler Heizbedarf',amtEV?'Im gewählten Ladefenster':'Kein flexibler Ladebedarf',
  leaf.switchable?'1,38 statt 4,14 kW Mindestleistung':'Deaktiviert oder zu geringe Ladeleistung',
  leaf.canShift?'Prognosebasierte Ladung':'Keine aktive Regel oder kein Speicher',
  !nv('lpcDays')?'Keine Eingriffe':leaf.lpc?nv('lpcDays')+' Tage · Wärme vorziehen':canGrid?'Ladelimit im Netzladeplan enthalten':'Keine flexible Heizlast',

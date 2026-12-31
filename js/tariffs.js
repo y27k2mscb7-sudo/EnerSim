@@ -52,12 +52,12 @@ function compareRates(r,cb,g14){
  '<a href="#tarife">Tarifoptionen ändern →</a>'
 }
 
-function calc14a(network=null){
+function calc14a(network=null,heatPower=null){
  updateDrive();
  syncRates();
  const mi=$('#m14').selectedIndex;$('#n14Box').classList.toggle('hide',mi==0);
  const dev=[
-  {k:'hp',name:'Wärmepumpe',on:$('#hasHp').checked,kw:nv('hpP'),kwh:nv('jaz')>0?nv('heat')/nv('jaz'):0,ste:$('#hp14').checked,d:$('#hpD').value},
+  {k:'hp',name:'Wärmepumpe',on:$('#hasHp').checked,kw:nv('hpP'),kwh:heatPower??(nv('jaz')>0?nv('heat')/nv('jaz'):0),ste:$('#hp14').checked,d:$('#hpD').value},
   {k:'wb',name:'Wallbox',on:$('#hasWb').checked,kw:nv('wbP'),kwh:drivePlan().annual,ste:$('#wb14').checked,d:$('#wbD').value}];
  dev.forEach(x=>{let s,c='',ok=false;
   if(!x.on){s='Nicht vorhanden';c='n'}
