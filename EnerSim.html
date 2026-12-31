@@ -92,7 +92,7 @@
  <div><div class="eyebrow">DEINE VERBRAUCHSDATEN</div>
  <h2 id="fileTitle">Was hätte dein Strom 2025 gekostet?</h2>
  <p>Vergleiche Festpreis, dynamischen Tarif und Speicher mit deinen eigenen Viertelstundenwerten. Oder übernimm Werte aus deinen Rechnungen in die Planung.</p>
- <p class="privacy">Die Dateien bleiben im Browser. Bestätigte Eingabewerte werden wie andere Projekteingaben gespeichert. Messreihen gelten nur bis zum Neuladen oder Projektwechsel.</p>
+ <p class="privacy">Die Dateien bleiben im Browser. Bestätigte Eingabewerte werden wie andere Projekteingaben gespeichert. Speichere dein Projekt unter „Meine Projekte“, um bestätigte Messreihen in diesem Browserprofil verschlüsselt zu behalten. Die Originaldateien werden nicht gespeichert.</p>
  <a href="#angebote">Installateursangebote vergleichen →</a></div>
  <div class="quickPanel">
  <label>Dokument oder Messreihe<select id="fileKind">
@@ -109,7 +109,7 @@
  <form id="fileReview" hidden><div id="fileFields"></div><div id="filePreview" aria-live="polite"></div>
  <label><input type="checkbox" required id="fileOK"> Ich habe Werte, Zeitraum und Einheiten geprüft.</label>
  <button class="pill" type="submit">Daten übernehmen →</button> <button type="button" class="btn" id="fileCancel">Verwerfen</button></form>
- <div id="fileActive"></div><a href="#strom">Zur Detailplanung →</a>
+ <div id="fileActive"></div><button hidden class="btn" type="button" id="saveMeasurements">Mit Projekt speichern</button> <a href="#strom">Zur Detailplanung →</a>
  </div>
  <div id="replayPanel" class="quickPanel" hidden></div>
 </section>
@@ -329,6 +329,7 @@
 <div id="vPanel" hidden>
 <div class="vrow"><strong id="vWelcome"></strong><button id="vLogout">Abmelden</button></div>
 <p>Nur in diesem Browser · Vor dem Abmelden oder Neuladen speichern. Ein vorhandener Gastentwurf bleibt separat und unverschlüsselt erhalten.</p>
+<p id="vSeries" hidden></p>
 <form id="vSave"><label>Aktuelle Planung speichern<input id="vName" required maxlength="64" placeholder="z. B. Haus mit 10 kWh Speicher"></label>
 <button class="primary">Berechnen und speichern</button></form>
 <div id="vList"></div>
@@ -336,7 +337,7 @@
 </div>
 <p role="status" id="vStatus"></p>
 </dialog>
-<script src="js/projects.js?v=quick-1"></script>
+<script src="js/projects.js?v=series-1"></script>
 <dialog id="siteMenu" aria-labelledby="menuTitle">
  <div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
  <nav aria-label="Hauptmenü">
@@ -363,6 +364,6 @@
  </div>
 </dialog>
 <script src="js/meter.js?v=1"></script>
-<script src="js/import.js?v=1"></script>
+<script src="js/import.js?v=series-1"></script>
 <script src="js/menu.js"></script>
 </body></html>
