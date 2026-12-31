@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/projects.css?v=sticky-1">
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/quick.css">
-<link rel="stylesheet" href="css/offers.css">
+<link rel="stylesheet" href="css/offers.css?v=transfer-1">
 </head>
 <body>
 <div id="intro">
@@ -118,7 +118,7 @@
     <label>Wartung (% vom Preis/Jahr)<input id="ofMaint" type="number" min="0" max="10" step="any" value="1" required></label>
    </div>
   </details>
-  <h3>Angebotsdaten prüfen</h3>
+  <h3>Angebotsdaten prüfen</h3><p>Du kannst jedes geprüfte Angebot als neuen Entwurf übernehmen. Die bisherigen Eingaben lassen sich direkt danach wiederherstellen. Gespeicherte Projekte bleiben erhalten.</p>
   <p>Vergleiche vollständige Bruttopreise inklusive Einbau. Prüfe, ob Gerüst, Zählerschrank und Anschluss enthalten sind. Fehlende Positionen zum Preis addieren. Für nicht enthaltene Komponenten 0 eintragen.</p>
   <div id="offerRows"></div>
   <div class="offerControls"><button type="submit" class="pill" id="offerCompare">Angebote vergleichen →</button>
@@ -210,7 +210,7 @@
 <div class="planActions"><button class="vaultOpen" type="button">Meine Projekte</button>
 <button type="button" class="btn p" id="resultShortcut">Zum Ergebnis</button>
 <button type="button" class="btn p" id="pdfTop" hidden>PDF herunterladen</button></div>
-<div id="quickNotice" hidden>Schnellcheck übernommen. Prüfe die Beispielwerte und den Standort. <button class="btn" type="button" id="quickUndo">Vorherigen Entwurf wiederherstellen</button></div>
+<div id="quickNotice" hidden><span id="draftMessage">Schnellcheck übernommen. Prüfe die Beispielwerte und den Standort.</span> <button class="btn" type="button" id="quickUndo">Vorherigen Entwurf wiederherstellen</button></div>
 <form id="form" class="grid" novalidate></form>
 <div class="cta"><button class="btn" type="button" id="prevStep">Zurück</button><button class="btn p" type="button" id="nextStep">Weiter</button><button class="btn p" id="go" type="button">Berechnen</button><button class="btn" id="demo" type="button">Demoprojekt laden</button><button class="btn" id="reset" type="button">Zurücksetzen</button><span id="status">Alle Angaben lassen sich jederzeit ändern.</span></div>
 
@@ -261,7 +261,7 @@
 <script src="vendor/three.min.js"></script>
 <script src="data/germany.js"></script>
 <script src="data/prices-2025.js"></script>
-<script src="js/form.js?v=quick-1"></script>
+<script src="js/form.js?v=transfer-1"></script>
 <script src="js/inputs.js"></script>
 <script src="data/weather-2025.js"></script>
 <script src="data/conditions-2025.js"></script>
@@ -278,15 +278,15 @@
 <script src="js/simulation.js"></script>
 <script src="data/municipalities.js"></script>
 <script src="js/regional.js?v=advisor-1"></script>
-<script src="js/costs.js"></script>
-<script src="js/advisor.js?v=quick-1"></script>
+<script src="js/costs.js?v=transfer-1"></script>
+<script src="js/advisor.js?v=transfer-1"></script>
 <script src="js/results.js?v=advisor-1"></script>
-<script src="js/storage.js?v=advisor-1"></script>
+<script src="js/storage.js?v=transfer-1"></script>
 <script src="js/house.js"></script>
 <script src="js/report.js?v=advisor-1"></script>
 <script src="js/app.js?v=offers-1"></script>
-<script src="js/quick.js?v=offers-1"></script>
-<script src="js/offers.js"></script>
+<script src="js/quick.js?v=transfer-1"></script>
+<script src="js/offers.js?v=transfer-1"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <div class="vrow"><small>Energy Simulation Tool · LOKALES KONTO</small><button id="vClose" aria-label="Schließen">×</button></div>
 <h2 id="vaultTitle">Meine Projekte</h2>

@@ -37,7 +37,7 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra},preview=false){
  function assess(p,q,offer=null,controlAdjustment=0){
   const net=p.invest+(offer?Math.max(0,offer.start-nv('grant4')):0)
   if(net>limit+1e-7)return
-  const gain=prior+controlAdjustment+p.avoided-cost(q)+p.relief.value(q)-p.gross*maintenance-(offer?.fee||0)
+  const gain=prior+controlAdjustment+p.avoided-cost(q)+p.relief.value(q)-p.gross*maintenance-nv('offerFee')-(offer?.fee||0)
   const powerDiff=cost(old)-cost(q)+(old.paid-q.paid)*fit
   let balance=-net,pay=net===0?0:Infinity
   for(let y=0;y<life;y++){

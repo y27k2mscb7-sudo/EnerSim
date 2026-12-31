@@ -102,6 +102,7 @@
    const next={...values,hasHp:!!w?.pump,hasWb:!!w?.wall,kwp:w?.k||0,cap:w?.c||0,useHems:!!w?.offer}
    if(w?.offer)next.hemChoice=w.offer.name
    restoreInputs(next);save()
+   $('#draftMessage').textContent='Schnellcheck übernommen. Prüfe die Beispielwerte und den Standort.'
    $('#quickNotice').hidden=false
    $('#quickUndo').onclick=()=>{restoreInputs(before);$('#vName').value=name;save();$('#quickNotice').hidden=true;location.hash='standort'}
    answer.hidden=true;form.hidden=false

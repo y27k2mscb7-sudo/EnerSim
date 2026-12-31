@@ -50,7 +50,11 @@ function extract(lines){
  }
  lines.forEach((line,i)=>{
   const t=line.text,prev=lines[i-1],next=lines[i+1]
-  if(/gesamt(?:preis|summe|betrag|kosten|endbetrag)?\b|brutto(?:summe|betrag|preis)?|end(?:preis|summe|betrag)|angebotssumme|zu zahlen|zahlbetrag/i.test(t)&&!/(netto(?!.*brutto)|monatlich|rate pro|abschlag|zwischensumme|ersparnis)/i.test(t)){
+  const categories=[['pv',/photovoltaik|pv-anlage|kwp/i],['storage',/batteriespeicher|stromspeicher|speicher/i],['wall',/wallbox|ladestation/i],['pump',/wärmepumpe/i]].filter(([,pattern])=>pattern.test(t))
+  const linePrice=t.match(/(\d{1,3}(?:[. ]\d{3})+|\d+)(?:([,.]\d{2}))?\s*(?:€|EUR)\s*$/i)
+  if(categories.length===1&&linePrice&&/brutto/i.test(t)&&!/netto|je |pro |anzahlung|rabatt|gesamtbetrag|endbetrag|förder|zuschuss/i.test(t))
+   add(categories[0][0]+'Price',amount(linePrice[1]+(linePrice[2]||'')),line)
+  if((!categories.length||/gesamtbetrag|endbetrag|angebotssumme|zu zahlen/i.test(t))&&/gesamt(?:preis|summe|betrag|kosten|endbetrag)?\b|brutto(?:summe|betrag|preis)?|end(?:preis|summe|betrag)|angebotssumme|zu zahlen|zahlbetrag/i.test(t)&&!/(netto(?!.*brutto)|monatlich|rate pro|abschlag|zwischensumme|ersparnis)/i.test(t)){
    const combined=t+(!/\d/.test(t)&&next?.n===line.n?' '+next.text:'')
    const money=[...combined.matchAll(/(?:\d{1,3}(?:[. ]\d{3})+|\d+)(?:[,.]\d{1,2})?(?!\d|\s*%)/g)]
    if(money.length&&/€|EUR|brutto|endpreis|angebotssumme|gesamtpreis|gesamtbetrag/i.test(combined))
@@ -58,7 +62,7 @@ function extract(lines){
   }
   const panel=t.match(/(?:^|\s)(\d{1,3})\s*(?:x|×|Stück|Stk\.?|(?:PV[- ]?)?Module?)\s*[^€]{0,80}?\b(\d{3})\s*Wp\b/i)
   if(panel&&+panel[1]>0&&+panel[2]>=150)modules.push({line,watts:Number(panel[1])*Number(panel[2])})
-  const context=(prev?.n===line.n?prev.text+' ':'')+t
+  const context=categories.length?t:(prev?.n===line.n?prev.text+' ':'')+t
   for(const m of t.matchAll(/(\d+(?:[.,]\d+)?)\s*kW\s*([ph]?)\b/gi)){
    const v=amount(m[1]),unit=m[2].toLowerCase()
    if(unit==='p'&&v<=100)add('pv',v,line,/gesamt|anlage|generator/i.test(t)?2:1)
@@ -102,8 +106,18 @@ function addCard(name,lines=[],warning=''){
  </div>
  <small>${esc(warning||'Automatisch erkannte Werte sind Vorschläge. Nicht erkannte Komponenten stehen auf 0. JAZ-Vorgabe 3,5.')}</small>
  ${evidence.length?'<details><summary>Fundstellen im PDF</summary><ul>'+evidence.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></details>':''}
+ <details ${Object.keys(v).some(k=>k.endsWith('Price'))?'open':''}><summary>Einzelpreise inkl. Einbau prüfen</summary>
+ <small>Optionale Bruttobeträge. Leere Felder teilen sich den Restpreis nach den Standardkosten. Bei einem Paketpreis alle Felder leer lassen. Die Aufteilung in Material und Einbau wird geschätzt.</small>
+ <div class="offerFields">${[['pv','PV mit Wechselrichter'],['storage','Speicher'],['wall','Wallbox'],['pump','Wärmepumpe']].map(([key,title])=>'<label>'+title+' (€)<input type="number" step="0.01" min="0" max="2000000" name="'+key+'Price" placeholder="Automatisch" value="'+(v[key+'Price']??'')+'"></label>').join('')}</div></details>
  <label class="ofCheck"><input name="confirm" type="checkbox" required>Preis und enthaltene Komponenten geprüft</label>`
  card.querySelector('[name=title]').value=name.slice(0,90)
+ card.insertAdjacentHTML('beforeend','<button type="button" class="btn ofTransfer">In Detailplanung übernehmen →</button>')
+ card.querySelector('.ofTransfer').onclick=()=>{
+  const common=[...form.querySelectorAll('input,select')].filter(el=>!rows.contains(el))
+  if(![...common,...card.querySelectorAll('input')].every(el=>el.reportValidity()))return
+  const o=readOffer(card)
+  if(o)transfer(o)
+ }
  card.querySelector('button').onclick=()=>{card.remove();status.textContent='';invalidate()}
  rows.append(card);invalidate()
 }
@@ -159,14 +173,82 @@ $('#ofCopy').onclick=()=>{
  $('#ofPlace').textContent=currentArea().name+' · Standort und Eingaben der ersten Dachfläche übernommen.'
  invalidate()
 }
+function readOffer(card){
+ const o={title:card.querySelector('[name=title]').value.trim()||'Angebot'}
+ for(const field of card.querySelectorAll('input[type=number]'))o[field.name]=field.valueAsNumber
+ if(o.grant>o.price||!(o.pv||o.pump||o.wall)||o.storage&&!o.pv){
+  status.textContent=o.title+' · Bitte Preis und Zuschüsse prüfen. Speicher werden hier nur mit neuer PV verglichen.'
+  status.scrollIntoView({block:'center'});return
+ }
+ return o
+}
+function allocateOffer(o,defaults){
+ const parts=[['pv','cPv','installPV'],['storage','cBat','installBat'],['wall','priceWall','installWall'],['pump','pricePump','installPump']]
+ const result={offerOrigin:'package',localAuto:false,fundMode:'Ohne Zuschuss'}
+ const total=Math.round(o.price*100)
+ let remaining=total
+ const active=[]
+ for(const [index,[key,material,install]] of parts.entries()){
+  const quoted=o[key+'Price']
+  if(!o[key]){
+   if(quoted>0)throw Error('Einzelpreis ohne passende Komponente. Bitte die Einzelpreise prüfen.')
+   continue
+  }
+  const units=index<2?o[key]:1
+  const unitCost=Number(defaults[material])+Number(defaults[install])
+  const cents=Number.isFinite(quoted)?Math.round(quoted*100):null
+  if(cents!==null)remaining-=cents
+  active.push({index,material,install,units,cents,weight:units*unitCost,share:defaults[material]/unitCost})
+ }
+ const missing=active.filter(p=>p.cents===null)
+ if(remaining<0||(!missing.length&&remaining!==0))throw Error('Einzelpreise und Gesamtpreis passen nicht zusammen. Bitte korrigieren oder für die automatische Aufteilung Felder leeren.')
+ let weight=missing.reduce((sum,p)=>sum+p.weight,0)
+ for(const p of missing){
+  p.cents=p===missing.at(-1)?remaining:Math.round(remaining*p.weight/weight)
+  remaining-=p.cents;weight-=p.weight
+ }
+ let grant=Math.round(o.grant*100),left=total
+ for(const p of active){
+  const material=Math.round(p.cents*p.share)
+  result[p.material]=Number((material/100/p.units).toFixed(6))
+  result[p.install]=Number(((p.cents-material)/100/p.units).toFixed(6))
+  const subsidy=left?Math.round(grant*p.cents/left):0
+  result['grant'+p.index]=subsidy/100
+  if(p.index===3&&subsidy)result.fundMode='Eigener Betrag'
+  grant-=subsidy;left-=p.cents
+ }
+ return result
+}
+function transfer(o){
+ let prices
+ try{prices=allocateOffer(o,blankProject)}catch(error){
+  status.textContent=error.message;status.scrollIntoView({block:'center'});return
+ }
+ if(o.pv/.21>nv('ofRoof')+.001&&!confirm('Für diese PV-Leistung reicht die angegebene Dachfläche im Modell nicht aus. Trotzdem zur Prüfung übernehmen?'))return
+ const previous=captureInputs(),name=$('#vName').value
+ const next={...offerInputs(o),...prices}
+ restoreInputs(next);save()
+ $('#vName').value=''
+ $('#draftMessage').textContent=o.title+' · '+hMoney(o.price)+' inkl. Einbau übernommen. Fehlende Einzelpreise, Material- und Montageanteile sowie die Förderverteilung sind geschätzt. Prüfe Standort und Preise unter Wirtschaft.'+(o.pump?' Elektrische Leistungsaufnahme bitte separat prüfen.':'')
+ $('#quickNotice').hidden=false
+ $('#quickUndo').onclick=()=>{
+  restoreInputs(previous);save();$('#vName').value=name
+  $('#quickNotice').hidden=true
+  location.hash='angebote'
+ }
+ location.hash='wirt'
+}
+function offerInputs(o){
+ const roof=nv('ofRoof')
+ return {...blankProject,...place,kwh:nv('ofLoad'),ru1:roof,rf1:Math.max(roof,10),maxkwp:Math.min(50,Math.ceil(roof*.21)),
+  rd1:$('#ofDir').value,rn1:nv('ofTilt'),preis:nv('ofPrice')/100,fit:nv('ofFit'),heat:nv('ofHeat'),km:nv('ofKm'),
+  oldHeatRate:nv('ofHeatRate'),oldCarRate:nv('ofCarRate'),wart:nv('ofMaint'),offerFee:o.fee,
+  jaz:o.jaz,hasHp:!!o.pump,hpThermal:o.pump,hasWb:!!o.wall,wbP:o.wall||blankProject.wbP,cap:o.storage,kwp:o.pv}
+}
 function evaluate(o){
- const heat=nv('ofHeat'),km=nv('ofKm'),roof=nv('ofRoof'),price=nv('ofPrice')/100
- const maintenance=nv('ofMaint')/100,heatRate=nv('ofHeatRate')/100,carRate=nv('ofCarRate')/100
- const values={...blankProject,...place,kwh:nv('ofLoad'),ru1:roof,rd1:$('#ofDir').value,rn1:nv('ofTilt'),
-  preis:price,fit:nv('ofFit'),heat,km,jaz:o.jaz,hasHp:!!o.pump,hasWb:!!o.wall,cap:o.storage,kwp:o.pv}
- // The existing vehicle profile reads a supported AC power setting.
- const allowed=[3.7,7.4,11,22].filter(v=>v<=o.wall)
- values.wbP=$('#wbP').options[Math.max(0,allowed.length-1)].value
+ const values=offerInputs(o)
+ const {heat,ru1:roof}=values
+ const maintenance=values.wart/100,heatRate=values.oldHeatRate/100,carRate=values.oldCarRate/100
  return simulatePreview(values,({cost})=>{
   const sys={kwp:o.pv,cap:o.storage,wp:!!o.pump,ev:!!o.wall}
   const before=sim({kwp:0,cap:0,wp:false,ev:false}),after=sim(sys)
@@ -180,7 +262,7 @@ function evaluate(o){
    warnings.push('Speicher spart gegenüber derselben Anlage ohne Speicher rund '+eur(value)+' pro Jahr.')
    if(o.storage>o.pv*1.5)warnings.push('Großer Speicher im Verhältnis zur PV. Kleinere Variante anbieten lassen.')
   }
-  if(o.wall&&!allowed.includes(o.wall))warnings.push('Ladeleistung im Profil auf '+values.wbP+' angenähert.')
+
   if(o.pump)warnings.push('Heizleistung mit der Gebäudeheizlast abgleichen. Der Verbrauch folgt der JAZ.')
   return {...o,investment,gain,profit,area,warnings,valid:area<=roof+.001&&(!o.wall||o.wall>=3.7),
    pay:gain>0?hNum(investment/gain)+' J.':'Keine',aut:hNum(100*after.self/(after.L||1))+' %',grid:n0(after.grid)+' kWh'}
@@ -203,9 +285,10 @@ function showComparison(results){
  <h3>${esc(title)}</h3><p>${esc(reason)}</p>
  <div class="hemTable" tabindex="0"><table><thead><tr><th>Vergleich</th>${results.map(o=>'<th style="white-space:normal;min-width:145px">'+esc(o.title)+'</th>').join('')}</tr></thead>
  <tbody>${metrics.map(([label,fn])=>'<tr><th scope="row">'+label+'</th>'+results.map(o=>'<td class="'+(best&&o.valid&&Math.abs(o.profit-top.profit)<.01?'ofBest':'')+'">'+fn(o)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
- ${results.map(o=>'<p><strong>'+esc(o.title)+'</strong> · '+(o.price===Math.min(...results.map(x=>x.price))?'Niedrigster Kaufpreis. ':'')+o.warnings.join(' ')+(o.wall&&o.wall<3.7?' Unter 3,7 kW außerhalb des Modells.':'')+'</p>').join('')}
+ ${results.map((o,i)=>'<p><strong>'+esc(o.title)+'</strong> · '+(o.price===Math.min(...results.map(x=>x.price))?'Niedrigster Kaufpreis. ':'')+o.warnings.join(' ')+(o.wall&&o.wall<3.7?' Unter 3,7 kW außerhalb des Modells.':'')+'</p><button type="button" class="btn ofTransfer" data-offer="'+i+'">'+esc(o.title)+' in Detailplanung übernehmen →</button>').join('')}
  <p>Verglichen wird der Überschuss gegenüber dem bisherigen Haushalt. Bei Heizungswechsel und Laden zu Hause zählt auch der vermiedene Aufwand. Unterschiedliche Leistungen, Garantien und Ausführungsqualität bitte gesondert vergleichen.</p>
  <details><summary>Rechenweg und Grenzen</summary><p>8.760 Stunden, 21 % Modulwirkungsgrad, eine Dachfläche, konstante Preise und 20 Jahre ohne Abzinsung, Alterung oder Ersatzkäufe. Speicherleistung und Wirkungsgrad entsprechen der Standardplanung. Für E-Autos gelten 7–18 Uhr Abwesenheit und ein flexibles Ladefenster. Berechnet werden nur eingetragene Zuschüsse. Kein zusätzlicher HEMS- oder §14a-Bonus. Die Empfehlung ist eine Modellschätzung für Neuanlagen, keine technische Freigabe.</p></details>`
+ for(const button of output.querySelectorAll('[data-offer]'))button.onclick=()=>transfer(results[Number(button.dataset.offer)])
  output.hidden=false;output.focus({preventScroll:true});output.scrollIntoView({block:'start'})
 }
 form.onsubmit=e=>{
@@ -213,13 +296,8 @@ form.onsubmit=e=>{
  if(busy||!rows.childElementCount)return
  const offers=[]
  for(const card of rows.children){
-  const o={}
-  for(const field of card.querySelectorAll('input[type=number]'))o[field.name]=field.valueAsNumber
-  o.title=card.querySelector('[name=title]').value.trim()||'Angebot '+(offers.length+1)
-  if(o.grant>o.price||!(o.pv||o.pump||o.wall)||o.storage&&!o.pv){
-   status.textContent=o.title+' · Bitte Preis und Zuschüsse prüfen und mindestens PV, Wärmepumpe oder Wallbox angeben. Speicher werden hier nur mit neuer PV verglichen.'
-   status.scrollIntoView({block:'center'});return
-  }
+  const o=readOffer(card)
+  if(!o)return
   offers.push(o)
  }
  try{showComparison(offers.map(evaluate))}

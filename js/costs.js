@@ -91,7 +91,8 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const pump=hp&&$('#hpStat').value==='Geplant',wall=wb&&$('#wallStatus').value==='Geplant'
  const items=[],notes=[],funding=pumpFunding(),region=regionalFunding()
  function add(label,units,price,install,status){
- const hardware=units*nv(price),work=units*nv(install),gross=hardware+work,grant=items.length===3?funding.amount:region.grants[items.length]
+ const line=id=>Math.round(units*nv(id)*100)/100
+ const hardware=line(price),work=line(install),gross=hardware+work,grant=items.length===3?funding.amount:region.grants[items.length]
  if(grant>gross)notes.push(label+' – Zuschuss auf die Neuinvestition begrenzt.')
  if(region.applied[items.length])status+=' · regionale Schätzung'
  items.push({label,status,hardware,work,gross,grant:Math.min(gross,grant),net:Math.max(0,gross-grant)})
@@ -101,7 +102,7 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  add('Wallbox',Number(wall),'priceWall','installWall',wall?'Neu':wb?'Bestand':'Entfällt')
  add('Wärmepumpe',Number(pump),'pricePump','installPump',pump?'Neu':hp?'Bestand':'Entfällt')
  const sum=k=>items.reduce((a,x)=>a+x[k],0)
- const maintenance=sum('gross')*nv('wart')/100
+ const maintenance=sum('gross')*nv('wart')/100+nv('offerFee')
  if(focus){
  const subsidy=Math.min(nv('grant4'),focus.start)
  if(nv('grant4')>focus.start)notes.push('HEMS – Zuschuss auf Kaufpreis begrenzt.')
@@ -131,7 +132,7 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  }
  const term=t=>t===null?'Nicht in '+life+' Jahren':t===0?'Sofort':hNum(Math.ceil(t*10)/10)+' Jahre'
  const beyond=pay===null&&gain>0&&!change?' Bei unveränderter Ersparnis wären rechnerisch '+hNum(Math.ceil(totals.net/gain*10)/10)+' Jahre nötig. Das überschreitet die angenommene Nutzungsdauer.':''
- const summary=[['Bisherige Kosten pro Jahr',prior],['Davon bisherige Heizung und Ladung außerhalb des Stromvertrags',heat+car],['Stromkosten nach Umstellung inkl. § 14a',ct],['Wartung der neuen Komponenten',maintenance],...(focus?[['HEMS-Vorteil nach Gebühren',focus.net]]:[]),['Neue Betriebskosten im ersten Jahr',annual],['Ersparnis im ersten Jahr',gain],['Saldo nach '+life+' Jahren',path.at(-1)]]
+ const summary=[['Bisherige Kosten pro Jahr',prior],['Davon bisherige Heizung und Ladung außerhalb des Stromvertrags',heat+car],['Stromkosten nach Umstellung inkl. § 14a',ct],[nv('offerFee')?'Wartung und weitere Kosten':'Wartung der neuen Komponenten',maintenance],...(focus?[['HEMS-Vorteil nach Gebühren',focus.net]]:[]),['Neue Betriebskosten im ersten Jahr',annual],['Ersparnis im ersten Jahr',gain],['Saldo nach '+life+' Jahren',path.at(-1)]]
  const assumption='Vergleich mit dem Bestand zum selben Stromtarif. Einmalige Zuschüsse gelten ab Start. Die Preissteigerung von '+hNum(nv('steig'))+' % pro Jahr gilt für den Strombezug. Übrige Preise bleiben konstant. Ohne Finanzierung, Abzinsung, Alterung oder Ersatzkäufe.'
  const fmt=v=>v===null?'inkl.':hMoney(v)
  const titles=['Material','Einbau','Gesamt','Zuschuss','Eigenanteil']
@@ -140,7 +141,7 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  <div class="kpis">${[['Eigenanteil',fmt(totals.net)],['Förderung',fmt(totals.grant)],['Ersparnis im 1. Jahr',fmt(gain)],['Amortisation',term(pay)]].map(([l,v],i)=>'<div class="kpi '+(i===0||i===3?'hl':'')+'"><div class="l">'+l+'</div><strong>'+v+'</strong></div>').join('')}</div>
  <div class="hemTable"><table class="tb"><thead><tr><th>Komponente</th>${titles.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${[...items,totals].map(x=>'<tr><td>'+x.label+'<small>'+x.status+'</small></td>'+keys.map(k=>'<td>'+fmt(x[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
  <p>${esc(region.summary)}</p><p>${funding.label} <a href="#wirt">Förderung prüfen →</a> ${focus?'Der HEMS-Zuschuss gilt nur für die Gesamtinvestition. Der Produktvergleich rechnet vor Zuschüssen.':''}</p>
- <p class="hint">Nur neue Anschaffungen. Gesamtpreis = Material + Einbau. ${focus?'Das HEMS ist ein Paketpreis und nur im Gesamtpreis und Eigenanteil enthalten. ':''}${notes.join(' ')}</p>
+ <p class="hint">${$('#offerOrigin').value?'Angebotskalkulation mit geschätzter Preisaufteilung. ':''}Nur neue Anschaffungen. Gesamtpreis = Material + Einbau. ${focus?'Das HEMS ist ein Paketpreis und nur im Gesamtpreis und Eigenanteil enthalten. ':''}${notes.join(' ')}</p>
  <h3>Wann zahlt sich die Investition aus?</h3>
  <p>${pay===null?'Die Einsparungen decken den Eigenanteil innerhalb der gewählten Laufzeit nicht.'+beyond:pay===0?'Es bleibt kein Eigenanteil.':'Im '+Math.ceil(pay)+'. Betriebsjahr decken die angesammelten Einsparungen den Eigenanteil.'} ${totals.grant?'Ohne Zuschüsse beträgt die Amortisationszeit im Modell '+(raw===null?'mehr als '+life+' Jahre':term(raw))+'.':''}</p>
  <div id="balanceGraph">
