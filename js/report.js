@@ -12,7 +12,7 @@ function makeReport(){
  function page(title,sub){
  pages.push('');rect(0,0,595,68,ink);text(42,43,'Energy Simulation Tool',21,true,lime);text(386,41,'ENERGIEBERICHT   /   '+new Date().toLocaleDateString('de-DE'),10,true,'1 1 1')
  text(42,116,title,24,true);text(42,141,sub,11,false,mut)
- rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung · '+tot.weather,9,false,mut);text(504,807,pages.length+'  /  '+(5+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
+ rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung · '+tot.weather,9,false,mut);text(504,807,pages.length+'  /  '+(6+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)),10,true)
  }
  const heading=(y,s)=>text(42,y,s,15,true,green)
  function rows(y,list){list.forEach(([l,v],i)=>{let top=y+i*29;if(i%2===0)rect(42,top,511,29,light);text(53,top+19,l);text(333,top+19,v,11,true)})}
@@ -116,6 +116,13 @@ function makeReport(){
  para(650,'Der Speicher kann Platz für spätere Überschüsse lassen. Die Simulation nutzt stündliche SMARD-Preise 2025 und modellierte PV-Werte. Die EEG-Regeln sind manuell gewählte Szenarien. Eine Verlängerung der Förderung ist nicht berücksichtigt.')
  para(737,snapshot.hems?.focus.plan?.delay?'Im gewählten HEMS-Plan wird die Ladung verschoben.':'Die Vergleichswerte sind ein separates technisches Szenario.')
  }
+ const a=snapshot.advice,w=a.winner
+ page('Investitionsberater',a.title+'   /   Budget '+money(a.limit)+'   /   '+a.count+' Varianten im Budget')
+ heading(182,'Empfohlener Zubau')
+ para(210,a.summary)
+ if(w)rows(265,[['Eigenanteil',money(w.net)],['Zuschüsse',money(w.grant)],['Budget übrig',money(a.limit-w.net)],['Ersparnis im ersten Jahr',money(w.gain)],['Überschuss nach '+life+' Jahren',money(w.balance)],['Autarkie',pct(w.aut)],['Amortisation',Number.isFinite(w.pay)?hNum(w.pay)+' Jahre':'Über '+life+' Jahre']])
+ else para(265,a.message)
+ para(514,'Die Empfehlung ist ein eigenes Szenario. Die anderen Seiten zeigen die aktuellen Eingaben. '+a.details)
  const objs=['','<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')+'] >>',...['Helvetica','Helvetica-Bold'].map(f=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+f+' /Encoding /WinAnsiEncoding >>')]
  pages.forEach((p,i)=>objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+i*2)+' 0 R >>','<< /Length '+p.length+' >>\nstream\n'+p+'endstream'))
  let pdf='%PDF-1.4\n',xref='xref\n0 '+objs.length+'\n0000000000 65535 f \n'

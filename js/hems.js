@@ -20,10 +20,9 @@ $('#hems').addEventListener('input',e=>{if(['hemEV','hemHeat'].includes(e.target
 const hMoney=v=>(Math.abs(v)<.005?0:v).toLocaleString('de-DE',{style:'currency',currency:'EUR'})
 const hNum=v=>v.toLocaleString('de-DE',{maximumFractionDigits:2})
 const hAuto=r=>100*r.self/(r.L||1),hShare=r=>100*r.self/(r.pv||1)
-function hemsAnalysis(o,base,bill,fit,rate){
+function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.G14.has){
  const result=$('#hemResult')
- result.hidden=!$('#useHems').checked
- if(result.hidden)return null
+ if(!preview){result.hidden=!$('#useHems').checked;if(result.hidden)return null}
  const years=nv('hemYears'),choice=$('#hemChoice').selectedIndex-1
  const amtEV=o.ev?nv('hemEV')/100:0,amtHeat=o.wp?nv('hemHeat')/100:0
  const evLimit=nv('wbP'),heatLimit=nv('hpP')
@@ -60,6 +59,7 @@ function hemsAnalysis(o,base,bill,fit,rate){
  }
  const initial={car:originalCar,heat:recover(originalHeat,false),...control}
  if(!initial.heat){
+ if(preview)return null
  result.innerHTML='<h3>LPC-Szenario nicht berechenbar</h3><p>Die Wärmepumpe kann die ausfallende Heizleistung nicht nachholen. Prüfe Leistung und Eingriffe im <a href="#hems">HEMS-Schritt</a>.</p>'
  return null
  }
@@ -133,7 +133,7 @@ function hemsAnalysis(o,base,bill,fit,rate){
  leafPlans.push(schedule(false,true,heatMode))
  if(amtEV)leafPlans.push(schedule(true,true,heatMode))
  }
- const canGrid=leaf.grid&&o.cap>0&&($('#dyn').checked||($('#variable').checked&&window.G14.has))
+ const canGrid=leaf.grid&&o.cap>0&&($('#dyn').checked||($('#variable').checked&&networkEligible))
  const phasePlans=leaf.switchable&&amtEV?[schedule(true,false,'both',true)]:[]
  if(phasePlans.length&&amtHeat&&(leaf.heatSolar||leaf.heatPrice))phasePlans.push(schedule(true,true,heatMode,true))
  function evaluate(plan){
@@ -165,7 +165,7 @@ function hemsAnalysis(o,base,bill,fit,rate){
  return {...best([...leafPlans,...phasePlans].map(optimize)),available:[!!amtHeat,!!amtEV,!!leaf.switchable,!!leaf.canShift,!!leaf.lpc,!!leaf.lpp,!!canGrid]}
  }
  // One common dispatch scenario isolates price differences between offers.
- const battery=o.cap>0,tariff=$('#dyn').checked||($('#variable').checked&&window.G14.has)
+ const battery=o.cap>0,tariff=$('#dyn').checked||($('#variable').checked&&networkEligible)
  const features={
   heatSolar:true,heatPrice:tariff,
   switchable:!!amtEV&&evLimit>=4.14&&$('#phaseAuto').checked,
@@ -174,6 +174,7 @@ function hemsAnalysis(o,base,bill,fit,rate){
  }
  const compatible=!!(features.canShift||features.grid||features.lpp||(amtEV&&tot.ev>0)||(amtHeat&&tot.wp>0))
  const trial=compatible?planFor(features):baseline
+ if(preview)return compatible?{...trial,original:base}:null
  const options=managers.map((m,i)=>{
  const active=i===choice||(i!==3&&$('#consider'+i).checked)
  const fitCheck={...features,eligible:i!==3,status:'Kostenszenario ohne Geräteprüfung'}

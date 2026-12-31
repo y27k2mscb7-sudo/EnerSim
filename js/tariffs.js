@@ -102,7 +102,7 @@ function calc14a(network=null){
  <li>Modul 3 braucht ein intelligentes Messsystem. Die Einsparung hängt davon ab, wie viel Verbrauch du in den Niedertarif verschiebst.</li>
  <li>Der Netzentgeltvorteil wird nur einmal in die Gesamtkosten eingerechnet.</li>
  </ul></details></div>`;
- window.G14={tot,opts,has};
+ window.G14={tot,opts,has,eligible:el};
 }
 for(const evName of ['input','change'])document.addEventListener(evName,e=>{if(e.target.closest('#form')&&e.target.id!=='variable')calc14a()});
 

@@ -38,7 +38,8 @@ function run(){
  $('#showPlan').hidden=!hems?.focus.compatible
  $('#housePlan').checked=!!hems?.focus.compatible
  const budget=projectCosts(hp,wb,S,cost,ct,hems?.focus,life,r)
- snapshot={budget,solar,r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life,hems,alt};$('#openPDF').hidden=true;
+ const advice=investmentAdvice({cost,life,fit,price,dynamic,extra})
+ snapshot={advice,budget,solar,r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life,hems,alt};$('#openPDF').hidden=true;
  const oc=(t,o,why)=>`<div class='kpi'><div class='l'>${t}</div><div class='v' style='font-size:20px'>${o.k} kWp + ${o.c} kWh</div><div class='l' style='margin-top:6px'>Investition ${n0(o.inv)} € · Autarkie ${n0(o.aut*100)} % · Nutzen ${n0(o.net)} €/Jahr${o.pay>0?' · Amortisation ca. '+o.pay.toFixed(1).replace('.',',')+' Jahre':''}</div><div class='hint'>${why}</div></div>`;
  const maxk=$$('.roof').reduce((s,x)=>s+nv('ru'+x.dataset.roof),0)*nv('eta')/100;
  $('#cO').innerHTML=`<div class='kpis' style='grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:0'>${oc('Wirtschaftlichste Lösung',eco,'Höchster jährlicher Nutzen nach Abzug der auf '+life+' Jahre verteilten Investition und der Wartung.')}${oc('Höchste Autarkie',aut,'Größter Anteil des Verbrauchs aus eigener Erzeugung, unabhängig von den Kosten.')}${oc('Geringste Investitionskosten',chp,pos.length?'Günstigste Kombination, die sich noch rechnet.':'Keine Kombination rechnet sich, daher die günstigste.')}</div><p class='hint'>Verglichen werden PV von 6 kWp bis zur Dachgrenze (maximal 20 kWp) und Speicher 0 bis 20 kWh für dein Verbrauchsprofil. Bestandsanlagen sind nicht eingerechnet. Auf deiner nutzbaren Dachfläche passen etwa ${maxk.toFixed(1).replace('.',',')} kWp. Netzentgeltvorteil und Strompreissteigerung sind enthalten.</p>`}

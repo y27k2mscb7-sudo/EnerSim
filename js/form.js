@@ -78,7 +78,7 @@ const modules=[
 <div class="geoFrame">
 ${germanyMap}
 <div class="geoTools"><button type="button" class="btn" id="zoomIn" aria-label="Vergrößern">+</button><span id="zoomLevel"></span><button type="button" class="btn" id="zoomOut" aria-label="Verkleinern">−</button></div></div>
-<div id="geoInfo" role="status"></div><p class="hint" id="grantLocation"></p>
+<div id="geoInfo" role="status"></div><p class="hint" id="grantLocation"></p><p><a href="#wirt">Investitionsberater · Budget und Ziel festlegen →</a></p>
 <div class="hint">Tippen setzt die Markierung. Mit + / − oder Mausrad zoomen und durch Ziehen verschieben. Die Ortung benötigt deine Freigabe. Koordinaten werden lokal gespeichert.</div>
 <div class="sub"><strong>Wetterprofil 2025</strong><p id="weatherSites" aria-live="polite"></p><p class="hint">Quelle: <a href="https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/" target="_blank" rel="noopener">Deutscher Wetterdienst, Climate Data Center</a>. Die Simulation gewichtet stündliche Temperatur, Global- und Diffusstrahlung nach Entfernung. Fehlende Stunden werden über weitere Stationen ergänzt. Die Messwerte stammen aus der Region, nicht direkt von deinem Dach.</p></div>
 <div class="hint">Grenzen (VG250, projiziert) © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2026) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> · <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a></div>`)},
@@ -98,7 +98,7 @@ ${germanyMap}
  </div></div>
  <div class="sub">${tog('hasPv','Bestehende Photovoltaikanlage vorhanden',0)}<div id="pvEx" class="f hide">${num('exPv','Bestehende PV-Leistung','kWp',0.5,50,0.1,5)}</div>${tog('hasBat','Bestehender Batteriespeicher vorhanden',0)}<div id="batEx" class="f hide">${num('exBat','Bestehende Speicherkapazität','kWh',1,50,0.5,5)}</div></div>`)},
 {id:'pv',nav:'Photovoltaik',render:()=>sect('pv','pv','Photovoltaikanlage','Gewünschte Größe und Modultechnik',
- `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',1,30,0.1,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',1,50,0.1,12,{hint:'Wird aus der nutzbaren Dachfläche geschätzt.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
+ `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',0,30,0.1,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',1,50,0.1,12,{hint:'Wird aus der nutzbaren Dachfläche geschätzt.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
  <p class="hint" style="margin:12px 0 0">Ausrichtung und Neigung der Module übernimmt Energy Simulation Tool aus den Dachflächen. Die wirtschaftlich beste Größe schlägt die Simulation später vor.</p>`)},
 {id:'speicher',nav:'Speicher',render:()=>sect('speicher','bat','Batteriespeicher','Kapazität und technische Eckwerte',
  `<div class="hint" style="font-weight:600;color:var(--ink);font-size:13px">Speichergröße</div><div class="sel" id="batSizes"></div>
@@ -162,7 +162,13 @@ ${[['hiFrom','Hochtarif ab','17:15'],['hiTo','Hochtarif bis','20:15'],['loFrom',
 </div><p class="hint">Täglich, ganzjährig. In der übrigen Zeit gilt der Standardtarif. Der stündliche Netzbezug wird innerhalb der Stunde gleichmäßig verteilt. Messkosten nur einmal ansetzen.</p></div>${num('meterExtra','Zusatzkosten nur für Modul 3','€/Jahr',0,1000,1,0)}
 </div></div></div>`,true)}
 ,{id:'wirt',nav:'Wirtschaft',render:()=>sect('wirt','bolt','Wirtschaftliche Annahmen','Beispielannahmen, bitte mit eigenen Angeboten ersetzen',
- `<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,20,0.1,8)}${num('wart','Wartung','% der Investition/Jahr',0,5,0.1,1)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Material und Einbau</h3>
+ `<div class="dv"><h3>Investitionsberater</h3>
+<div class="f">${num('investLimit','Verfügbares Budget','€',0,1000000,1,25000)}
+${sel('investGoal','Optimierungsziel',['Größter Überschuss','Schnellste Amortisation','Höchste Autarkie','Größte jährliche Ersparnis'],'Größter Überschuss')}</div>
+<p>Das Budget gilt für den Eigenanteil inklusive Einbau nach Zuschüssen. Vorhandene Geräte bleiben erhalten. Geplante Wärmepumpe und Wallbox werden jeweils mit und ohne Kauf verglichen.</p>
+${tog('investHems','HEMS als mögliche Investition prüfen',1)}
+<p class="hint">Auch wenn dein aktuelles Projekt ohne HEMS rechnet, kann der Berater die hinterlegten Angebote vergleichen. Die Empfehlung ändert deine Eingaben erst beim Übernehmen.</p></div>
+<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,20,0.1,8)}${num('wart','Wartung','% der Investition/Jahr',0,5,0.1,1)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Material und Einbau</h3>
 <p>Der Einbau kommt zum Materialpreis hinzu. Passe beide Beträge pro Komponente an. Bei Eigenmontage oder einem Komplettpreis kannst du den Einbau auf 0 € setzen. Bestand zählt nur im Betrieb.</p>
 <div class="f pricePair">
 ${num('cPv','PV mit Wechselrichter · Material','€/kWp',0,3000,1,500)}
