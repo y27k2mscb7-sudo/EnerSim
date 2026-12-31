@@ -59,6 +59,7 @@ function showEnerSim(){
  else window.scrollTo(0,0)
  return
  }
+ positionPlanActions()
  const last=step===modules.length-1
  formSteps.forEach((el,i)=>el.hidden=i!==step)
  $('#form').hidden=result
@@ -85,5 +86,17 @@ function showEnerSim(){
  syncRates()
  window.scrollTo(0,0)
 }
+// The navigation wraps on narrow screens and scrolls away in short landscape views.
+function positionPlanActions(){
+ const header=$('body > header'),style=getComputedStyle(header)
+ const offset=style.position==='sticky'?header.offsetHeight+(parseFloat(style.top)||0):0
+ const root=document.documentElement.style
+ root.setProperty('--plan-offset',offset+'px')
+ root.setProperty('--actions-height',$('.planActions').offsetHeight+'px')
+}
+const planSizes=new ResizeObserver(positionPlanActions)
+planSizes.observe($('body > header'))
+planSizes.observe($('.planActions'))
+window.addEventListener('resize',positionPlanActions)
 window.addEventListener('hashchange',showEnerSim)
 showEnerSim()
