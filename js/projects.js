@@ -104,6 +104,7 @@
   if(open!==undefined){
    const p=account.projects[+open]
    if(!confirm('„'+p.name+'“ öffnen und die aktuellen Eingaben ersetzen?'))return
+   $('#quickNotice').hidden=true
    restoreInputs(p.inputs)
    $('#vName').value=p.name
    dialog.close()

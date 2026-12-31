@@ -1,5 +1,6 @@
 // Each candidate keeps the existing system. k and c are additions only.
 function advisorRelief(sys){
+ if(!$("#m14").selectedIndex)return {variable:false,value:()=>0}
  const devices=G14.eligible.filter(d=>d.k==='hp'?sys.wp:sys.ev)
  const module=$('#m14').selectedIndex
  const variable=devices.length>0&&module===3
@@ -14,7 +15,7 @@ function advisorRelief(sys){
  }
  return {variable,value:q=>fixed+(variable?q.network:0)}
 }
-function investmentAdvice({cost,life,fit,price,dynamic,extra}){
+function investmentAdvice({cost,life,fit,price,dynamic,extra},preview=false){
  const limit=nv('investLimit'),goal=$('#investGoal').selectedIndex
  const existing={kwp:$('#hasPv').checked?nv('exPv'):0,cap:$('#hasBat').checked?nv('exBat'):0,
   wp:$('#hasHp').checked&&$('#hpStat').value==='Vorhanden',ev:$('#hasWb').checked&&$('#wallStatus').value==='Vorhanden'}
@@ -95,6 +96,7 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra}){
  const summary=winner?label(winner):'Bestand beibehalten'
  const details='PV-Zubau bis '+hNum(Math.min(max,30))+' kWp, Speicher bis 30 kWh in Stufen. Bestand bleibt erhalten. '+(offers.length?'HEMS für eine Vorauswahl je Geräte- und Speichergruppe mit identischen Funktionsannahmen. ':'Ohne HEMS. ')+(goal===2?'Autarkie bezieht sich auf den jeweiligen Strombedarf. Auch unwirtschaftliche Varianten sind möglich.':'Nur positive Überschüsse über die Nutzungsdauer zählen.')+' Eigene Zuschüsse gelten als Festbeträge. Förderfähigkeit für die empfohlene Größe prüfen.'
  const metric=(name,value)=>'<div class="kpi"><div class="l">'+name+'</div><strong>'+value+'</strong></div>'
+ if(preview)return {winner,title,summary,limit,message,count:options.length}
  $('#advice').innerHTML=`<div class="ch"><div><h2>Investitionsberater</h2><p>${title} · Budget ${hMoney(limit)} · ${life} Jahre</p></div></div>
  <h3 style="color:var(--g)">${summary}</h3>
  ${winner?`<div class="kpis">${metric('Eigenanteil',hMoney(winner.net))}${metric('Ersparnis im 1. Jahr',hMoney(winner.gain))}${metric('Überschuss nach '+life+' Jahren',hMoney(winner.balance))}${metric('Autarkie',hNum(winner.aut*100)+' %')}</div>

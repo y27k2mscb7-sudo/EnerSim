@@ -12,7 +12,7 @@ function updatePayback(){
  get('payback').textContent=gain?'Mit Zuschuss nach '+years(19000-alt)+' Jahren statt nach '+years(25000-alt)+' Jahren':'Ohne jährliche Ersparnis amortisieren sich die Mehrkosten nicht.';
  get('fundDetail').textContent='Der Zuschuss von 6.000 € senkt die Mehrkosten von '+money(25000-alt)+' auf '+money(19000-alt)+'. Du sparst im Beispiel insgesamt '+money(gain)+' pro Jahr.';
 }
-document.querySelectorAll('#intro input').forEach(el=>el.addEventListener('input',updatePayback));
+document.querySelectorAll('#intro .example input').forEach(el=>el.addEventListener('input',updatePayback));
 updatePayback();
 let step=0
 const formSteps=modules.map(m=>document.getElementById(m.id))
@@ -55,7 +55,7 @@ function showEnerSim(){
  step=result?modules.length:target==='planen'?0:modules.findIndex(m=>m.id===target)
  document.body.classList.toggle('planning',step>=0)
  if(step<0){
- if(['ablauf','vorteile','sektorenkopplung','faq'].includes(target))document.getElementById(target).scrollIntoView()
+ if(['schnellcheck','ablauf','vorteile','sektorenkopplung','faq'].includes(target))document.getElementById(target).scrollIntoView()
  else window.scrollTo(0,0)
  return
  }

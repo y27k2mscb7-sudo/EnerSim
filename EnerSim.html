@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/enersim.css">
 <link rel="stylesheet" href="css/projects.css?v=sticky-1">
 <link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="css/quick.css">
 </head>
 <body>
 <div id="intro">
@@ -19,7 +20,7 @@
 <div class="eyebrow">ENERGIESIMULATION FÜR DEIN ZUHAUSE</div>
 <h1>Strom, Wärme<br>und Mobilität.<br><span>Ein System.</span></h1>
 <p>Wie viel kostet es, dein Haus zu heizen und dein Auto zu laden? Vergleiche Wärmepumpe und Wallbox im Zusammenspiel mit Photovoltaik und Speicher.</p>
-<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#planen">System planen <span>→</span></a><a href="#vorteile">Förderung entdecken ↓</a></div>
+<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#schnellcheck">2-Minuten-Schnellcheck <span>→</span></a><a href="#planen">Detailplanung →</a><a href="#vorteile">Förderung entdecken ↓</a></div>
 </div>
 <div class="visual">
 <svg class="scene" viewBox="0 0 600 490" role="img" aria-label="Vernetztes Haus mit Wärmepumpe, Wallbox, Photovoltaik und Batteriespeicher">
@@ -59,6 +60,31 @@
 <g stroke="#acfa68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-17" y="-19" width="25" height="34" rx="5"/><path d="M8 3Q13 3 13 12C13 20 22 20 22 12V-8L16-14M-3-11L-9-1H0L-6 8"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Wallbox</text></g>
 </svg></div>
 </div></div>
+<section class="wrap" id="schnellcheck" aria-labelledby="quickTitle">
+<div class="quickCopy"><div class="eyebrow">SCHNELLCHECK · CA. 2 MINUTEN</div>
+<h2 id="quickTitle">Was lohnt sich für dein Haus?</h2>
+<p>Vergleiche erste Investitionen für ein Einfamilienhaus ohne bestehende Solaranlage. Passe die Beispielwerte an und sieh, wie weit dein Budget reicht.</p>
+<details><summary>Wie wird gerechnet?</summary><p>Ein Süddach mit 35° Neigung, 21 % Modulwirkungsgrad, 35 ct/kWh Strompreis und 20 Jahre Nutzung. Ohne Ort gilt ein Beispielstandort in Mitteldeutschland. Mit Ort nutzen wir einen Punkt innerhalb der Gemeinde für Wetter und regionale Förderungen.</p>
+<p>Material, Einbau, Wartung und HEMS werden mit den Standardwerten der Detailplanung geschätzt. Die Wärmepumpe setzt einen förderfähigen Heizungstausch im Bestand voraus. Zuschüsse sind unverbindlich. Prüfe Dach, Standort, Tarife und Angebote in der Detailplanung.</p></details></div>
+<div class="quickPanel">
+<form id="quickForm">
+<div class="quickGrid">
+<label>Haushaltsstrom pro Jahr <span>kWh</span><input id="quickKwh" type="number" inputmode="numeric" min="500" max="20000" required value="3500"></label>
+<label>Nutzbare Dachfläche <span>m²</span><input id="quickRoof" type="number" inputmode="numeric" min="5" max="400" required value="55"></label>
+<label>Budget nach Zuschüssen <span>€</span><input id="quickBudget" type="number" inputmode="numeric" min="0" max="1000000" required value="25000"></label>
+<label>Dein Ziel<select id="quickGoal"></select></label>
+</div>
+<label>Gemeinde <span>optional</span><input id="quickCity" type="text" list="quickCities" placeholder="Ortsnamen eingeben" autocomplete="off"></label>
+<datalist id="quickCities"></datalist>
+<label class="quickToggle"><input type="checkbox" id="quickHp"> Heizungstausch mit Wärmepumpe prüfen</label>
+<label id="quickHeatBox" hidden>Wärmebedarf pro Jahr <span>kWh</span><input id="quickHeat" type="number" min="2000" max="60000" value="18000" required disabled></label>
+<label class="quickToggle"><input type="checkbox" id="quickEv"> Wallbox für ein E-Auto prüfen</label>
+<label id="quickKmBox" hidden>Fahrleistung pro Jahr <span>km</span><input id="quickKm" type="number" min="1000" max="60000" value="12000" required disabled></label>
+<button class="pill" type="submit">Empfehlung berechnen →</button><span id="quickError" role="alert"></span>
+</form>
+<div id="quickAnswer" hidden tabindex="-1" aria-live="polite"></div>
+</div>
+</section>
 <section class="wrap benefits" id="vorteile">
 <div class="eyebrow">FÖRDERUNG & NETZENTGELTE</div>
 <h2>Wie schnell rechnet sich der Umstieg?</h2>
@@ -143,6 +169,7 @@
 <div class="planActions"><button class="vaultOpen" type="button">Meine Projekte</button>
 <button type="button" class="btn p" id="resultShortcut">Zum Ergebnis</button>
 <button type="button" class="btn p" id="pdfTop" hidden>PDF herunterladen</button></div>
+<div id="quickNotice" hidden>Schnellcheck übernommen. Prüfe die Beispielwerte und den Standort. <button class="btn" type="button" id="quickUndo">Vorherigen Entwurf wiederherstellen</button></div>
 <form id="form" class="grid" novalidate></form>
 <div class="cta"><button class="btn" type="button" id="prevStep">Zurück</button><button class="btn p" type="button" id="nextStep">Weiter</button><button class="btn p" id="go" type="button">Berechnen</button><button class="btn" id="demo" type="button">Demoprojekt laden</button><button class="btn" id="reset" type="button">Zurücksetzen</button><span id="status">Alle Angaben lassen sich jederzeit ändern.</span></div>
 
@@ -193,7 +220,7 @@
 <script src="vendor/three.min.js"></script>
 <script src="data/germany.js"></script>
 <script src="data/prices-2025.js"></script>
-<script src="js/form.js?v=advisor-1"></script>
+<script src="js/form.js?v=quick-1"></script>
 <script src="js/inputs.js"></script>
 <script src="data/weather-2025.js"></script>
 <script src="data/conditions-2025.js"></script>
@@ -211,12 +238,13 @@
 <script src="data/municipalities.js"></script>
 <script src="js/regional.js?v=advisor-1"></script>
 <script src="js/costs.js"></script>
-<script src="js/advisor.js"></script>
+<script src="js/advisor.js?v=quick-1"></script>
 <script src="js/results.js?v=advisor-1"></script>
 <script src="js/storage.js?v=advisor-1"></script>
 <script src="js/house.js"></script>
 <script src="js/report.js?v=advisor-1"></script>
-<script src="js/app.js?v=advisor-1"></script>
+<script src="js/app.js?v=quick-1"></script>
+<script src="js/quick.js"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <div class="vrow"><small>Energy Simulation Tool · LOKALES KONTO</small><button id="vClose" aria-label="Schließen">×</button></div>
 <h2 id="vaultTitle">Meine Projekte</h2>
@@ -238,11 +266,12 @@
 </div>
 <p role="status" id="vStatus"></p>
 </dialog>
-<script src="js/projects.js"></script>
+<script src="js/projects.js?v=quick-1"></script>
 <dialog id="siteMenu" aria-labelledby="menuTitle">
  <div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
  <nav aria-label="Hauptmenü">
   <a href="#intro">Startseite</a>
+  <a href="#schnellcheck">Schnellcheck</a>
   <a href="#planen">Energierechner</a>
   <button type="button" id="menuProjects">Meine Projekte</button>
   <small>Wissen &amp; Planung</small>
