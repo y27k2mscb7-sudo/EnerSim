@@ -234,5 +234,6 @@ const demo=[['Empfohlene PV-Anlage','9,8','kWp',1],['Empfohlener Speicher','8','
 ['Stromkosten ohne PV','4.060','€'],['Stromkosten mit Energiesystem','1.470','€'],['Jährliche Einsparung','2.590','€',1],['CO₂-Einsparung','3.350','kg']];
 
 /* ---- Aufbau ---- */
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let calculationRoot=document
+const $=s=>calculationRoot.querySelector(s),$$=s=>[...calculationRoot.querySelectorAll(s)];
 $('#form').innerHTML=modules.map(m=>m.render()).join('');
