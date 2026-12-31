@@ -86,7 +86,7 @@ ${germanyMap}
  `<div class="f">${sel('typ','Gebäudetyp',['Einfamilienhaus'],'Einfamilienhaus')}${num('baujahr','Baujahr','',1850,2026,1,1995)}${num('wohn','Wohnfläche','m²',30,600,5,140)}${sel('zustand','Energetischer Zustand (optional)',['Unbekannt','Unsaniert','Teilsaniert','Vollsaniert','Neubau / KfW-Standard'],'Unbekannt')}</div>
  <div class="sub"><div class="ch" style="margin-bottom:12px"><div><h2 style="font-size:15px">Dachflächen</h2><p>Mehrere Flächen mit unterschiedlicher Ausrichtung möglich.</p></div><button type="button" class="btn" id="addRoof" style="margin-left:auto">+ Dachfläche</button></div><div id="roofs"></div></div>`,true)},
 {id:'strom',nav:'Strom',render:()=>sect('strom','bolt','Stromverbrauch','Haushalt und bestehende Anlagen',
- `<div class="f">${num('kwh','Jahresverbrauch Haushalt','kWh',500,20000,100,3500,{slider:1})}${num('pers','Personen im Haushalt','',1,12,1,3)}${num('preis','Aktueller Strompreis','€/kWh',0.1,1,0.01,0.35)}</div>
+ `<div class="f">${num('kwh','Jahresverbrauch Haushalt','kWh',500,20000,100,3500,{slider:1})}${num('pers','Personen im Haushalt','',1,12,1,3)}${num('preis','Aktueller Strompreis','€/kWh',0.01,2,'any',0.35)}</div>
  <div class="sub">
  ${tog('manualLoads','Jahresverbrauch einzelner Geräte eingeben',0)}
  <div class="dv hide" id="loadFields">
@@ -98,15 +98,15 @@ ${germanyMap}
  </div></div>
  <div class="sub">${tog('hasPv','Bestehende Photovoltaikanlage vorhanden',0)}<div id="pvEx" class="f hide">${num('exPv','Bestehende PV-Leistung','kWp',0.5,50,0.1,5)}</div>${tog('hasBat','Bestehender Batteriespeicher vorhanden',0)}<div id="batEx" class="f hide">${num('exBat','Bestehende Speicherkapazität','kWh',1,50,0.5,5)}</div></div>`)},
 {id:'pv',nav:'Photovoltaik',render:()=>sect('pv','pv','Photovoltaikanlage','Gewünschte Größe und Modultechnik',
- `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',0,30,0.1,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',1,50,0.1,12,{hint:'Wird aus der nutzbaren Dachfläche geschätzt.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
+ `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',0,100,0.01,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',1,50,0.1,12,{hint:'Wird aus der nutzbaren Dachfläche geschätzt.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
  <p class="hint" style="margin:12px 0 0">Ausrichtung und Neigung der Module übernimmt Energy Simulation Tool aus den Dachflächen. Die wirtschaftlich beste Größe schlägt die Simulation später vor.</p>`)},
 {id:'speicher',nav:'Speicher',render:()=>sect('speicher','bat','Batteriespeicher','Kapazität und technische Eckwerte',
  `<div class="hint" style="font-weight:600;color:var(--ink);font-size:13px">Speichergröße</div><div class="sel" id="batSizes"></div>
- <div class="f" style="margin-top:14px">${num('cap','Kapazität','kWh',0,30,0.1,8,{slider:1})}${num('bEta','Wirkungsgrad','%',70,100,1,92)}${num('bP','Lade-/Entladeleistung','kW',0.5,20,0.5,4)}</div>`)},
+ <div class="f" style="margin-top:14px">${num('cap','Kapazität','kWh',0,100,0.01,8,{slider:1})}${num('bEta','Wirkungsgrad','%',70,100,1,92)}${num('bP','Lade-/Entladeleistung','kW',0.5,20,0.5,4)}</div>`)},
 {id:'wp',nav:'Wärmepumpe',render:()=>sect('wp','hp','Wärmepumpe','Zusätzlicher Stromverbraucher im System',
- `${tog('hasHp','Wärmepumpe vorhanden oder geplant',1)}<div id="hpBox"><div class="f">${sel('hpStat','Status',['Vorhanden','Geplant'],'Geplant')}${num('hpP','Elektrische Leistungsaufnahme','kW',0.5,15,0.1,3)}${num('heat','Jährlicher Wärmebedarf','kWh',2000,60000,500,18000,{slider:1})}${sel('alt','Bisheriger Energieträger',['Gas','Öl','Strom','Fernwärme'],'Gas')}${num('vl','Vorlauftemperatur','°C',25,70,1,35,{slider:1})}${num('jaz','Erwartete Jahresarbeitszahl (JAZ)','',1.5,6,0.1,3.5,{slider:1})}</div></div>`)},
+ `${tog('hasHp','Wärmepumpe vorhanden oder geplant',1)}<div id="hpBox"><div class="f">${sel('hpStat','Status',['Vorhanden','Geplant'],'Geplant')}${num('hpThermal','Heizleistung laut Angebot','kW Wärme',0,60,'any',0,{hint:'0 = unbekannt. Für die Simulation zählt der Wärmebedarf mit JAZ.'})}${num('hpP','Elektrische Leistungsaufnahme','kW',0.5,15,0.1,3)}${num('heat','Jährlicher Wärmebedarf','kWh',2000,60000,500,18000,{slider:1})}${sel('alt','Bisheriger Energieträger',['Gas','Öl','Strom','Fernwärme'],'Gas')}${num('vl','Vorlauftemperatur','°C',25,70,1,35,{slider:1})}${num('jaz','Erwartete Jahresarbeitszahl (JAZ)','',1,7,0.1,3.5,{slider:1})}</div></div>`)},
 {id:'wb',nav:'Wallbox',render:()=>sect('wb','ev','Wallbox und Elektromobilität','Ladeverhalten für die Eigenverbrauchsberechnung',
- `${tog('hasWb','Wallbox vorhanden oder geplant',1)}<div id="wbBox"><div class="f">${sel('wallStatus','Status der Wallbox',['Vorhanden','Geplant'],'Geplant')}${sel('wbP','Ladeleistung',['3,7 kW','7,4 kW','11 kW','22 kW'],'11 kW')}${num('nev','Anzahl Elektrofahrzeuge','',1,4,1,1)}${num('km','Jahresfahrleistung','km',1000,60000,500,12000,{slider:1})}${num('evc','Verbrauch Fahrzeug','kWh/100 km',10,35,0.5,18)}</div>
+ `${tog('hasWb','Wallbox vorhanden oder geplant',1)}<div id="wbBox"><div class="f">${sel('wallStatus','Status der Wallbox',['Vorhanden','Geplant'],'Geplant')}${num('wbP','Ladeleistung','kW',0.01,50,'any',11)}${num('nev','Anzahl Elektrofahrzeuge','',1,4,1,1)}${num('km','Jahresfahrleistung','km',1000,60000,500,12000,{slider:1})}${num('evc','Verbrauch Fahrzeug','kWh/100 km',10,35,0.5,18)}</div>
  <div class="sub"><strong>Tägliche Fahrzeiten</strong>
  <div class="f">${sel('departure','Abfahrt',driveHours,'07:00')}${sel('arrival','Rückkehr',driveHours,'18:00')}</div>
  <p class="hint">Gilt täglich für alle Fahrzeuge. Gleiche Zeiten bedeuten ganztägig zu Hause. Geladen wird nur während der Standzeit im gewählten Ladefenster.</p>
@@ -168,20 +168,20 @@ ${sel('investGoal','Optimierungsziel',['Größter Überschuss','Schnellste Amort
 <p>Das Budget gilt für den Eigenanteil inklusive Einbau nach Zuschüssen. Vorhandene Geräte bleiben erhalten. Geplante Wärmepumpe und Wallbox werden jeweils mit und ohne Kauf verglichen.</p>
 ${tog('investHems','HEMS als mögliche Investition prüfen',1)}
 <p class="hint">Auch wenn dein aktuelles Projekt ohne HEMS rechnet, kann der Berater die hinterlegten Angebote vergleichen. Die Empfehlung ändert deine Eingaben erst beim Übernehmen.</p></div>
-<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,20,0.1,8)}${num('wart','Wartung','% der Investition/Jahr',0,5,0.1,1)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Material und Einbau</h3>
+<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,100,'any',8)}${num('wart','Wartung','% der Investition/Jahr',0,10,'any',1)}${num('offerFee','Weitere jährliche Kosten','€/Jahr',0,100000,'any',0)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Material und Einbau</h3><input type="hidden" id="offerOrigin" value=""><p id="offerExplanation" class="hint" hidden>Aus einem Angebot übernommen. Paketpreise wurden nach den Standardkosten verteilt. Material und Montage sowie die Verteilung pauschaler Zuschüsse sind Schätzungen. Bei Änderungen bitte die Zuordnung prüfen.</p>
 <p>Der Einbau kommt zum Materialpreis hinzu. Passe beide Beträge pro Komponente an. Bei Eigenmontage oder einem Komplettpreis kannst du den Einbau auf 0 € setzen. Bestand zählt nur im Betrieb.</p>
 <div class="f pricePair">
-${num('cPv','PV mit Wechselrichter · Material','€/kWp',0,3000,1,500)}
-${num('installPV','PV · Einbau','€/kWp',0,3000,1,145)}
+${num('cPv','PV mit Wechselrichter · Material','€/kWp',0,20000000,'any',500)}
+${num('installPV','PV · Einbau','€/kWp',0,20000000,'any',145)}
 </div><div class="f pricePair">
-${num('cBat','Speicher · Material','€/kWh',0,1500,1,300)}
-${num('installBat','Speicher · Einbau','€/kWh',0,1500,1,43)}
+${num('cBat','Speicher · Material','€/kWh',0,20000000,'any',300)}
+${num('installBat','Speicher · Einbau','€/kWh',0,20000000,'any',43)}
 </div><div class="f pricePair">
-${num('priceWall','Wallbox · Material','€',0,50000,1,500)}
-${num('installWall','Wallbox · Einbau','€',0,50000,1,300)}
+${num('priceWall','Wallbox · Material','€',0,20000000,'any',500)}
+${num('installWall','Wallbox · Einbau','€',0,20000000,'any',300)}
 </div><div class="f pricePair">
-${num('pricePump','Wärmepumpe · Material','€',0,200000,1,12000)}
-${num('installPump','Wärmepumpe · Einbau','€',0,200000,1,4500)}
+${num('pricePump','Wärmepumpe · Material','€',0,20000000,'any',12000)}
+${num('installPump','Wärmepumpe · Einbau','€',0,20000000,'any',4500)}
 </div>
 <p class="hint">Material und Einbau sind anpassbare Beispielwerte. <a target="_blank" rel="noopener" href="https://www.adac.de/rund-ums-haus/energie/versorgung/solaranlage-mit-speicher/">PV und Speicher ↗</a> · <a target="_blank" rel="noopener" href="https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/laden/wallbox-kosten/">Wallbox ↗</a></p>
 <h3>Einmalige Zuschüsse</h3>
@@ -198,7 +198,7 @@ ${tog('fundSpeed','Voraussetzungen für den Klimageschwindigkeitsbonus erfüllt 
 ${sel('fundIncome','Einkommensbonus',['Kein Bonus','10 %','30 %','40 %'],'Kein Bonus')}
 <p class="hint">Maßgebliches zu versteuerndes Haushaltseinkommen bis 30.000 € → 40 %, bis 40.000 € → 30 %, bis 50.000 € → 10 %. Die Grenzen steigen einmalig um 10.000 € bei mindestens einem minderjährigen Kind mit Kindergeldanspruch im Haushalt. Gesamtgrenze 70 %, bei 40 % Einkommensbonus 80 %.</p>
 </div></div>
-<div id="pumpManual">${num('grant3','Eigener Zuschuss Wärmepumpe','€',0,200000,.01,0)}</div>
+<div id="pumpManual">${num('grant3','Eigener Zuschuss Wärmepumpe','€',0,2000000,.01,0)}</div>
 <p id="fundPreview" class="st" aria-live="polite"></p>
 <p class="hint">Keine Förderzusage. Voraussetzungen vor Beginn prüfen. <a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 ↗</a> · <a href="https://meine.kfw.de/zuschussrechner/458" target="_blank" rel="noopener">KfW-Zuschussrechner ↗</a></p></div>
 <div class="dv">
@@ -217,7 +217,7 @@ ${tog('localAuto','Regionale Schätzungen automatisch berücksichtigen',1)}
 <h3>Eigene Zuschüsse</h3>
 <p>Ein Betrag über 0 € ersetzt die regionale Schätzung der jeweiligen Komponente. Für weitere kombinierbare Zuschüsse den Gesamtbetrag eintragen.</p>
 <p>Für PV, Speicher und Wallbox gibt es für dieses Einfamilienhaus keinen einheitlichen Bundeszuschuss. <a href="https://www.kfw.de/270" target="_blank" rel="noopener">KfW 270 ↗</a> ist ein Kredit für erneuerbare Energien. Trage nur kombinierbare Zuschüsse ein, etwa aus <a href="https://www.foerderdatenbank.de/" target="_blank" rel="noopener">regionalen Programmen ↗</a>. Bei förderfähiger digitaler Anlagentechnik kommen laut <a href="https://www.bafa.de/SharedDocs/Downloads/DE/Energie/beg_em_foerderuebersicht.pdf?__blob=publicationFile&amp;v=13" target="_blank" rel="noopener">BAFA-Übersicht ↗</a> 15 % und gegebenenfalls 5 zusätzliche Prozentpunkte mit individuellem Sanierungsfahrplan infrage. Für ein HEMS nur den bestätigten Zuschuss ansetzen, falls dieser noch nicht im Kaufpreis enthalten ist.</p>
-<div class="f">${['PV mit Wechselrichter','Speicher','Wallbox','HEMS'].map((l,i)=>num('grant'+(i===3?4:i),'Zuschuss '+l,'€',0,200000,.01,0)).join('')}</div>
+<div class="f">${['PV mit Wechselrichter','Speicher','Wallbox','HEMS'].map((l,i)=>num('grant'+(i===3?4:i),'Zuschuss '+l,'€',0,2000000,.01,0)).join('')}</div>
 <h3>Vergleich vor der Investition</h3>
 <p>Bei geplanter Wärmepumpe zählt der bisherige Heizaufwand je kWh Nutzwärme, bei geplanter Wallbox der bisherige Ladepreis für dasselbe E-Auto. Bestehende Geräte werden mit ihrem Stromverbrauch simuliert.</p>
 <div class="f">

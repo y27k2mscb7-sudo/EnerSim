@@ -31,9 +31,11 @@ if(roofs.length){
 }
 migratePrices(o)
 // Preserve earlier project totals, including a deliberate zero subsidy.
-for(const key of ['investGoal','investLimit','investHems','fundOwner','fundSpeed','fundIncome','grant4','localAuto','localApproved','localClever','localCost','localDuty'])if(!(key in o))o[key]=blankProject[key]
+for(const key of ['offerOrigin','offerFee','hpThermal','investGoal','investLimit','investHems','fundOwner','fundSpeed','fundIncome','grant4','localAuto','localApproved','localClever','localCost','localDuty'])if(!(key in o))o[key]=blankProject[key]
 if(!o.fundMode)o.fundMode=Number(o.grant3)>0?'Eigener Betrag':'Ohne Zuschuss'
 if(o.manualLoads&&o.annual_other&&o.annual_office==null)o.annual_office='0'
+if(typeof o.wbP==='string')o.wbP=parseFloat(o.wbP.replace(',','.'))
+$('#offerExplanation').hidden=!o.offerOrigin
 for(const e of FE()){
  const k=e.id
  if(!Object.hasOwn(o,k))continue

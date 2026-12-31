@@ -29,3 +29,4 @@
 #angebote :focus-visible{outline:2px solid #acfa68;outline-offset:3px}
 @media(max-width:540px){#offerDrop{padding:18px 12px;text-align:center}#angebote .pill{padding:13px;width:100%}#offerRows .offerFields{gap:10px}#offerResult :is(td,th){padding:9px;font-size:13px}}
 #intro #offerRows article{animation:none}
+#angebote .ofTransfer{margin:12px 0 16px;max-width:100%;overflow-wrap:anywhere;border-color:#acfa68;color:#acfa68}#quickNotice{overflow-wrap:anywhere}

@@ -13,3 +13,18 @@ assert.equal(parse('Jahresverbrauch 3500 kWh').values.storage,undefined)
 assert.equal(parse('Nettopreis 12000 €').values.price,undefined)
 assert.deepEqual({...parse().values},{})
 console.log('Angebotstests bestanden')
+vm.runInContext(code.slice(code.indexOf('function allocateOffer('),code.indexOf('function transfer(')),ctx)
+const defaults={cPv:500,installPV:145,cBat:300,installBat:43,priceWall:500,installWall:300,pricePump:12000,installPump:4500}
+const multi=parse('PV-Anlage 10 kWp brutto 12.000,00 €','Speicher 8 kWh brutto 5.000,00 €','Gesamtpreis brutto 17.000,00 €').values
+assert.equal(multi.price,17000)
+assert.equal(multi.pvPrice,12000)
+assert.equal(multi.storagePrice,5000)
+const input={...multi,grant:1000}
+assert.throws(()=>ctx.allocateOffer({...input,price:16000},defaults),/Einzelpreise/)
+const prices=ctx.allocateOffer(input,defaults)
+assert.equal(prices.grant0+prices.grant1,1000)
+assert.equal(Math.round((prices.cPv+prices.installPV)*10*100),1200000)
+const pack=ctx.allocateOffer({price:34567.89,grant:5000,pv:10.45,storage:8,pump:8.5,wall:9.6,storagePrice:6000},defaults)
+assert.equal((pack.cBat+pack.installBat)*8,6000)
+assert.equal(Math.round(((pack.cPv+pack.installPV)*10.45+6000+pack.pricePump+pack.installPump+pack.priceWall+pack.installWall)*100),3456789)
+console.log('Übernahmetests bestanden')
