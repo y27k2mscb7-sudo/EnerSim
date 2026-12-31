@@ -1,3 +1,29 @@
+ // Run the synchronous engine against a detached form. Never save a preview as a project.
+ function simulatePreview(values,evaluate=investmentAdvice){
+  const copy=$('#form').cloneNode(true)
+  const saved={hh,wp,ev,pk,tot,gridRates,regionCache}
+  try{
+   calculationRoot=copy
+   $$('.roof').slice(1).forEach(el=>el.remove())
+   for(const el of $$('input[id],select[id]')){
+    if(!Object.hasOwn(values,el.id))continue
+    if(el.type==='checkbox')el.checked=values[el.id]
+    else el.value=values[el.id]
+   }
+   for(const chip of $$('#chg .chip'))chip.setAttribute('aria-pressed',String(chip.textContent===values.chargeChoice))
+   for(const id of ['weatherBadge','weatherInfo'])if(!$('#'+id)){
+    const label=document.createElement('span');label.id=id;copy.append(label)
+   }
+   gridRates=new Float64Array(H)
+   build()
+   const price=nv('preis'),fit=nv('fit')/100,base=nv('grund')
+   const cost=r=>r.grid*price+base-r.paid*fit
+   return evaluate({cost,life:nv('life'),fit,price,dynamic:false,extra:0},true)
+  }finally{
+   calculationRoot=document
+   ;({hh,wp,ev,pk,tot,gridRates,regionCache}=saved)
+  }
+ }
 ;(()=>{
  const form=$('#quickForm'),answer=$('#quickAnswer'),city=$('#quickCity')
  const goal=$('#quickGoal')
@@ -43,32 +69,6 @@
   city.setCustomValidity('Bitte eine Gemeinde aus der Liste auswählen oder das Feld leer lassen.')
   city.reportValidity()
  }
- // Run the synchronous engine against a detached form. Never save a preview as a project.
- function preview(values){
-  const copy=$('#form').cloneNode(true)
-  const saved={hh,wp,ev,pk,tot,gridRates,regionCache}
-  try{
-   calculationRoot=copy
-   $$('.roof').slice(1).forEach(el=>el.remove())
-   for(const el of $$('input[id],select[id]')){
-    if(!Object.hasOwn(values,el.id))continue
-    if(el.type==='checkbox')el.checked=values[el.id]
-    else el.value=values[el.id]
-   }
-   for(const chip of $$('#chg .chip'))chip.setAttribute('aria-pressed',String(chip.textContent===values.chargeChoice))
-   for(const id of ['weatherBadge','weatherInfo'])if(!$('#'+id)){
-    const label=document.createElement('span');label.id=id;copy.append(label)
-   }
-   gridRates=new Float64Array(H)
-   build()
-   const price=nv('preis'),fit=nv('fit')/100,base=nv('grund')
-   const cost=r=>r.grid*price+base-r.paid*fit
-   return investmentAdvice({cost,life:nv('life'),fit,price,dynamic:false,extra:0},true)
-  }finally{
-   calculationRoot=document
-   ;({hh,wp,ev,pk,tot,gridRates,regionCache}=saved)
-  }
- }
  form.onsubmit=e=>{
   e.preventDefault()
   const point=locationEstimate()
@@ -78,7 +78,7 @@
    investLimit:nv('quickBudget'),investGoal:goal.value,hasHp:$('#quickHp').checked,hasWb:$('#quickEv').checked,
    heat:$('#quickHeat').disabled?blankProject.heat:nv('quickHeat'),km:$('#quickKm').disabled?blankProject.km:nv('quickKm')}
   let result
-  try{result=preview(values)}catch(error){
+  try{result=simulatePreview(values)}catch(error){
    console.error(error)
    $('#quickError').textContent='Der Schnellcheck konnte nicht berechnet werden. Bitte lade die Seite neu.'
    return

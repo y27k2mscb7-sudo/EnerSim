@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/projects.css?v=sticky-1">
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/quick.css">
+<link rel="stylesheet" href="css/offers.css">
 </head>
 <body>
 <div id="intro">
@@ -20,7 +21,7 @@
 <div class="eyebrow">ENERGIESIMULATION FÜR DEIN ZUHAUSE</div>
 <h1>Strom, Wärme<br>und Mobilität.<br><span>Ein System.</span></h1>
 <p>Wie viel kostet es, dein Haus zu heizen und dein Auto zu laden? Vergleiche Wärmepumpe und Wallbox im Zusammenspiel mit Photovoltaik und Speicher.</p>
-<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#schnellcheck">2-Minuten-Schnellcheck <span>→</span></a><a href="#planen">Detailplanung →</a><a href="#vorteile">Förderung entdecken ↓</a></div>
+<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#schnellcheck">2-Minuten-Schnellcheck <span>→</span></a><a href="#angebote">Angebote prüfen →</a><a href="#planen">Detailplanung →</a><a href="#vorteile">Förderung entdecken ↓</a></div>
 </div>
 <div class="visual">
 <svg class="scene" viewBox="0 0 600 490" role="img" aria-label="Vernetztes Haus mit Wärmepumpe, Wallbox, Photovoltaik und Batteriespeicher">
@@ -84,6 +85,46 @@
 </form>
 <div id="quickAnswer" hidden tabindex="-1" aria-live="polite"></div>
 </div>
+</section>
+<section class="wrap" id="angebote" aria-labelledby="offerTitle">
+ <div class="eyebrow">ANGEBOTSPRÜFUNG</div>
+ <h2 id="offerTitle">Welches Angebot lohnt sich?</h2>
+ <p>Vergleiche Preis, Anlagengröße und erwarteten Überschuss für dein Haus. Deine PDFs werden ausschließlich hier im Browser gelesen.</p>
+ <div id="offerDrop">
+  <label class="pill" for="offerFiles">Angebote als PDF auswählen ↑</label>
+  <input id="offerFiles" type="file" accept="application/pdf,.pdf" multiple>
+  <span>Oder hier ablegen · bis zu 8 PDFs à 20 MB</span>
+  <button type="button" class="btn" id="offerManual">Manuell erfassen</button>
+ </div>
+ <div id="offerStatus" role="status"></div>
+ <form id="offerForm" hidden>
+  <h3>Dein Haushalt</h3>
+  <p>Für neue Anlagen am Einfamilienhaus. Die Annahmen gelten für alle Angebote.</p>
+  <div class="offerFields">
+   <label>Haushaltsstrom (kWh/Jahr)<input id="ofLoad" type="number" min="500" max="20000" required value="3500"></label>
+   <label>Nutzbares Dach (m²)<input id="ofRoof" type="number" min="5" max="400" required value="55"></label>
+   <label>Strompreis (ct/kWh)<input id="ofPrice" type="number" min="1" max="200" step="any" required value="35"></label>
+   <label>Einspeisung (ct/kWh)<input id="ofFit" type="number" min="0" max="100" step="any" required value="8"></label>
+  </div>
+  <details><summary>Standort, Dach und Betriebskosten anpassen</summary>
+   <p id="ofPlace"></p><button class="btn" type="button" id="ofCopy">Hausdaten aus Detailplanung übernehmen</button>
+   <div class="offerFields">
+    <label>Ausrichtung<select id="ofDir"></select></label>
+    <label>Dachneigung (°)<input id="ofTilt" type="number" min="0" max="90" value="35" required></label>
+    <label>Wärmebedarf (kWh/Jahr)<input id="ofHeat" type="number" min="2000" max="60000" value="18000" required></label>
+    <label>Bisherige Wärme (ct/kWh)<input id="ofHeatRate" type="number" min="0" max="200" step="any" value="12" required></label>
+    <label>E-Auto (km/Jahr)<input id="ofKm" type="number" min="1000" max="60000" value="12000" required></label>
+    <label>Bisheriges Laden (ct/kWh)<input id="ofCarRate" type="number" min="0" max="200" step="any" value="50" required></label>
+    <label>Wartung (% vom Preis/Jahr)<input id="ofMaint" type="number" min="0" max="10" step="any" value="1" required></label>
+   </div>
+  </details>
+  <h3>Angebotsdaten prüfen</h3>
+  <p>Vergleiche vollständige Bruttopreise inklusive Einbau. Prüfe, ob Gerüst, Zählerschrank und Anschluss enthalten sind. Fehlende Positionen zum Preis addieren. Für nicht enthaltene Komponenten 0 eintragen.</p>
+  <div id="offerRows"></div>
+  <div class="offerControls"><button type="submit" class="pill" id="offerCompare">Angebote vergleichen →</button>
+  <button class="btn" type="button" id="offerClear">Alle entfernen</button></div>
+ </form>
+ <div id="offerResult" hidden tabindex="-1" aria-live="polite"></div>
 </section>
 <section class="wrap benefits" id="vorteile">
 <div class="eyebrow">FÖRDERUNG & NETZENTGELTE</div>
@@ -243,8 +284,9 @@
 <script src="js/storage.js?v=advisor-1"></script>
 <script src="js/house.js"></script>
 <script src="js/report.js?v=advisor-1"></script>
-<script src="js/app.js?v=quick-1"></script>
-<script src="js/quick.js"></script>
+<script src="js/app.js?v=offers-1"></script>
+<script src="js/quick.js?v=offers-1"></script>
+<script src="js/offers.js"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <div class="vrow"><small>Energy Simulation Tool · LOKALES KONTO</small><button id="vClose" aria-label="Schließen">×</button></div>
 <h2 id="vaultTitle">Meine Projekte</h2>
@@ -271,6 +313,7 @@
  <div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
  <nav aria-label="Hauptmenü">
   <a href="#intro">Startseite</a>
+  <a href="#angebote">Angebotsprüfung</a>
   <a href="#schnellcheck">Schnellcheck</a>
   <a href="#planen">Energierechner</a>
   <button type="button" id="menuProjects">Meine Projekte</button>

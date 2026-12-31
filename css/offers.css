@@ -1,0 +1,31 @@
+#angebote{padding-block:clamp(34px,6vw,78px);border-top:1px solid #335157}
+#angebote h2{margin:14px 0}
+#angebote h3{margin:26px 0 8px;font-size:22px;line-height:1.2}
+#angebote p{max-width:760px;margin:10px 0 20px;font-size:16px}
+#angebote button,#angebote summary,#angebote .pill{cursor:pointer}
+#angebote .pill{border:none;font:inherit;font-weight:650;justify-content:center;text-align:center}
+#angebote summary{color:#acfa68;margin:12px 0}
+#offerDrop,.offerControls,.ofHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#offerDrop{position:relative;padding:26px;border-radius:20px;border:1px dashed #538884;background:#0b2228;color:#b8d5d4;justify-content:center}
+#offerDrop:focus-within,#offerDrop.drag{border-color:#acfa68}
+#offerFiles{position:absolute;width:1px;height:1px;opacity:0}
+#offerStatus{margin-top:12px;color:#b8d5d4}
+.offerFields,#offerRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:15px;margin-block:16px}
+#offerRows{grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr))}
+#offerRows article,#offerResult{border:1px solid #335157;border-radius:20px;background:#10272d;padding:clamp(15px,2vw,26px);min-width:0;overflow-wrap:anywhere}
+#offerRows .offerFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#offerForm label{font-size:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0}
+#offerForm :is(input:not([type=checkbox]),select){width:100%;min-width:0;padding:11px;background:#07191e;color:#efffff;font:inherit;font-size:16px;border:1px solid #416069;border-radius:10px;color-scheme:dark}
+#offerForm .ofCheck{flex-direction:row;align-items:center;justify-content:start;gap:10px;margin-top:12px;cursor:pointer}
+#offerForm input[type=checkbox]{width:19px;height:19px;flex:none;accent-color:#acfa68}
+#offerForm .ofHead{justify-content:space-between;margin-bottom:12px}
+#offerRows small,#offerRows li{color:#b8d5d4;font-size:14px}
+#offerResult{margin-top:24px}
+#offerResult h3{color:#acfa68;margin:8px 0}
+#offerResult table{width:100%;border-collapse:collapse;white-space:nowrap}
+#offerResult :is(td,th){padding:12px;text-align:right;border-bottom:1px solid #335157}
+#offerResult :is(th,td):first-child{text-align:left;white-space:normal;min-width:110px;max-width:230px;position:sticky;left:0;background:#10272d}
+#offerResult .ofBest{color:#acfa68}
+#angebote :focus-visible{outline:2px solid #acfa68;outline-offset:3px}
+@media(max-width:540px){#offerDrop{padding:18px 12px;text-align:center}#angebote .pill{padding:13px;width:100%}#offerRows .offerFields{gap:10px}#offerResult :is(td,th){padding:9px;font-size:13px}}
+#intro #offerRows article{animation:none}

@@ -55,7 +55,7 @@ function showEnerSim(){
  step=result?modules.length:target==='planen'?0:modules.findIndex(m=>m.id===target)
  document.body.classList.toggle('planning',step>=0)
  if(step<0){
- if(['schnellcheck','ablauf','vorteile','sektorenkopplung','faq'].includes(target))document.getElementById(target).scrollIntoView()
+ if(['angebote','schnellcheck','ablauf','vorteile','sektorenkopplung','faq'].includes(target))document.getElementById(target).scrollIntoView()
  else window.scrollTo(0,0)
  return
  }
