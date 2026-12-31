@@ -104,4 +104,10 @@ Spalte, Einheit (kWh, Wh, mittlere kW oder W) und Intervallbeginn oder -ende bes
 
 Der Rückblick verwendet nur die importierten Messreihen. Bei reinem Netzbezug wird keine PV abgezogen. Die Simulation startet mit leerem Speicher und vergleicht die Betriebskosten über genau den Importzeitraum. Der dynamische Preis ist der jeweilige DE-LU-Stundenwert zuzüglich Mehrwertsteuer und Aufschlag. Beim HEMS wird die Batterie für teurere Verbraucherintervalle der nächsten zwölf Stunden aus dem Netz geladen, begrenzt durch Leistung, Kapazität und Verluste. Die Vorschau kennt den zukünftigen Verbrauch und die Preise. Sie bildet eine mögliche Regelstrategie ab. Keine zusätzliche Geräteverschiebung, Investitionen, §14a-Entlastung oder Abregelung im Rückblick.
 
-Vollständige Reihen mit 35.040 Werten können optional als Stundensummen in die Detailplanung eingehen. PV-Erträge werden auf die eingegebene Wechselrichteranlagenleistung in kWp normiert. Die bestätigten Eingabefelder werden regulär gespeichert, die Rohdateien und Messreihen dagegen nur temporär im Browser verarbeitet. Nach Projektwechsel oder Neuladen CSV erneut importieren. Tests mit `node scripts/test-meter.cjs`.
+Vollständige Reihen mit 35.040 Werten können optional als Stundensummen in die Detailplanung eingehen. PV-Erträge werden auf die eingegebene Wechselrichteranlagenleistung in kWp normiert. Die bestätigten Eingabefelder werden regulär gespeichert. Tests mit `node scripts/test-meter.cjs`.
+
+### Messreihen im Projekt
+
+Über „Mit Projekt speichern“ oder „Meine Projekte“ im Rechner werden die bestätigten Verbrauchs- und PV-Reihen samt Zeitraum, Verwendungsart und HEMS-Gebühr übernommen. Auch Teilzeiträume bleiben für den Rückblick erhalten. Die Originaldateien und ungeprüfte Importe werden nicht abgelegt. Im Gastentwurf sind keine Messreihen enthalten.
+
+Jedes gespeicherte Projekt hat eine eigene verschlüsselte Kopie in IndexedDB. Der Verweis liegt im verschlüsselten Projektkonto. Beim Aktualisieren wird zuerst die neue Reihe gespeichert, beim Löschen wird die zugehörige Kopie entfernt. Projekte ohne Reihen bleiben lesbar. Passwort und dasselbe Browserprofil auf derselben Website sind erforderlich. Löschen der Websitedaten oder Verlust des Browserprofils führt zum Verlust der Projekte und Reihen. Es gibt keine Cloud-Sicherung.

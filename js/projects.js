@@ -8,6 +8,43 @@
   const source=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey'])
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},source,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
  }
+ // Large series are stored separately. Publish the reference only after the
+ // IndexedDB transaction commits, keeping the previous project readable on failure.
+ async function seriesStore(action,id,record){
+  const db=await new Promise((resolve,reject)=>{
+   const req=indexedDB.open('enersim.series',1)
+   req.onupgradeneeded=()=>req.result.createObjectStore('records')
+   req.onsuccess=()=>resolve(req.result)
+   req.onerror=()=>reject(req.error)
+  })
+  try{
+   return await new Promise((resolve,reject)=>{
+    const tx=db.transaction('records',action==='get'?'readonly':'readwrite')
+    const store=tx.objectStore('records')
+    const req=action==='add'?store.add(record,id):store[action](id)
+    tx.oncomplete=()=>resolve(req.result)
+    tx.onabort=()=>reject(tx.error||Error('Messdaten konnten nicht verarbeitet werden.'))
+   })
+  }finally{db.close()}
+ }
+ async function storeSeries(a,values){
+  const id=pack(random(18)),iv=random(12)
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encoder.encode(a.id+'|'+id)},a.key,encoder.encode(JSON.stringify(values)))
+  await seriesStore('add',id,{iv,data})
+  return id
+ }
+ async function readSeries(a,id){
+  try{
+   const {iv,data}=await seriesStore('get',id)
+   const bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:encoder.encode(a.id+'|'+id)},a.key,data)
+   return JSON.parse(new TextDecoder().decode(bytes))
+  }catch{
+   throw Error('Messreihen nicht verfügbar. Das Projekt wurde nicht geöffnet. Prüfe das Browserprofil und die Websitedaten.')
+  }
+ }
+ async function discardSeries(id){
+  if(id)await seriesStore('delete',id)
+ }
  async function write(a,projects){
   const iv=random(12)
   const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encoder.encode(a.id)},a.key,encoder.encode(JSON.stringify(projects)))
@@ -26,9 +63,13 @@
    status.textContent=e.name==='QuotaExceededError'?'Nicht gespeichert. Der Browserspeicher ist voll.':e.message
   }finally{busy=false;dialog.removeAttribute('aria-busy')}
  }
+ $('#saveMeasurements').onclick=()=>$('.vaultOpen').click()
  $$('.vaultOpen').forEach(button=>button.onclick=()=>{
   status.textContent=''
-  $('#vSave').hidden=!document.body.classList.contains('planning')
+  const series=window.projectMeasurements.label()
+  $('#vSeries').hidden=!series
+  $('#vSeries').textContent='Mit dieser Planung werden folgende Messreihen verschlüsselt gespeichert · '+series
+  $('#vSave').hidden=!series&&!document.body.classList.contains('planning')
   dialog.showModal()
  })
  $('#vClose').onclick=()=>{if(!busy)dialog.close()}
@@ -92,7 +133,7 @@
  function render(){
   const list=account.projects
   $('#vList').innerHTML=(list.length?'<p>Für den Vergleich mindestens zwei Projekte markieren.</p>':'<p>Noch keine Projekte gespeichert.</p>')+
-   list.map((p,i)=>'<div class="vrow entry"><label><input type="checkbox" value="'+i+'" '+(i<2?'checked':'')+'>'+esc(p.name)+'<small>'+new Date(p.time).toLocaleDateString('de-DE')+' · '+esc(p.values[0])+' · '+esc(p.values[1])+'</small></label><button data-open="'+i+'">Öffnen</button><button data-remove="'+i+'">Löschen</button></div>').join('')+
+   list.map((p,i)=>'<div class="vrow entry"><label><input type="checkbox" value="'+i+'" '+(i<2?'checked':'')+'>'+esc(p.name)+'<small>'+new Date(p.time).toLocaleDateString('de-DE')+' · '+esc(p.values[0])+' · '+esc(p.values[1])+(p.series?' · Messdaten · '+esc(p.seriesLabel):'')+'</small></label><button data-open="'+i+'">Öffnen</button><button data-remove="'+i+'">Löschen</button></div>').join('')+
    '<a href="#planen" id="vPlan">Zum Rechner →</a>'
   $('#vPlan').onclick=()=>dialog.close()
   compare()
@@ -104,16 +145,22 @@
   if(open!==undefined){
    const p=account.projects[+open]
    if(!confirm('„'+p.name+'“ öffnen und die aktuellen Eingaben ersetzen?'))return
-   $('#quickNotice').hidden=true
-   restoreInputs(p.inputs)
-   $('#vName').value=p.name
-   dialog.close()
-   if(location.hash==='#ergebnis')showEnerSim()
-   else location.hash='ergebnis'
+   perform(async()=>{
+    const saved=p.series?await readSeries(account,p.series):null
+    $('#quickNotice').hidden=true
+    restoreInputs(p.inputs)
+    if(saved)window.projectMeasurements.restore(saved)
+    $('#vName').value=p.name
+    dialog.close()
+    if(location.hash==='#ergebnis')showEnerSim()
+    else location.hash='ergebnis'
+   })
   }
   if(remove!==undefined&&confirm('„'+account.projects[+remove].name+'“ endgültig löschen?'))perform(async()=>{
+   const old=account.projects[+remove]
    await write(account,account.projects.filter((_,i)=>i!==+remove))
    render()
+   await discardSeries(old.series)
    status.textContent='Projekt gelöscht.'
   })
  }
@@ -122,14 +169,22 @@
   perform(async()=>{
    const name=$('#vName').value.trim()
    if(!name)throw Error('Bitte einen Projektnamen eingeben.')
-   const rest=account.projects.filter(p=>p.name.toLowerCase()!==name.toLowerCase())
-   if(rest.length!==account.projects.length&&!confirm('„'+name+'“ aktualisieren? Für eine Variante einen neuen Namen eingeben.')){status.textContent='';return}
+   const old=account.projects.find(p=>p.name.toLowerCase()===name.toLowerCase())
+   const rest=account.projects.filter(p=>p!==old)
+   const saved=window.projectMeasurements.capture()
+   if(old&&!confirm('„'+name+'“ aktualisieren? '+(old.series?(saved?'Die gespeicherten Messreihen werden ersetzt. ':'Die gespeicherten Messreihen werden entfernt. '):'')+'Für eine Variante einen neuen Namen eingeben.')){status.textContent='';return}
    if(invalidFields($('#form'))){dialog.close();return}
    run()
    const p={name,time:Date.now(),inputs:captureInputs(),values:metrics()}
-   await write(account,[p,...rest])
+   if(saved){
+    p.seriesLabel=window.projectMeasurements.label()
+    p.series=await storeSeries(account,saved)
+   }
+   try{await write(account,[p,...rest])}
+   catch(e){await discardSeries(p.series);throw e}
    render()
-   status.textContent='Gespeichert. Für eine Variante einen neuen Namen wählen.'
+   await discardSeries(old?.series)
+   status.textContent=(saved?'Mit Messreihen gespeichert. ':'Gespeichert. ')+'Für eine Variante einen neuen Namen wählen.'
   })
  }
 })()

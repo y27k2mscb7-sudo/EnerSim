@@ -162,7 +162,21 @@ function refresh(){
   active.append(p,remove)
  }
  $('#measurementHint').textContent=names.length?names.join(' und ')+' aus CSV · Stundensummen in der Planung. Viertelstunden im Rückblick.':''
+ $('#saveMeasurements').hidden=!load&&!pv
  renderReplay()
+}
+// Keep full-resolution series out of ordinary form snapshots and guest drafts.
+window.projectMeasurements={
+ capture(){
+  const copy=s=>s?{...s,data:Array.from(s.data)}:null
+  return load||pv?{load:copy(load),pv:copy(pv),fee}:null
+ },
+ restore(saved){
+  const copy=s=>s?{...s,data:Float64Array.from(s.data)}:null
+  load=copy(saved.load);pv=copy(saved.pv);fee=saved.fee
+  refresh()
+ },
+ label(){return [load&&'Verbrauch',pv&&'PV'].filter(Boolean).join(' + ')}
 }
 window.clearMeasurements=()=>{
  load=pv=null;fee=0;reset();refresh()
