@@ -49,9 +49,9 @@ function hemsForm(){
  <div class="f">${sel('hemChoice','System für den Detailvergleich',['Automatisch vergleichen',...managers.map(m=>m.name)],'Automatisch vergleichen')}
  ${num('hemYears','Vergleichszeitraum','Jahre',1,30,1,10)}
  ${num('hemEV','Verschiebbarer Ladestrom','%',0,100,1,100)}
- ${num('hemHeat','Verschiebbarer Wärmepumpenstrom','%',0,100,1,25)}</div>
+ ${num('hemHeat','Flexibler Anteil Wärmepumpe','%',0,100,1,25)}</div>
  <p id="hemFit" class="st"></p>
- <p>Die Wallbox bleibt im <a href="#wb">gewählten Ladezeitraum</a>. Für die Wärmepumpe gelten Zeitblöcke von sechs Stunden. Setze den Anteil auf 0, wenn sich ein Gerät nicht steuern lässt.</p>
+ <p>Die Wallbox bleibt im <a href="#wb">gewählten Ladezeitraum</a>. Im Stundenmodell begrenzt der Anteil den nutzbaren PV-Überschuss zum Vorheizen. Bei fester JAZ gelten Zeitblöcke von sechs Stunden. Setze den Anteil auf 0, wenn sich ein Gerät nicht steuern lässt.</p>
  <details class="as dv"><summary>HEMS · Ladefunktionen und Netzbefehle</summary>
  ${tog('phaseAuto','Automatische Phasenumschaltung testen',1)}
  ${tog('gridAuto','Dynamische Netzladung testen (Freigabe und Messkonzept prüfen)',1)}
@@ -104,7 +104,7 @@ ${germanyMap}
  `<div class="hint" style="font-weight:600;color:var(--ink);font-size:13px">Speichergröße</div><div class="sel" id="batSizes"></div>
  <div class="f" style="margin-top:14px">${num('cap','Kapazität','kWh',0,100,0.01,8,{slider:1})}${num('bEta','Wirkungsgrad','%',70,100,1,92)}${num('bP','Lade-/Entladeleistung','kW',0.5,20,0.5,4)}</div>`)},
 {id:'wp',nav:'Wärmepumpe',render:()=>sect('wp','hp','Wärmepumpe','Zusätzlicher Stromverbraucher im System',
- `${tog('hasHp','Wärmepumpe vorhanden oder geplant',1)}<div id="hpBox"><div class="f">${sel('hpStat','Status',['Vorhanden','Geplant'],'Geplant')}${num('hpThermal','Heizleistung laut Angebot','kW Wärme',0,60,'any',0,{hint:'0 = unbekannt. Für die Simulation zählt der Wärmebedarf mit JAZ.'})}${num('hpP','Elektrische Leistungsaufnahme','kW',0.5,15,0.1,3)}${num('heat','Jährlicher Wärmebedarf','kWh',2000,60000,500,18000,{slider:1})}${sel('alt','Bisheriger Energieträger',['Gas','Öl','Strom','Fernwärme'],'Gas')}${num('vl','Vorlauftemperatur','°C',25,70,1,35,{slider:1})}${num('jaz','Erwartete Jahresarbeitszahl (JAZ)','',1,7,0.1,3.5,{slider:1})}</div></div>`)},
+ `${tog('hasHp','Wärmepumpe vorhanden oder geplant',1)}<div id="hpBox"><div class="f">${sel('hpStat','Status',['Vorhanden','Geplant'],'Geplant')}${num('hpThermal','Heizleistung laut Angebot','kW Wärme',0,60,'any',0,{hint:'0 = automatische Auslegung im Stundenmodell.'})}${num('hpP','Elektrische Leistungsaufnahme','kW',0.5,15,0.1,3)}${num('heat','Jährlicher Wärmebedarf','kWh',2000,60000,500,18000,{slider:1})}${sel('alt','Bisheriger Energieträger',['Gas','Öl','Strom','Fernwärme'],'Gas')}${thermalFields()}</div></div>`)},
 {id:'wb',nav:'Wallbox',render:()=>sect('wb','ev','Wallbox und Elektromobilität','Ladeverhalten für die Eigenverbrauchsberechnung',
  `${tog('hasWb','Wallbox vorhanden oder geplant',1)}<div id="wbBox"><div class="f">${sel('wallStatus','Status der Wallbox',['Vorhanden','Geplant'],'Geplant')}${num('wbP','Ladeleistung','kW',0.01,50,'any',11)}${num('nev','Anzahl Elektrofahrzeuge','',1,4,1,1)}${num('km','Jahresfahrleistung','km',1000,60000,500,12000,{slider:1})}${num('evc','Verbrauch Fahrzeug','kWh/100 km',10,35,0.5,18)}</div>
  <div class="sub"><strong>Tägliche Fahrzeiten</strong>

@@ -36,7 +36,7 @@ Quelle der bearbeiteten Messreihen ist der Deutsche Wetterdienst, Climate Data C
 
 Die App nutzt 34 Stationen mit beiden Messreihen, höchstens 950 m Höhe und mindestens 90 % gemeinsamen gültigen Stunden. Je Stunde werden die drei nächsten verfügbaren Stationen mit inverser quadratischer Entfernung gewichtet. Ab 160 km Entfernung zur nächsten Station oder ohne verwendbares Datenpaket greift das gekennzeichnete Ersatzmodell. Es werden keine Standortdaten an den DWD übertragen.
 
-Die Strahlung wird vom horizontalen Messfeld auf die Dachflächen umgerechnet. Das Modell nimmt 20 % Bodenreflexion, 14 % Systemverluste und einen linearen Temperaturkoeffizienten von −0,4 % pro Grad an. Lokale Verschattung, Schnee und Höhenunterschiede können Abweichungen verursachen. Die stündliche Heizlast gewichtet Temperaturdifferenzen unter 15 °C, 15 % werden als gleichmäßige Grundlast verteilt. Jahreswärmebedarf und JAZ bleiben Nutzereingaben. Das Wetterjahr ist keine Vorhersage.
+Die Strahlung wird vom horizontalen Messfeld auf die Dachflächen umgerechnet. Das Modell nimmt 20 % Bodenreflexion, 14 % Systemverluste und einen linearen Temperaturkoeffizienten von −0,4 % pro Grad an. Lokale Verschattung, Schnee und Höhenunterschiede können Abweichungen verursachen. Im Modus „Feste JAZ“ gewichtet die stündliche Heizlast Temperaturdifferenzen unter 15 °C, 15 % werden als gleichmäßige Grundlast verteilt. Jahreswärmebedarf und JAZ bleiben Nutzereingaben. Das Wetterjahr ist keine Vorhersage.
 
 ### Wetter im 3D-Haus
 
@@ -77,3 +77,13 @@ Unter `#angebote` werden bis zu acht PDF-Dateien (je 20 MB, 80 Seiten) im Browse
 Ausgewertet werden Neuanlagen am Einfamilienhaus mit einer Dachfläche. Die Rangfolge folgt dem Saldo nach 20 Jahren gegenüber dem Bestand, nach Wartung, Zusatzkosten und eingetragenen Zuschüssen. Das Modell prüft die Dachfläche mit 21 % Modulwirkungsgrad. Die Wärmepumpenleistung ist ein Vergleichswert, keine Heizlastprüfung. Speicher ohne neue PV und die automatische Bewertung von Garantien sind nicht abgedeckt.
 
 Für die lokale Textauswertung wird [Mozilla PDF.js](https://github.com/mozilla/pdf.js) (Copyright 2024 Mozilla Foundation, [Apache 2.0](vendor/pdfjs-LICENSE.txt)) erst bei Dateiauswahl geladen. Die beiden Skripte wurden aus pdfjs-dist 6.5.438 (legacy/build, pdf.min.mjs und pdf.worker.min.mjs) mit esbuild 0.28.2 als IIFE mit den globalen Namen pdfjsLib und pdfjsWorker für die lokale Nutzung verpackt.
+
+## Wärmepumpe im Stundenmodell
+
+Neue Projekte verwenden das Stundenmodell in `js/thermal.js`. Ältere Projekte und Angebote starten mit fester JAZ. Ein Wechsel ist im Schritt Wärmepumpe möglich.
+
+Die Jahreswärme umfasst Raumwärme und Warmwasser. Der Gebäudezustand bestimmt die Heizgrenze (11 bis 17 °C). Die Verteilung nach Heizgradstunden respektiert den eingegebenen Jahreswert. Der COP wird über eine an A7/W35 kalibrierte Temperaturhub-Näherung geschätzt. Die maximale Heizleistung sinkt modellhaft um 1,2 % je Grad unter 7 °C. Abtauen mindert COP und Leistung um den eingestellten Spitzenwert bei 1 °C, linear auslaufend bis −5 und +7 °C. Warmwasser hat Vorrang. Ein unbegrenzter Heizstab deckt die Restlast. Die Abtauangabe schätzt den direkten Stromanteil ohne indirekten Heizstabeffekt.
+
+Der Vergleich simuliert jede Maßnahme separat zur gleichen Basis mit vorhandener Batterie. Gebäude und Heizpuffer speichern nur PV-Überschuss für die nächsten 24 Stunden. Die Gebäudeverluste folgen dem aus Heizgradstunden geschätzten Wärmeverlustkoeffizienten und der wirksamen Speichermasse. Der Puffer verliert 1,5 % der Zusatzladung pro Stunde, zuzüglich vereinfachter Bereitschaftsverluste im Heizbetrieb. Die Vorschau kennt den künftigen Bedarf. Ein HEMS kann im Stundenmodell einen einstellbaren Anteil des PV-Überschusses zum Vorheizen nutzen. Rein preisbasierte Heizlastverschiebung gibt es nur bei fester JAZ.
+
+Alle Kennlinien und Kostenvorgaben sind Modellannahmen. Die Rechnung ersetzt weder eine Heizlastberechnung noch eine Anlagenplanung mit Herstellerdaten. Regressionstest mit `node scripts/test-thermal.cjs`.

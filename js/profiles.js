@@ -57,8 +57,8 @@ function build(){
  const offset=Math.sin(lat)*Math.sin(dec),amplitude=Math.cos(lat)*Math.cos(dec)
  return {dec,angle,lat,halfDay:Math.acos(-offset/amplitude),height:h=>offset+amplitude*Math.cos(angle(h))}
  })
- const hdd=[];let sh=0;
- for(let d=0;d<365;d++){const ta=9.5-10.5*Math.cos(2*Math.PI*(d-10)/365)+(rnd(d+400)-.5)*6;hdd.push(Math.max(0,15-ta));sh+=hdd[d]}
+ const fallback=new Float32Array(H),hdd=[];let sh=0;
+ for(let d=0;d<365;d++){const ta=9.5-10.5*Math.cos(2*Math.PI*(d-10)/365)+(rnd(d+400)-.5)*6;for(let h=0;h<24;h++)fallback[d*24+h]=ta+3*Math.cos((h-15)*Math.PI/12);hdd.push(Math.max(0,15-ta));sh+=hdd[d]}
  const bs=h=>h<5?.5:h<9?1.3:h<17?.8:h<23?1.4:.6,hp=h=>h<5?.6:h<10?1.4:h<17?.9:h<23?1.3:.6;let sb=0,sp=0;for(let h=0;h<24;h++){sb+=bs(h);sp+=hp(h)}
  const trip=tot.trip=drivePlan(),el=nv('heat')/Math.max(nv('jaz'),1);let sumH=0;
  for(let d=0;d<365;d++){const {dec,angle,height}=tot.sun[d],k=Math.min(1,(.62+.2*Math.cos(2*Math.PI*(d-172)/365))*(.55+.9*rnd(d))),df=Math.min(.95,Math.max(.15,1.1-k));
@@ -77,4 +77,9 @@ function build(){
  }
  applyWeather(rf,A,el)
  buildAppliances()
+ if($('#hasHp').checked&&$('#heatModel').value==='Stundenmodell'){
+  tot.thermal=heatYear(heatParameters(tot.outdoor||fallback))
+  wp=tot.thermal.power
+  tot.wp=tot.thermal.electric
+ }
 }

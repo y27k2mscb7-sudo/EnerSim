@@ -5,7 +5,7 @@ function run(){
  const dynamic=$('#dyn').checked,extra=nv('surcharge')/100,dBase=nv('dynBase');
  const cost=r=>(dynamic?r.spot+r.grid*extra+dBase:r.grid*price+gr)-r.paid*fit,S=(k,c,w,e)=>sim({kwp:k,cap:c,wp:w,ev:e});
  const ser={cut:new Float32Array(H),dis:new Float32Array(H),charge:new Float32Array(H),feed:new Float32Array(H),pv:new Float32Array(H),l:new Float32Array(H),g:new Float32Array(H),s:new Float32Array(H)};
- const r=sim({kwp,cap,wp:hp,ev:wb},ser);SER=ser;calc14a(r.network);
+ const r=sim({kwp,cap,wp:hp,ev:wb},ser);SER=ser;calc14a(r.network,tot.wp);
  const g14=window.G14.tot, benefit=q=>g14+($('#variable').checked&&window.G14.has?q.network-r.network:0);
  compareRates(r,cost(r),g14);
  const r0=S(0,0,hp,wb),rp=S(kwp,0,hp,wb),c0=cost(r0),cp=cost(rp),cb=cost(r),ct=cb-g14,sav=c0-ct;
@@ -39,7 +39,8 @@ function run(){
  $('#housePlan').checked=!!hems?.focus.compatible
  const budget=projectCosts(hp,wb,S,cost,ct,hems?.focus,life,r)
  const advice=investmentAdvice({cost,life,fit,price,dynamic,extra})
- snapshot={advice,budget,solar,r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life,hems,alt};$('#openPDF').hidden=true;
+ const thermal=showThermal(sys,q=>cost(q)-benefit(q),life)
+ snapshot={thermal,advice,budget,solar,r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life,hems,alt};$('#openPDF').hidden=true;
  const oc=(t,o,why)=>`<div class='kpi'><div class='l'>${t}</div><div class='v' style='font-size:20px'>${o.k} kWp + ${o.c} kWh</div><div class='l' style='margin-top:6px'>Investition ${n0(o.inv)} € · Autarkie ${n0(o.aut*100)} % · Nutzen ${n0(o.net)} €/Jahr${o.pay>0?' · Amortisation ca. '+o.pay.toFixed(1).replace('.',',')+' Jahre':''}</div><div class='hint'>${why}</div></div>`;
  const maxk=$$('.roof').reduce((s,x)=>s+nv('ru'+x.dataset.roof),0)*nv('eta')/100;
  $('#cO').innerHTML=`<div class='kpis' style='grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:0'>${oc('Wirtschaftlichste Lösung',eco,'Höchster jährlicher Nutzen nach Abzug der auf '+life+' Jahre verteilten Investition und der Wartung.')}${oc('Höchste Autarkie',aut,'Größter Anteil des Verbrauchs aus eigener Erzeugung, unabhängig von den Kosten.')}${oc('Geringste Investitionskosten',chp,pos.length?'Günstigste Kombination, die sich noch rechnet.':'Keine Kombination rechnet sich, daher die günstigste.')}</div><p class='hint'>Verglichen werden PV von 6 kWp bis zur Dachgrenze (maximal 20 kWp) und Speicher 0 bis 20 kWh für dein Verbrauchsprofil. Bestandsanlagen sind nicht eingerechnet. Auf deiner nutzbaren Dachfläche passen etwa ${maxk.toFixed(1).replace('.',',')} kWp. Netzentgeltvorteil und Strompreissteigerung sind enthalten.</p>`}

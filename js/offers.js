@@ -243,7 +243,7 @@ function offerInputs(o){
  return {...blankProject,...place,kwh:nv('ofLoad'),ru1:roof,rf1:Math.max(roof,10),maxkwp:Math.min(50,Math.ceil(roof*.21)),
   rd1:$('#ofDir').value,rn1:nv('ofTilt'),preis:nv('ofPrice')/100,fit:nv('ofFit'),heat:nv('ofHeat'),km:nv('ofKm'),
   oldHeatRate:nv('ofHeatRate'),oldCarRate:nv('ofCarRate'),wart:nv('ofMaint'),offerFee:o.fee,
-  jaz:o.jaz,hasHp:!!o.pump,hpThermal:o.pump,hasWb:!!o.wall,wbP:o.wall||blankProject.wbP,cap:o.storage,kwp:o.pv}
+  heatModel:'Feste JAZ',jaz:o.jaz,hasHp:!!o.pump,hpThermal:o.pump,hasWb:!!o.wall,wbP:o.wall||blankProject.wbP,cap:o.storage,kwp:o.pv}
 }
 function evaluate(o){
  const values=offerInputs(o)

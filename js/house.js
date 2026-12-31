@@ -575,7 +575,7 @@ function createEnergyHouse(T){
  pv:['Solarertrag',r.pv,kwp+' kWp installiert. Davon direkt genutzt: '+kwh(r.dir)+'.'],
  inv:['PV-Strom am Ausgang',r.pv,'Gleiche Energiemenge wie beim PV-Ertrag. Der Eigenbedarf des Wechselrichters wird nicht separat simuliert.'],
  bat:['Entladung',r.dis,cap?'Geladen: '+kwh(r.charge)+' · Kapazität: '+cap+' kWh. Die Differenz umfasst Verluste und Restladung.':'Kein Speicher aktiviert.'],
- hp:['Strombedarf',hp?tot.wp:0,hp?'Jahreswärmebedarf: '+kwh(nv('heat'))+' · Jahresarbeitszahl: '+nv('jaz')+'.':'Die Wärmepumpe ist deaktiviert.']}
+ hp:['Strombedarf',hp?tot.wp:0,hp?'Jahreswärmebedarf: '+kwh(nv('heat'))+' · Jahresarbeitszahl: '+hNum(tot.thermal?.jaz??nv('jaz'))+'.':'Die Wärmepumpe ist deaktiviert.']}
  const device=tot.devices[id]
  const [label,value,desc]=info[id]||['Stromverbrauch',device.annual,(tot.hh?100*device.annual/tot.hh:0).toLocaleString('de-DE',{maximumFractionDigits:1})+' % von '+kwh(tot.hh)+' Haushaltsstrom.']
  $('#hData').innerHTML='<small>JAHRESWERT'+(device?(device.own?' · EINGABE':' · SCHÄTZUNG'):'')+'</small><p><b>'+names[id]+'</b><br>'+label+'</p><strong>'+kwh(value)+'</strong><p>'+desc+'</p>'
