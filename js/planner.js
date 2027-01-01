@@ -24,6 +24,7 @@ function queuePreview(){
   if(profileKey!==key||window.projectMeasurements?.active?.()){build();profileKey=key}
   gridRates=tariffWindows()||new Float64Array(H)
   const base={kwp:inputs.hasPv?nv('exPv'):0,cap:inputs.hasBat?nv('exBat'):0,wp:inputs.hasHp&&inputs.hpStat==='Vorhanden',ev:inputs.hasWb&&inputs.wallStatus==='Vorhanden'}
+  if(newConstruction()){base.wp=inputs.hasHp;base.ev=inputs.hasWb}
   const system={kwp:base.kwp+nv('kwp'),cap:base.cap+nv('cap'),wp:inputs.hasHp,ev:inputs.hasWb}
   const sizes=[0,5,8,10,15]
   const systems=[base,system,...sizes.map(c=>({...system,cap:base.cap+c}))]
@@ -145,7 +146,7 @@ function sensitivityRows(s){
   if(y===year)ageing-=nv('replaceCost')
   if(loss)ageing+=difference({cap:s.cap*(1-loss)**(y-1-(year&&y>=year?year-1:0))})
  }
- const rows=[['Grundrechnung',0],['Investition +10 %',-b.totals.gross*.1],['Ohne Zuschüsse',-b.totals.grant],['Strombezugspreise −10 %',-b.powerDiff*.1*life],['PV-Leistung −10 %',lowSolar*life],['Heizstrom +10 %',cold*life],['Speicheralterung und Ersatz',ageing]]
+ const rows=[['Grundrechnung',0],['Investition +10 %',-b.compare.gross*.1],['Ohne Zuschüsse',-(b.compare.gross-b.compare.net)],['Strombezugspreise −10 %',-b.powerDiff*.1*life],['PV-Leistung −10 %',lowSolar*life],['Heizstrom +10 %',cold*life],['Speicheralterung und Ersatz',ageing]]
  return rows.map(([l,v])=>[l,b.balance+v])
 }
 function showSensitivity(s){

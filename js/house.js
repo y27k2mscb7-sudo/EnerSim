@@ -679,15 +679,17 @@ function createEnergyHouse(T){
  $('#hRoof').textContent=open?'Außenansicht':'Haus öffnen'
  $('#hRoof').hidden=!whole
  $$('#floors button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===activeLevel)))
- skyLayer.style.height=canvas.clientHeight+'px';paintSky()
+ paintSky()
  $('#floorNote').textContent=room?room[0]+' · Zurück über die Etagenwahl':({all:open?'Raum für die Nahansicht antippen oder ein Gerät für seinen Verbrauch auswählen.':'Außenansicht mit Satteldach und Solaranlage.',eg:'Erdgeschoss · Küche und Diele hinten, Esszimmer und Wohnzimmer vorne',og:'Obergeschoss · Schlafzimmer, Waschküche und Bad hinten, Büro und Lesezimmer vorne',office:'Büro · PC und Monitor für den Jahresverbrauch auswählen',garage:'Nebengebäude · Technikraum und Stellplatz mit Ladesäule'})[floor]
  dirty=true
  }
  function resize(){
- if(!canvas.clientWidth)return
+ if(!canvas.clientWidth||!canvas.clientHeight)return
  const scale=Math.min(renderer?2:1,window.devicePixelRatio||1)
+ if(canvas.width!==Math.floor(canvas.clientWidth*scale)||canvas.height!==Math.floor(canvas.clientHeight*scale)){
  if(renderer){renderer.setPixelRatio(scale);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}
  else {canvas.width=canvas.clientWidth*scale;canvas.height=canvas.clientHeight*scale}
+ }
  view()
  }
  // Project the same meshes in software on devices without WebGL.
@@ -787,7 +789,16 @@ function createEnergyHouse(T){
  function playback(b){playing=b;stamp=0;$('#chargePlay').textContent=$('#hPlay').textContent=b?'Pause':'Abspielen';request()}
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){resize();request()}})
  observer.observe(canvas)
- new ResizeObserver(()=>{resize();request()}).observe(canvas)
+ let resizeFrame
+ function fitStage(){
+  cancelAnimationFrame(resizeFrame)
+  resizeFrame=requestAnimationFrame(()=>{resize();request()})
+ }
+ new ResizeObserver(fitStage).observe(canvas.parentElement)
+ window.addEventListener('resize',fitStage)
+ window.addEventListener('pageshow',fitStage)
+ window.visualViewport?.addEventListener('resize',fitStage)
+ document.addEventListener('fullscreenchange',fitStage)
  function hit(e){
  const b=canvas.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)
