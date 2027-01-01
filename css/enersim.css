@@ -482,6 +482,10 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 #chargeHeat{--line-color:#ff8ad2}
 #chargeWall{--line-color:#ffab57}
 #chargeHouse{--line-color:#53e5b0}
+#chargePrice{--line-color:#fff4db}
+#chargeTariff{--line-color:#f6ee57}
+#chargePlot [data-curve="chargeTariff"]{stroke-dasharray:3 2}
+#chargePlot .priceScale{fill:#fff4db}
 #chargeGrid{--line-color:#ff8b79}
 #chargeFeed{--line-color:#68aaff}
 #chargePlot [data-curve="chargeGrid"],#chargePlot [data-curve="chargeFeed"]{stroke-dasharray:6 3}
