@@ -6,7 +6,7 @@
 <title>Energy Simulation Tool – Energiesimulation für dein Zuhause</title>
 <meta name="description" content="Energy Simulation Tool simuliert PV-Anlage, Batteriespeicher, Wärmepumpe, Wallbox und § 14a EnWG für Einfamilienhäuser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/enersim.css?v=charge-1">
+<link rel="stylesheet" href="css/enersim.css?v=power-1">
 <link rel="stylesheet" href="css/projects.css?v=sticky-1">
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/quick.css">
@@ -287,15 +287,20 @@
 <p class="hint">Gerätewerte sind im Haushalt enthalten. Die zeitliche Verteilung ist modelliert. Türkise Punkte über Geräten zeigen die aktive Stunde. <a style="color:var(--g)" href="#strom">Geräteverbrauch bearbeiten →</a></p>
 </aside></div>
 <section id="chargeDay" aria-labelledby="chargeTitle" hidden>
- <div class="chargeHeading"><h3 id="chargeTitle">Ladestand im Tagesverlauf</h3><div class="hBtns"><time id="chargeTime"></time><button type="button" id="chargePlay" aria-label="3D-Simulation abspielen oder pausieren">Pause</button></div></div>
+ <div class="chargeHeading"><h3 id="chargeTitle">Ladestand und Leistung im Tagesverlauf</h3><div class="hBtns"><time id="chargeTime"></time><button type="button" id="chargePlay" aria-label="3D-Simulation abspielen oder pausieren">Pause</button></div></div>
  <div class="chargeKeys">
   <button type="button" id="chargeEV" aria-pressed="true"><span>Elektroauto</span><strong></strong></button>
   <button type="button" id="chargeCell" aria-pressed="true"><span>Hausspeicher</span><strong></strong></button>
+  <button type="button" id="chargePV" aria-pressed="true"><span>PV-Erzeugung</span><strong></strong></button>
+  <button type="button" id="chargeLoad" aria-pressed="true"><span>Hausverbrauch</span><strong></strong></button>
+  <button type="button" id="chargeGrid" aria-pressed="true"><span>Netzbezug</span><strong></strong></button>
+  <button type="button" id="chargeFeed" aria-pressed="true"><span>Einspeisung</span><strong></strong></button>
  </div>
  <div id="chargePlot" tabindex="0" role="slider" aria-label="Stunde im Ladediagramm" aria-valuemin="0" aria-valuemax="23" aria-valuenow="0">
   <svg aria-hidden="true"></svg>
  </div>
- <p class="hint">Im Diagramm tippen, ziehen oder Pfeiltasten verwenden, um die 3D-Simulation anzuhalten und die Stunde zu wählen. Werte zum Stundenende in Prozent der nutzbaren Kapazität.</p>
+ <p class="hint">Im Diagramm tippen, ziehen oder Pfeiltasten verwenden, um die 3D-Simulation anzuhalten und die Stunde zu wählen. Über die farbigen Schaltflächen lassen sich einzelne Kurven ein- und ausblenden.</p>
+ <p class="hint">Links stehen die Ladestände am Stundenende, rechts die mittleren Leistungen in kW. Der Hausverbrauch umfasst Haushalt, Wärmepumpe und Autoladung. Die Einspeisung enthält auch V2G, wenn aktiv.</p>
  <p class="hint" id="chargeNote"></p>
 </section>
 </section>
@@ -337,7 +342,7 @@
 <script src="js/regional.js?v=advisor-1"></script>
 <script src="js/costs.js?v=transfer-1"></script>
 <script src="js/advisor.js?v=transfer-1"></script>
-<script src="js/charge-chart.js?v=1"></script>
+<script src="js/charge-chart.js?v=power-1"></script>
 <script src="js/results.js?v=charge-1"></script>
 <script src="js/storage.js?v=bidi-1"></script>
 <script src="js/house.js?v=charge-1"></script>

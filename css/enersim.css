@@ -476,7 +476,15 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 #chargeDay .chargeHeading{justify-content:space-between}
 #chargeDay h3{font-size:clamp(17px,2vw,21px)}
 #chargeTime{font:600 14px ui-monospace,monospace;color:#acfa68}
-.chargeKeys{margin:12px 0;gap:8px}
+.chargeKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0;gap:8px}
+#chargePV{--line-color:#acfa68}
+#chargeLoad{--line-color:#ffd36c}
+#chargeGrid{--line-color:#ff8b79}
+#chargeFeed{--line-color:#68aaff}
+#chargePlot [data-curve="chargeGrid"],#chargePlot [data-curve="chargeFeed"]{stroke-dasharray:6 3}
+.chargeKeys :is(#chargeGrid,#chargeFeed) span:before{width:14px;height:3px;border-radius:0;vertical-align:middle;background:repeating-linear-gradient(90deg,var(--line-color) 0 5px,transparent 5px 8px)}
+@media(max-width:850px){.chargeKeys{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){#house3 .chargeKeys button[id]{flex-direction:column;align-items:flex-start;padding:9px;font-size:12px;text-align:left}}
 #house3 .chargeKeys button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 16px;padding:10px 14px;border-radius:12px;flex:1 1 235px;min-width:0;font-variant-numeric:tabular-nums}
 #chargeEV{--line-color:#57edff}
 #chargeCell{--line-color:#cd9bff}
@@ -484,5 +492,5 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 .chargeKeys strong{color:var(--line-color)}
 .chargeKeys button[aria-pressed=false]{opacity:.54}
 #chargePlot{touch-action:pan-y;cursor:crosshair;user-select:none;outline-offset:3px}
-#chargePlot svg{display:block;width:100%;height:198px;fill:#bdd3d9;font:11px system-ui;font-variant-numeric:tabular-nums}
+#chargePlot svg{display:block;width:100%;height:248px;fill:#bdd3d9;font:11px system-ui;font-variant-numeric:tabular-nums}
 #chargeNote:empty{display:none}
