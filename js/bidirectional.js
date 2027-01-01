@@ -1,11 +1,13 @@
 function bidiFields(){
  return `<div class="sub" id="bidiFields">
+ <div class="f">
+ ${num('carKwh','Nutzbarer Akku je Auto','kWh',5,250,1,80)}
+ ${num('carMin','Mindestens bei Abfahrt','%',0,100,1,60)}
+ </div>
  ${tog('bidi','Bidirektionales Laden vergleichen · V2H',false)}
  <div id="bidiOptions" class="hide">
  <p>Vehicle-to-Home versorgt das Haus aus dem Auto. Der Vergleich nutzt die Fahrzeiten und das Ladefenster oben. Beispielwerte bitte durch Fahrzeugdaten und Angebot ersetzen.</p>
  <div class="f">
- ${num('carKwh','Nutzbarer Akku je Auto','kWh',5,250,1,80)}
- ${num('carMin','Mindestens bei Abfahrt','%',0,100,1,60)}
  ${num('carOut','Rückspeiseleistung','kW',.1,50,.1,7)}
  ${num('carInEff','Ladewirkungsgrad','%',50,100,1,93)}
  ${num('carOutEff','Entladewirkungsgrad','%',50,100,1,92)}
@@ -64,7 +66,7 @@ function carSchedule(hours,departure,arrival,windowHours){
 // Conservative dispatch. Only PV above the departure reserve can be returned.
 // Grid charging covers driving requirements only. All variants use this rule.
 function carYear(p,size,bidi,grid,trace=false){
- const series=trace?Object.fromEntries(['soc','plug','inCar','toHome','toGrid','g','feed','charge','dis','pv','cut','l'].map(key=>[key,new Float32Array(p.schedule.length)])):null
+ const series=trace?Object.fromEntries(['soc','s','plug','inCar','toHome','toGrid','g','feed','charge','dis','pv','cut','l'].map(key=>[key,new Float32Array(p.schedule.length)])):null
  const reserve=Math.max(p.minimum*p.capacity,p.trip)
  const cellEff=Math.sqrt(p.efficiency)
  let soc=reserve,station=0
@@ -101,7 +103,7 @@ function carYear(p,size,bidi,grid,trace=false){
   }
   if(series){
    const cut=Math.max(0,surplus-p.feedLimit)
-   series.soc[i]=soc;series.plug[i]=Number(home);series.inCar[i]=charge
+   series.s[i]=station;series.soc[i]=soc;series.plug[i]=Number(home);series.inCar[i]=charge
    series.g[i]=need;series.feed[i]=surplus-cut+series.toGrid[i]
    series.charge[i]=fill;series.dis[i]=draw
    series.pv[i]=p.solar[i]-cut;series.cut[i]=cut;series.l[i]=p.solar[i]-p.net[i]+charge

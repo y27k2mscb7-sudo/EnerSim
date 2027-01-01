@@ -36,10 +36,12 @@ console.log('V2H/V2G, Zeitumstellungen, Fahrreserve, Verluste und Energiesaldo g
 // The 3D view must reconcile the full AC bus and the battery after each hour.
 const traced=carYear({...p,solar:p.net.map(v=>Math.max(0,v))},2,true,true,true)
 const s=traced.series
-let soc=48
+let soc=48,station=0
 for(const {i,drive,home:connected} of p.schedule){
  const balance=s.pv[i]+s.g[i]+s.dis[i]+s.toHome[i]+s.toGrid[i]-s.l[i]-s.charge[i]-s.feed[i]
  assert(Math.abs(balance)<1e-5)
+ station+=s.charge[i]*Math.sqrt(p.efficiency)-s.dis[i]/Math.sqrt(p.efficiency)
+ assert(Math.abs(s.s[i]-station)<.001)
  assert.equal(s.plug[i],Number(connected))
  soc+=(drive?-p.trip:0)+s.inCar[i]*p.inEff-(s.toHome[i]+s.toGrid[i])/p.outEff
  assert(Math.abs(s.soc[i]-soc)<.001)

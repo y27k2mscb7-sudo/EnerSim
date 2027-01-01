@@ -470,3 +470,19 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 #carLevel{background:#acfa68;height:100%;border-radius:6px;transition:width .3s}
 #carReserve{position:absolute;top:-2px;height:11px;width:2px;background:#fff;box-shadow:0 0 3px #092029}
 #carState{display:block;color:var(--flow);white-space:pre-line}
+
+#chargeDay{margin-top:22px;padding-top:18px;border-top:1px solid #335157}
+#chargeDay .chargeHeading,.chargeKeys{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#chargeDay .chargeHeading{justify-content:space-between}
+#chargeDay h3{font-size:clamp(17px,2vw,21px)}
+#chargeTime{font:600 14px ui-monospace,monospace;color:#acfa68}
+.chargeKeys{margin:12px 0;gap:8px}
+#house3 .chargeKeys button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 16px;padding:10px 14px;border-radius:12px;flex:1 1 235px;min-width:0;font-variant-numeric:tabular-nums}
+#chargeEV{--line-color:#57edff}
+#chargeCell{--line-color:#cd9bff}
+.chargeKeys span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--line-color);margin-right:7px}
+.chargeKeys strong{color:var(--line-color)}
+.chargeKeys button[aria-pressed=false]{opacity:.54}
+#chargePlot{touch-action:pan-y;cursor:crosshair;user-select:none;outline-offset:3px}
+#chargePlot svg{display:block;width:100%;height:198px;fill:#bdd3d9;font:11px system-ui;font-variant-numeric:tabular-nums}
+#chargeNote:empty{display:none}
