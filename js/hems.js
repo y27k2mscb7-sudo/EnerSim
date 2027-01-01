@@ -1,17 +1,39 @@
 const shortNames=['evcc','clever-PV','SMA','Eigenes Angebot','Consolinno','FEMS','Solar Mgr.','Loxone','Heartbeat','Enpal','Kiwigrid']
-function managerPrice(i){
+function managerPrice(i,system){
  const read=id=>$('#'+id+i).value.trim()===''?null:nv(id+i)
- const purchase=read('hemStart'),fee=read('hemFee')
- const start=purchase===null?null:purchase+nv('hemExtra'+i)
+ const auto=i===5&&$('#femsAuto').checked
+ const purchase=auto?femsLicenses(system?.wp??$('#hasHp').checked,system?.ev??$('#hasWb').checked,$('#dyn').checked||$('#variable').checked):read('hemStart')
+ const fee=read('hemFee')
+ const start=purchase===null?null:Math.round((purchase+nv('hemExtra'+i))*100)/100
  return {start,fee,purchase,extra:nv('hemExtra'+i),priced:start!==null&&fee!==null}
 }
 $('#hems').addEventListener('click',event=>{
+ const reset=event.target.dataset.hemReset
+ if(reset!==undefined){
+  const m=managers[reset]
+  changeValue('hemStart'+reset,m.start)
+  changeValue('hemExtra'+reset,m.hours*hemHourly)
+  changeValue('hemFee'+reset,m.fee)
+  if(reset==='5')changeValue('femsAuto',true)
+  return
+ }
  const id=event.target.dataset.hemsPrice
  if(!id)return
  const [i,j]=id.split('-').map(Number)
  const [,start,fee]=managers[i].variants[j]
  changeValue('hemStart'+i,start)
  changeValue('hemFee'+i,fee)
+})
+function updateManagerTotal(i){
+ const price=managerPrice(i)
+ if(i===5&&$('#femsAuto').checked)setVal('hemStart5',price.purchase)
+ $('#hemTotal'+i).textContent=price.start===null?'Kaufpreis offen':hMoney(price.start)+' einmalig'
+}
+$('#hems').addEventListener('input',e=>{
+ const hit=/^hem(Start|Extra)(\d+)$/.exec(e.target.id)
+ if(!hit||hit[2]==='3')return
+ if(e.target.id==='hemStart5')$('#femsAuto').checked=false
+ updateManagerTotal(Number(hit[2]))
 })
 function syncHems(){
  const active=$('#useHems').checked
@@ -30,6 +52,11 @@ function syncHems(){
   const input=$('#'+field+i)
   input.disabled=disabled
   if(field!=='hemExtra')input.placeholder='Angebot'
+ }
+ if(i!==3){
+  updateManagerTotal(i)
+  $('#hems [data-hem-reset="'+i+'"]').disabled=disabled
+  if(i===5)$('#femsAuto').disabled=disabled
  }
  for(const button of $$('#hems [data-hems-price^="'+i+'-"]'))button.disabled=disabled
  })
@@ -211,7 +238,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
   const key=JSON.stringify(fitCheck)
   if(!plans.has(key))plans.set(key,compatible?planFor(fitCheck):{...baseline,parts:benefitNames.map(()=>0),available:benefitNames.map(()=>false)})
   const trial=plans.get(key)
-  const {start,fee,priced,purchase,extra}=managerPrice(i)
+  const {start,fee,priced,purchase,extra}=managerPrice(i,o)
   const net=fee===null?null:trial.gross-fee
   const balance=priced?net*years-start:null
   fitCheck.status=!compatible?'Keine passende Flexibilität':!priced?'Preis offen · Angebot ergänzen':'Funktionsprofil · Gerätefreigabe prüfen'
@@ -291,7 +318,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
   return '<tr><td>'+productLink(x.m)+(status?' <small>'+status+'</small>':'')+'</td><td>'+amount(x.start)+'</td><td>'+amount(x.fee)+'</td>'+
    (x.compatible?'<td>'+amount(x.gross)+'</td><td>'+amount(x.net)+'</td><td>'+amount(x.balance)+'</td><td>'+(x.net===null?'Offen':x.net>0?hMoney(x.net*years):'Kein Überschuss')+'</td>':'<td colspan="4">'+x.fitCheck.status+'</td>')+'</tr>'
  }).join('')}</table></div>
- <p>Die Rangfolge berücksichtigt Funktionen, Einmalkosten und jährliche Gebühren vor Zuschüssen. Offene Preise bleiben außerhalb der Wertung. Bitte prüfe die Kompatibilität beim Hersteller.</p><p>Die Kaufpreisgrenze zeigt, wie viel du inklusive Einrichtung höchstens zahlen kannst, um nach ${years} Jahren die Kosten zu decken.</p><p class="hint">Gleiche Anlage, gleicher Energiebedarf und Tarif. Wir testen zeitlich verschobene Lade- und Heizpläne gegen den Ausgangsplan und behalten den günstigsten. Die aktivierten Zusatzfunktionen werden für jedes System stufenweise getestet. Ideale Kenntnis der simulierten Stundenwerte, konstante Preise und keine Finanzierung. Ergebnisse sind Potenziale, keine Produktgarantien. Die übrigen Ergebnistabellen zeigen den Ausgangsfall ohne HEMS.</p><a href="#hems">Annahmen ändern →</a>`
+ <p>Richtwerte oder eigene Angaben. Enpal und RailX+ verwenden ohne eigenes Angebot geschätzte Paket- bzw. Vergleichspreise. Die Rangfolge berücksichtigt Funktionen, Einmalkosten und jährliche Gebühren vor Zuschüssen. Offene Preise bleiben außerhalb der Wertung. Bitte prüfe die Kompatibilität beim Hersteller.</p><p>Die Kaufpreisgrenze zeigt, wie viel du inklusive Einrichtung höchstens zahlen kannst, um nach ${years} Jahren die Kosten zu decken.</p><p class="hint">Gleiche Anlage, gleicher Energiebedarf und Tarif. Wir testen zeitlich verschobene Lade- und Heizpläne gegen den Ausgangsplan und behalten den günstigsten. Die aktivierten Zusatzfunktionen werden für jedes System stufenweise getestet. Ideale Kenntnis der simulierten Stundenwerte, konstante Preise und keine Finanzierung. Ergebnisse sind Potenziale, keine Produktgarantien. Die übrigen Ergebnistabellen zeigen den Ausgangsfall ohne HEMS.</p><a href="#hems">Annahmen ändern →</a>`
  return {focus,years,rec,rows,labels,fmtPay:fmtPay(focus),options}
 }
 

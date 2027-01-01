@@ -86,7 +86,7 @@ function makeReport(){
  text(353,y,x.fee===null?'Offen':hMoney(x.fee),9)
  text(448,y,x.compatible&&x.priced?hMoney(x.balance):x.compatible?'Offen':'Inaktiv',9,true)
  })
- para(735,'Individuelle Funktionsprofile. Nur vollständige Kosten werden gewertet.')
+ para(735,'Richtwerte oder eigene Kosten. Enpal und RailX+ mit geschätzten Standardpreisen.')
  para(756,'Geräte und Preise prüfen. Seiten 1 bis 4 zeigen die Anlage ohne HEMS.')
  for(let offset=0;offset<options.length;offset+=5){
  const batch=options.slice(offset,offset+5)

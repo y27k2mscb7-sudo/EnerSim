@@ -72,7 +72,7 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
    const base=prepared?.get(variantKey(sys))??sim(sys)
    const reference=build?Math.max(0,amounts[2]-grants[2])+Math.max(0,amounts[3]-pumpGrant):0
    const row=assess({k,c,wall,pump,sys,gross,invest,avoided,relief,reference},base)
-   if(!offers.some(o=>invest+Math.max(0,o.start-nv('grant4'))<=limit))continue
+   if(!offers.some(o=>invest+Math.max(0,managerPrice(o.index,sys).start-nv('grant4'))<=limit))continue
    if(!sys.wp&&!sys.ev&&!sys.cap)continue
    const key=[pump,wall,!!sys.cap].join()
    if(!groups.has(key))groups.set(key,[])
@@ -93,7 +93,7 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
     // Isolate the controller gain from the cost of the same network interventions.
     const adjusted=q=>cost(q)-p.relief.value(q)
     const correction=adjusted(trial.original)-adjusted(p.base)
-    assess(p,trial.r,offer,correction)
+    assess(p,trial.r,{...offer,...managerPrice(offer.index,p.sys)},correction)
    }
   }
  }
