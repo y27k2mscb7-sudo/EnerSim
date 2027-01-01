@@ -6,7 +6,7 @@
 <title>Energy Simulation Tool – Energiesimulation für dein Zuhause</title>
 <meta name="description" content="Energy Simulation Tool simuliert PV-Anlage, Batteriespeicher, Wärmepumpe, Wallbox und § 14a EnWG für Einfamilienhäuser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/enersim.css">
+<link rel="stylesheet" href="css/enersim.css?v=car3d-1">
 <link rel="stylesheet" href="css/projects.css?v=sticky-1">
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/quick.css">
@@ -245,16 +245,32 @@
 <section id="house3" class="card cc">
 <div class="hTitle"><div><small>INTERAKTIVES MODELL</small><h3>Dein Haus im Energiefluss</h3></div>
 <div class="hBtns"><button id="hRoof">Dach schließen</button><button id="hReset">Ansicht zurücksetzen</button></div></div>
-<div class="hBtns" id="floors"><button data-level="all">Gesamtansicht</button><button data-level="eg">Erdgeschoss</button><button data-level="og">Obergeschoss</button><button data-level="office">Büro</button><button data-level="garage">Garage & Technik</button></div><div id="floorNote"></div><div id="showPlan" hidden><label class="tog"><input type="checkbox" id="housePlan"> HEMS-Zeitplan im 3D-Haus anzeigen</label></div><div class="hGrid">
+<div class="hBtns" id="floors"><button data-level="all">Gesamtansicht</button><button data-level="eg">Erdgeschoss</button><button data-level="og">Obergeschoss</button><button data-level="office">Büro</button><button data-level="garage">Garage & Technik</button></div><div id="floorNote"></div><div id="showPlan" hidden><label class="tog"><input type="checkbox" id="housePlan"> HEMS-Zeitplan im 3D-Haus anzeigen</label></div>
+<p id="carSetup" class="hint" hidden><a href="#wb">Ladestand, V2H und V2G unter „Wallbox“ aktivieren →</a></p>
+<div id="carView" hidden>
+ <label for="carScene">3D-Szenario</label>
+ <select id="carScene"></select>
+ <span id="carContext"></span><a class="hint" href="#wb">Wallbox &amp; V2G einstellen →</a>
+</div>
+<div class="hGrid">
 <div>
 <div id="hStage">
 <canvas id="sunPath" aria-hidden="true" style="position:absolute;inset:0 auto auto 0;width:100%;pointer-events:none"></canvas>
 <canvas style="position:relative" id="hCanvas" tabindex="0" aria-label="3D-Haus. Mit Pfeiltasten drehen, mit Plus und Minus zoomen. Komponenten auch über die Liste wählen."></canvas>
+<div id="carGauge" hidden><div><b id="carPercent"></b><span id="carEnergy"></span></div>
+ <div class="carTrack"><div id="carLevel"></div><i id="carReserve"></i></div>
+ <strong id="carState"></strong></div>
 <div id="hTip" hidden></div>
 <div class="hBtns hZoom"><button id="hPlus" aria-label="Vergrößern">+</button><button id="hMinus" aria-label="Verkleinern">−</button></div>
 <div class="hLegend"><span>Solarstrom</span><span>Verbrauch</span><span>Netz</span><span>Speicher</span></div>
 </div>
 <div class="hClock"><button id="hPlay">Pause</button><b id="hTime"></b><input type="range" min="0" max="23" value="12" id="hHour" aria-label="Stunde im Tagesverlauf"></div>
+<div class="hBtns" id="carJumps" hidden>
+ <span>Nächste Stunde mit</span>
+ <button type="button" data-car="inCar">Ladung</button>
+ <button type="button" data-car="toHome">Auto → Haus</button>
+ <button type="button" data-car="toGrid">Auto → Netz</button>
+</div>
 <div class="hBtns" id="weatherTools">
  <input type="date" id="weatherDate" min="2025-01-01" max="2025-12-31" aria-label="Simulationstag 2025">
  <button type="button" data-weather="1">Nächster Regen</button>
@@ -289,7 +305,7 @@
 <script src="data/germany.js"></script>
 <script src="data/prices-2025.js"></script>
 <script src="js/thermal.js?v=meter-1"></script>
-<script src="js/bidirectional.js?v=bidi-1"></script>
+<script src="js/bidirectional.js?v=car3d-1"></script>
 <script src="js/form.js?v=bidi-1"></script>
 <script src="js/inputs.js"></script>
 <script src="data/weather-2025.js"></script>
@@ -311,7 +327,7 @@
 <script src="js/advisor.js?v=transfer-1"></script>
 <script src="js/results.js?v=bidi-1"></script>
 <script src="js/storage.js?v=bidi-1"></script>
-<script src="js/house.js?v=meter-1"></script>
+<script src="js/house.js?v=car3d-1"></script>
 <script src="js/report.js?v=bidi-1"></script>
 <script src="js/app.js?v=meter-1"></script>
 <script src="js/quick.js?v=transfer-1"></script>

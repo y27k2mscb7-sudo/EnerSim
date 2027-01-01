@@ -33,3 +33,18 @@ assert.equal(carYear({...p,limit:0},0,true,true).export,0)
 assert.equal(carYear({...p,schedule:carSchedule(hours,7,18,all)},0,true,true).home,0)
 assert(carYear({...p,schedule:carSchedule(hours,7,18,[12])},0,true,true).missing>0)
 console.log('V2H/V2G, Zeitumstellungen, Fahrreserve, Verluste und Energiesaldo geprüft')
+// The 3D view must reconcile the full AC bus and the battery after each hour.
+const traced=carYear({...p,solar:p.net.map(v=>Math.max(0,v))},2,true,true,true)
+const s=traced.series
+let soc=48
+for(const {i,drive,home:connected} of p.schedule){
+ const balance=s.pv[i]+s.g[i]+s.dis[i]+s.toHome[i]+s.toGrid[i]-s.l[i]-s.charge[i]-s.feed[i]
+ assert(Math.abs(balance)<1e-5)
+ assert.equal(s.plug[i],Number(connected))
+ soc+=(drive?-p.trip:0)+s.inCar[i]*p.inEff-(s.toHome[i]+s.toGrid[i])/p.outEff
+ assert(Math.abs(s.soc[i]-soc)<.001)
+}
+for(const [key,total] of [['g',traced.grid],['toGrid',traced.export],['toHome',traced.home],['inCar',traced.charge]]){
+ assert(Math.abs(s[key].reduce((a,b)=>a+b)-total)<.001)
+}
+console.log('3D-Stundenwerte und Jahresbilanz geprüft')

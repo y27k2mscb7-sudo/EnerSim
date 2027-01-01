@@ -63,7 +63,8 @@ function carSchedule(hours,departure,arrival,windowHours){
 }
 // Conservative dispatch. Only PV above the departure reserve can be returned.
 // Grid charging covers driving requirements only. All variants use this rule.
-function carYear(p,size,bidi,grid){
+function carYear(p,size,bidi,grid,trace=false){
+ const series=trace?Object.fromEntries(['soc','plug','inCar','toHome','toGrid','g','feed','charge','dis','pv','cut','l'].map(key=>[key,new Float32Array(p.schedule.length)])):null
  const reserve=Math.max(p.minimum*p.capacity,p.trip)
  const cellEff=Math.sqrt(p.efficiency)
  let soc=reserve,station=0
@@ -96,6 +97,14 @@ function carYear(p,size,bidi,grid){
    const removed=(local+sale)/p.outEff
    soc-=removed;r.home+=local;r.export+=sale;r.wear+=removed*p.wear
    r.loss+=removed-local-sale
+   if(series){series.toHome[i]=local;series.toGrid[i]=sale}
+  }
+  if(series){
+   const cut=Math.max(0,surplus-p.feedLimit)
+   series.soc[i]=soc;series.plug[i]=Number(home);series.inCar[i]=charge
+   series.g[i]=need;series.feed[i]=surplus-cut+series.toGrid[i]
+   series.charge[i]=fill;series.dis[i]=draw
+   series.pv[i]=p.solar[i]-cut;series.cut[i]=cut;series.l[i]=p.solar[i]-p.net[i]+charge
   }
   if(leave){
    r.lowest=Math.min(r.lowest,soc)
@@ -106,6 +115,12 @@ function carYear(p,size,bidi,grid){
   }
   r.grid+=need;r.spot+=need*p.spot[i];r.network+=need*p.network[i]
   if(credit)r.paid+=Math.min(p.feedLimit,surplus)
+ }
+ if(series){
+  const sum=key=>series[key].reduce((a,b)=>a+b,0)
+  r.series=series
+  r.house={grid:r.grid,feed:sum('feed'),pv:sum('pv'),L:sum('l'),dis:sum('dis'),charge:sum('charge')}
+  r.house.dir=r.house.pv-r.house.feed+r.export-r.house.charge
  }
  r.end=soc;r.station=station
  return r
@@ -141,7 +156,7 @@ function showBidi(sys,bill,rate,life){
  const p={trip,capacity,minimum:nv('carMin')/100,inPower:nv('wbP'),outPower:nv('carOut'),
   inEff:nv('carInEff')/100,outEff:nv('carOutEff')/100,wear:nv('carWear')/100,
   efficiency:nv('bEta')/100,cellPower:nv('bP'),schedule:carSchedule(civilHour,depart,arrive,evWin()),
-  net:series(i=>sys.kwp*pk[i]-householdAt(i)-(sys.wp?wp[i]:0)),rate:series(rate),
+  solar:series(i=>sys.kwp*pk[i]),net:series(i=>sys.kwp*pk[i]-householdAt(i)-(sys.wp?wp[i]:0)),rate:series(rate),
   spot:series(i=>spot2025[i]*1.19/1000),network:gridRates,fit:nv('fit')/100,
   feedLimit:solar.limit ? .6*sys.kwp : Infinity,feedRate:series(i=>!(solar.zero&&spot2025[i]<0)),
   reward:nv('carRate')/100,limit:nv('carLimit'),sell:series(i=>(civilHour[i]-from+24)%24<((until-from+24)%24||24))}
@@ -155,11 +170,12 @@ function showBidi(sys,bill,rate,life){
  const premium=nv('biPrice')+nv('biInstall')-standard,stationCost=extra*(nv('cBat')+nv('installBat'))
  const variants=[]
  function add(name,cell,bi,v2g=false){
-  const r=carYear(p,(baseCap+(cell?extra:0))*nv('dod')/100,bi,v2g)
+  const cap=baseCap+(cell?extra:0)
+  const r=carYear(p,cap*nv('dod')/100,bi,v2g,true)
   const investment=(cell?stationCost:0)+(bi?premium:0)
   const annual=bill(r)+r.wear+(bi?nv('biFee'):0)+(v2g?nv('carFee'):0)-r.export*p.reward+investment*nv('wart')/100
   const saving=variants.length?variants[0].annual-annual:0
-  variants.push({...r,name,investment,annual,saving,balance:life*saving-investment})
+  variants.push({...r,cap,v2g,name,investment,annual,saving,balance:life*saving-investment})
  }
  add('Normales Laden',false,false)
  if(variants[0].missing>.001)return fail('Im Ladefenster fehlen über das Jahr '+hNum(variants[0].missing)+' kWh für die täglichen Abfahrten. Bitte Standzeit, Ladefenster oder Leistung erhöhen.')
@@ -191,5 +207,5 @@ function showBidi(sys,bill,rate,life){
  <p>Separater Stundenvergleich zum normalen Laden ohne neuen Hausspeicher. Die Hauptrechnung bleibt unverändert. Gleiche Tagesfahrleistung, alle Fahrzeuge mit gleichen Zeiten an einer gemeinsamen Wallbox. Ladung nur im Ladefenster, Rückspeisung während der gesamten Standzeit. Nur PV-Überschüsse oberhalb der Abfahrtsreserve sind rückspeisbar. Die Steuerung schätzt den Bedarf der nächsten 48 Stunden. Netzstrom deckt nur fehlende Fahrenergie.</p>
  <p>Der Jahresvorteil berücksichtigt Stromtarif, entgangene PV-Vergütung, Verschleiß, Gebühren und ${hNum(nv('wart'))} % Wartung auf Mehrkosten. Konstante Preise, keine zusätzlichen Förderungen, kein Restwert, keine Änderung der §14a-Einstufung. V2G nutzt die eigene Vergütung und Einspeisegrenze. Keine automatische Prüfung von Freigaben.</p></details>
  <a href="#wb">Annahmen ändern →</a>`
- return {verdict,notice,details,costs,note,variants}
+ return {verdict,notice,details,costs,note,variants,capacity,reserve:Math.max(trip,capacity*p.minimum)}
 }
