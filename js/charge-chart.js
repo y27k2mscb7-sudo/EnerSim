@@ -22,8 +22,9 @@ function estimatedCarCharge(capacity,plan){
 function createChargeChart(clock){
  const panel=$('#chargeDay'),plot=$('#chargePlot'),svg=plot.querySelector('svg')
  const keys=[$('#chargeEV'),$('#chargeCell')]
+ const power=[['chargePV','pv'],['chargeLoad','l'],['chargeGrid','g'],['chargeFeed','feed']].map(([id,key])=>({button:$('#'+id),key}))
  let previous,car,cell,tracks=[],start,count,current,width
- const left=40,right=18,top=14,height=152
+ const left=40,right=64,top=14,height=202
  const x=h=>left+h*(width-left-right)/(count-1)
  const y=p=>top+height*(1-Math.max(0,Math.min(1,p)))
  const visible=t=>t.values&&t.button.getAttribute('aria-pressed')==='true'
@@ -31,20 +32,32 @@ function createChargeChart(clock){
   if(panel.hidden||!plot.clientWidth||!count)return
   width=plot.clientWidth
   const timeLabels=width<480?[0,6,12,18,23]:[0,3,6,9,12,15,18,21,23]
-  const grid=[0,25,50,75,100].map(p=>`<text x="33" y="${y(p/100)+4}" text-anchor="end">${p}%</text><path d="M${left} ${y(p/100)} H${width-right}" stroke="#345157"/>`).join('')
+  const shown=tracks.filter(visible)
+  // Use one scale for the entire day so that playback never shifts the axes.
+  let peak=0
+  for(const t of shown)if(t.key){
+   for(let h=start;h<start+count;h++)peak=Math.max(peak,t.values[h])
+  }
+  const step=[.1,.2,.25,.5,1,1.5,2,2.5,3,4,5,7.5,10,15,20,25,50].find(v=>4*v>=peak)??Math.ceil(peak/4)
+  for(const t of power)t.cap=4*step
+  const grid=[0,25,50,75,100].map(p=>`<text x="33" y="${y(p/100)+4}" text-anchor="end">${p}%</text><text x="${width-right+8}" y="${y(p/100)+4}">${hNum(step*p/25)} kW</text><path d="M${left} ${y(p/100)} H${width-right}" stroke="#345157"/>`).join('')
   const times=timeLabels.map(h=>{
    const pos=civilHour.indexOf(h,start)-start
    if(pos<0||pos>=count||width<570&&h===21)return ''
-   return `<text x="${x(pos)}" y="188" text-anchor="middle">${String(h).padStart(2,'0')}h</text>`
+   return `<text x="${x(pos)}" y="238" text-anchor="middle">${String(h).padStart(2,'0')}h</text>`
   }).join('')
-  const lines=tracks.filter(visible).map(t=>{
+  const lines=shown.map(t=>{
    const points=Array.from({length:count},(_,h)=>x(h)+','+y(t.values[start+h]/t.cap)).join(' ')
-   return `<polyline points="${points}" stroke="${t.color}" stroke-width="2.6" stroke-linejoin="round" fill="none"/>`
+   return `<polyline points="${points}" stroke="${t.color}" data-curve="${t.button.id}" stroke-width="${t.key?2:2.7}" stroke-linejoin="round" fill="none"/>`
   }).join('')
   const cursor=x(current-start)
-  const markers=tracks.filter(visible).map(t=>`<circle cx="${cursor}" cy="${y(t.values[current]/t.cap)}" r="5" stroke="#092328" stroke-width="2" fill="${t.color}"/>`).join('')
-  svg.setAttribute('viewBox','0 0 '+width+' 198')
-  svg.innerHTML=grid+times+lines+`<path d="M${cursor} 6 V170" stroke="#e1f8fb" stroke-dasharray="4 3"/>`+markers
+  const markers=shown.map(t=>`<circle cx="${cursor}" cy="${y(t.values[current]/t.cap)}" r="5" stroke="#092328" stroke-width="2" fill="${t.color}"/>`).join('')
+  svg.setAttribute('viewBox','0 0 '+width+' 248')
+  if(!shown.length){
+   svg.innerHTML='<text x="50%" y="50%" text-anchor="middle">Bitte eine Kurve einblenden</text>'
+   return
+  }
+  svg.innerHTML=grid+times+lines+`<path d="M${cursor} 6 V220" stroke="#e1f8fb" stroke-dasharray="4 3"/>`+markers
  }
  function seek(h){
   clock.value=Math.max(0,Math.min(count-1,h))
@@ -66,9 +79,8 @@ function createChargeChart(clock){
   if(!Object.hasOwn(to,e.key))return
   e.preventDefault();seek(to[e.key])
  }
- for(const button of keys)button.onclick=()=>{
+ for(const button of [...keys,...power.map(t=>t.button)])button.onclick=()=>{
   const hiding=button.getAttribute('aria-pressed')==='true'
-  if(hiding&&tracks.filter(visible).length===1)return
   button.setAttribute('aria-pressed',String(!hiding))
   draw()
  }
@@ -80,18 +92,19 @@ function createChargeChart(clock){
    previous=series
    car=data.wb?(series.soc||estimatedCarCharge(capacity,plan)):null
    cell=usable>0?series.s:null
-   tracks=[{button:keys[0],values:car,cap:capacity,color:'#57edff'},{button:keys[1],values:cell,cap:usable,color:'#cd9bff'}]
+   for(const t of power)t.values=series[t.key]
+   tracks=[{button:keys[0],values:car,cap:capacity},{button:keys[1],values:cell,cap:usable},...power]
    keys[0].querySelector('span').textContent=(nv('nev')>1?'Fuhrpark':'Elektroauto')+(car&&!v?' · geschätzt':'')
    for(const t of tracks){
     t.button.hidden=!t.values
-    t.button.setAttribute('aria-pressed','true')
+    t.color=getComputedStyle(t.button).getPropertyValue('--line-color').trim()
    }
    const notes=[]
    if(car&&!v)notes.push('Schätzung ab der Abfahrtsreserve mit dem Ladeprofil der Hauptrechnung, ohne zusätzliche Ladeverluste.')
    if(data.wb&&!car)notes.push('Täglicher Fahrbedarf übersteigt die Akkukapazität.')
    if(!cell&&v)notes.push('Dieses Szenario enthält keinen Hausspeicher.')
    $('#chargeNote').textContent=notes.join(' ')
-   panel.hidden=!car&&!cell
+   panel.hidden=false
   }
   if(panel.hidden)return
   const day=+$('#dayS').value-1
@@ -100,7 +113,7 @@ function createChargeChart(clock){
   const spoken=[time]
   for(const t of tracks)if(t.values){
    const value=t.values[i]
-   const label=Math.round(100*value/t.cap)+' % · '+hNum(value)+' kWh'
+   const label=t.key?hNum(value)+' kW':Math.round(100*value/t.cap)+' % · '+hNum(value)+' kWh'
    t.button.querySelector('strong').textContent=label
    spoken.push(t.button.querySelector('span').textContent+' '+label)
   }
