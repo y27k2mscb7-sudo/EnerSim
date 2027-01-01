@@ -10,13 +10,31 @@ function drivePlan(){
  const away=(arrive-depart+24)%24
  const hours=evWin().filter(h=>(h-depart+24)%24>=away)
  const need=nv('nev')*nv('km')*nv('evc')/100
+ const weekly=typeof readWeek==='function'?readWeek():[]
+ if(weekly.length){
+  const series=new Float32Array(H),window=evWin(),schedule=[]
+  const cars=Math.min(4,Math.max(1,Math.floor(nv('nev'))))
+  for(let day=0;day<365;day++){
+   const weekday=(day+2)%7
+   for(let c=0;c<cars;c++){
+    const [a,b]=weekly[c]?.[weekday]||[depart,arrive]
+    const duration=(b-a+24)%24
+    if(!c)schedule.push([a,b])
+    const slots=window.filter(h=>(h-a+24)%24>=duration).map(h=>day*24+h).filter(i=>i!==2114)
+    if(!slots.length)continue
+    const unit=need/365/cars/slots.reduce((s,i)=>s+(i===7154?2:1),0)
+    for(const i of slots)series[i]=Math.min(nv('wbP'),series[i]+unit)
+   }
+  }
+  return {depart,arrive,away,hours,need,schedule,series,annual:series.reduce((a,b)=>a+b,0)-series[2114]+series[7154]}
+ }
  const power=hours.length?Math.min(nv('wbP'),need/365/hours.length):0
  return {depart,arrive,away,hours,power,need,annual:power*hours.length*365}
 }
 function updateDrive(){
  const formatEnergy=v=>Math.round(v).toLocaleString("de-DE")
  const p=drivePlan(),missing=p.need-p.annual
- $('#driveNote').innerHTML='<b>'+p.hours.length+' h Ladezeit pro Tag</b> · '+formatEnergy(p.annual)+' kWh/Jahr zu Hause'+(missing>.01?'<p style="color:#ffbd68">Es fehlen '+formatEnergy(missing)+' kWh/Jahr. Ladefenster erweitern oder extern laden. Externe Ladekosten sind nicht enthalten.</p>':'')
+ $('#driveNote').innerHTML='<b>'+(p.series?'Wochenplan aktiv':p.hours.length+' h Ladezeit pro Tag')+'</b> · '+formatEnergy(p.annual)+' kWh/Jahr zu Hause'+(missing>.01?'<p style="color:#ffbd68">Es fehlen '+formatEnergy(missing)+' kWh/Jahr. Ladefenster erweitern oder extern laden. Externe Ladekosten sind nicht enthalten.</p>':'')
 }
 // Each device profile integrates to its own annual demand, including the two clock changes.
 function buildAppliances(){
@@ -71,9 +89,10 @@ function build(){
     pk[i]=y/1000*.8}
    hh[i]=bs(h)/sb*(1+.12*Math.cos(2*Math.PI*(d-355)/365));sumH+=hh[i];
    wp[i]=(.85*el*hdd[d]/(sh||1)+.15*el/365)*hp(h)/sp;tot.wp+=wp[i];
-   if(trip.hours.includes(h)){ev[i]=trip.power;tot.ev+=ev[i]}}}
+   if(trip.series){ev[i]=trip.series[i];tot.ev+=ev[i]}else if(trip.hours.includes(h)){ev[i]=trip.power;tot.ev+=ev[i]}}}
  // Lokale Stunden 2025: Ende März entfällt 02 Uhr, Ende Oktober zählt sie doppelt.
  for(const series of [hh,wp,ev,pk]){
+ if(series===ev&&trip.series){tot.ev=trip.annual;continue}
  const target=series===hh?nv('kwh'):series.reduce((a,b)=>a+b,0)
  const real=series.reduce((a,b)=>a+b,0)-series[2114]+series[7154]
  if(real>0)for(let i=0;i<H;i++)series[i]*=target/real

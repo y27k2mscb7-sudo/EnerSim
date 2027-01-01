@@ -70,7 +70,7 @@ function meterHours(series){
 // Dispatch PV first. Grid charging reserves energy for identified, dearer slots only.
 function replayMeter(load,pv,prices,options){
  const {fixed,base,extra,dynamicBase,fit,capacity,power,efficiency,fee}=options
- const n=load.data.length,fraction=n/yearSlots,limit=power/4,E=Math.sqrt(efficiency)
+ const n=load.data.length,fraction=n/yearSlots,limit=power/4,out=(options.discharge||power)/4,E=Math.sqrt(efficiency)
  const net=load.data.map((v,i)=>v-(pv?.data[i]||0))
  const rates=net.map((_,i)=>prices[(load.start+i)>>2]*1.19/1000+extra)
  function run(battery,dynamic,smart){
@@ -80,8 +80,8 @@ function replayMeter(load,pv,prices,options){
    let draw=Math.max(0,net[i]),exported=Math.max(0,-net[i])
    if(battery){
     const charge=Math.min(exported,limit,Math.max(0,capacity-stored-reserved)/E)
-    const release=Math.min(draw,limit,stored*E)
-    const delivery=Math.min(draw-release,limit-release,pending[i],reserved*E)
+    const release=Math.min(draw,out,stored*E)
+    const delivery=Math.min(draw-release,out-release,pending[i],reserved*E)
     stored+=charge*E-release/E
     reserved=Math.max(0,reserved-delivery/E)
     draw-=release+delivery;exported-=charge
@@ -90,7 +90,7 @@ function replayMeter(load,pv,prices,options){
      for(let j=i+1;j<Math.min(n,i+49)&&available>1e-9;j++){
       if(net[j]<0)break
       if(rates[j]<=Math.max(0,rates[i]/efficiency))continue
-      const amount=Math.min(available*efficiency,net[j],limit)
+      const amount=Math.min(available*efficiency,net[j],out)
       pending[j]=amount
       available-=amount/efficiency;reserved+=amount/E;draw+=amount/efficiency
      }

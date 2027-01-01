@@ -18,6 +18,14 @@ Das gesamte Repository herunterladen und entpacken. Öffne `index.html` in einem
 - `js/landing.js`, `app.js`, `results.js`, `house.js` und `report.js` steuern Startseite, Navigation, Ergebnisse, 3D-Modell und PDF.
 - `data/` enthält Kartengeometrie, Gerätelisten und Strompreise. `vendor/` enthält Three.js mit Lizenz.
 
+## Geführte Detailplanung
+
+Standard und Experte verwenden dieselben Projektfelder. Das Überspringen eines optionalen Kapitels lässt den Aufruf über die Navigation zu. Die Vorschau verwendet die Stundenbilanz in einem Worker. Netzvorteile, HEMS und Wartung sind erst im Ergebnis vollständig verrechnet. Die Finanzierung und die Sensitivitäten sind separate Szenarien.
+
+Bei einer neuen Sitzung lädt die Detailplanung die deutschlandweiten Datensätze nach der ersten Interaktion. Für Änderungen an den Bundeslandgrenzen mit `python3 scripts/build-map.py` die Übersicht neu erzeugen. Die ursprüngliche Detailkarte wird beim Zoomen geladen. Regressionsprüfungen stehen unter `scripts/test-*.cjs` und `scripts/test-site.py`.
+
+Die lokale Ortssuche verwendet Gemeindegrenzen. Nur die aktivierte externe Adresssuche überträgt Suchtexte an Photon. Der gezielte Abruf von Luftbildern sendet den Kartenausschnitt an den gewählten WMS. Eigene Bilder werden lokal verarbeitet. Das Projekt speichert die übernommenen Flächen. Das Luftbild selbst wird nicht gespeichert.
+
 ## Daten und Ergebnisse
 
 `js/storage.js` speichert Formulareingaben im lokalen Browserprofil. Auf gemeinsam genutzten Geräten nach der Nutzung die Eingaben zurücksetzen. PDF-Berichte und persönliche Projektdaten gehören nicht ins Repository.

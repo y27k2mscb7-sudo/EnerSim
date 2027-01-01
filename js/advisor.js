@@ -15,14 +15,15 @@ function advisorRelief(sys){
  }
  return {variable,value:q=>fixed+(variable?q.network:0)}
 }
-function investmentAdvice({cost,life,fit,price,dynamic,extra},preview=false){
- const limit=nv('investLimit'),goal=$('#investGoal').selectedIndex
+function variantKey(o){return [o.kwp,o.cap,+o.wp,+o.ev].join('/')}
+function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},preview=false){
+ const limit=$('#noLimit')?.checked?Infinity:nv('investLimit'),goal=$('#investGoal').selectedIndex
  const existing={kwp:$('#hasPv').checked?nv('exPv'):0,cap:$('#hasBat').checked?nv('exBat'):0,
   wp:$('#hasHp').checked&&$('#hpStat').value==='Vorhanden',ev:$('#hasWb').checked&&$('#wallStatus').value==='Vorhanden'}
  const canHeat=$('#hasHp').checked&&!existing.wp,canCar=$('#hasWb').checked&&!existing.ev
  const old=sim(existing),prior=cost(old)-nv('priorRelief')
- const roof=$$('.roof').reduce((s,x)=>s+nv('ru'+x.dataset.roof),0)*nv('eta')/100
- const max=Math.max(0,Math.floor((Math.min(roof,nv('maxkwp'))-existing.kwp)*10+1e-6)/10)
+ const roof=roofCapacity()
+ const max=Math.max(0,Math.round((roof-existing.kwp)*100)/100)
  const sizes=[...new Set([0,2,4,6,8,10,12,14,16,18,20,25,30,nv('kwp'),Math.min(max,30)])].filter(v=>v<=max)
  const stores=[...new Set([0,2,5,8,10,15,20,25,30,nv('cap')])]
  const pumpCost=nv('pricePump')+nv('installPump'),pumpGrant=pumpFunding().amount
@@ -46,7 +47,7 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra},preview=false){
    balance+=income
   }
   const aut=q.self/(q.L||1)
-  const score=[-balance,pay,-aut,-gain][goal]
+  const score=[-balance,pay,-aut,-gain,net][goal]
   const row={...p,offer,net,gain,aut,balance,pay,score,grant:p.gross+(offer?.start||0)-net}
   if(offer||p.k||p.c||p.pump||p.wall)options.push(row)
   return row
@@ -57,13 +58,15 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra},preview=false){
   const relief=advisorRelief(devices)
   for(const k of sizes)for(const c of stores){
    const sys={...devices,kwp:existing.kwp+k,cap:existing.cap+c}
+   if($('#skipPV')?.checked&&k||$('#skipBat')?.checked&&c)continue
    if(c&&!sys.kwp&&!dynamic&&!relief.variable)continue
    const grants=regionalFunding({k,c,wall}).grants
    const amounts=[k*pvUnit,c*batUnit,wall?wallCost:0,pump?pumpCost:0]
    const gross=amounts.reduce((a,b)=>a+b,0)
    const invest=amounts.reduce((a,v,i)=>a+Math.max(0,v-(i===3?pumpGrant:grants[i])),0)
    if(invest>limit+1e-7)continue
-   const base=sim(sys)
+   if(collect){collect.push(sys);continue}
+   const base=prepared?.get(variantKey(sys))??sim(sys)
    const row=assess({k,c,wall,pump,sys,gross,invest,avoided,relief},base)
    if(!offers.some(o=>invest+Math.max(0,o.start-nv('grant4'))<=limit))continue
    if(!sys.wp&&!sys.ev&&!sys.cap)continue
@@ -72,6 +75,7 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra},preview=false){
    groups.get(key).push({...row,base})
   }
  }
+ if(collect)return
  // Bound dispatch planning on mobile. Include the best affordable designs and the cheapest entry in each group.
  for(const rows of groups.values()){
   const shortlist=new Set([...rows.sort(sort).slice(0,2),rows.reduce((a,b)=>a.net<=b.net?a:b)])
@@ -97,15 +101,15 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra},preview=false){
  const details='PV-Zubau bis '+hNum(Math.min(max,30))+' kWp, Speicher bis 30 kWh in Stufen. Bestand bleibt erhalten. '+(offers.length?'HEMS für eine Vorauswahl je Geräte- und Speichergruppe mit identischen Funktionsannahmen. ':'Ohne HEMS. ')+(goal===2?'Autarkie bezieht sich auf den jeweiligen Strombedarf. Auch unwirtschaftliche Varianten sind möglich.':'Nur positive Überschüsse über die Nutzungsdauer zählen.')+' Eigene Zuschüsse gelten als Festbeträge. Förderfähigkeit für die empfohlene Größe prüfen.'
  const metric=(name,value)=>'<div class="kpi"><div class="l">'+name+'</div><strong>'+value+'</strong></div>'
  if(preview)return {winner,title,summary,limit,message,count:options.length}
- $('#advice').innerHTML=`<div class="ch"><div><h2>Investitionsberater</h2><p>${title} · Budget ${hMoney(limit)} · ${life} Jahre</p></div></div>
+ $('#advice').innerHTML=`<div class="ch"><div><h2>Investitionsberater</h2><p>${title} · ${Number.isFinite(limit)?'Budget '+hMoney(limit):'Ohne Budgetgrenze'} · ${life} Jahre</p></div></div>
  <h3 style="color:var(--g)">${summary}</h3>
  ${winner?`<div class="kpis">${metric('Eigenanteil',hMoney(winner.net))}${metric('Ersparnis im 1. Jahr',hMoney(winner.gain))}${metric('Überschuss nach '+life+' Jahren',hMoney(winner.balance))}${metric('Autarkie',hNum(winner.aut*100)+' %')}</div>
- <p>Amortisation · ${payText(winner)}. Zuschüsse · ${hMoney(winner.grant)}. Verbleibendes Budget · ${hMoney(Math.max(0,limit-winner.net))}.</p>
+ <p>Amortisation · ${payText(winner)}. Zuschüsse · ${hMoney(winner.grant)}. ${Number.isFinite(limit)?'Restbudget '+hMoney(Math.max(0,limit-winner.net)):''}</p>
  ${winner.balance<0?'<p class="st w">Das Autarkieziel führt im Modell zu einem Verlust.</p>':''}
  <p>Empfohlener Zubau, getrennt von deiner aktuellen Simulation.</p>
  <button class="btn p" type="button" id="applyAdvice">Empfehlung übernehmen</button>
  ${ranked.length>1?'<details class="as"><summary>Weitere passende Kombinationen</summary>'+ranked.slice(1,4).map(p=>'<p><b>'+label(p)+'</b><br>Eigenanteil '+hMoney(p.net)+' · Überschuss '+hMoney(p.balance)+' · Autarkie '+hNum(p.aut*100)+' % · Amortisation '+payText(p)+' · erstes Jahr '+hMoney(p.gain)+'</p>').join('')+'</details>':''}`:'<p>'+message+'</p>'}
- <p class="hint">${options.length} Varianten im Budget. ${details}</p><a href="#wirt">Budget und Ziel ändern →</a>`
+ <p class="hint">${options.length} Varianten im Budget. ${details}</p><a href="#standort">Budget und Ziel ändern →</a>`
  if(winner)$('#applyAdvice').onclick=()=>{
   const previous=captureInputs()
   const next={...previous,kwp:winner.k,cap:winner.c,hasHp:winner.sys.wp,hasWb:winner.sys.ev,useHems:!!winner.offer}

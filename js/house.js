@@ -505,7 +505,8 @@ function createEnergyHouse(T){
  moveNew(start,outside,8.35,.04,0)
  outside.add(rotor)
  function drive(hour){
- const {depart,away}=tot.trip
+ const [depart,arrival]=tot.trip.schedule?.[+$("#dayS").value-1]||[tot.trip.depart,tot.trip.arrive]
+ const away=(arrival-depart+24)%24
  const elapsed=(hour-depart+24)%24
  const state=carVariant()?.series
  const home=state?!!state.plug[houseHour()]:!data.wb||elapsed>=away

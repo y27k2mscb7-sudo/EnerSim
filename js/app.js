@@ -3,6 +3,19 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 let step=0
 const formSteps=modules.map(m=>document.getElementById(m.id))
 function invalidFields(scope){
+ if(scope.contains($('#kwp'))&&!checkRoof()){
+  location.hash='pv'
+  toast('Bitte Dachleistung oder zusätzliche Fläche bestätigen.')
+  requestAnimationFrame(()=>$('#roofLimit').scrollIntoView({block:'center'}))
+  return true
+ }
+ const invalid=[...scope.querySelectorAll('input[data-guide][type=number]')].find(x=>!x.validity.valid)
+ if(invalid){
+  location.hash=invalid.closest('section').id
+  for(let parent=invalid.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true
+  requestAnimationFrame(()=>{invalid.focus();invalid.reportValidity()})
+  return true
+ }
  const mi=$('#m14').selectedIndex
  if(mi&&(scope.contains($('#nb'))||mi===3&&scope.contains($('#variable')))&&
     (missingSheet()||mi===3&&automaticSheet()&&!hasPeriods(automaticSheet()))){
@@ -21,15 +34,16 @@ function invalidFields(scope){
  bad.push($('#hiFrom'))
  }
  if(!bad.length)return false
- const el=bad[0],id=el.closest('section').id
+ const el=bad[0].id==='preis'?G('centPrice'):bad[0],id=el.closest('section').id
  if(location.hash!=='#'+id)location.hash=id
- requestAnimationFrame(()=>{el.focus();el.scrollIntoView({block:'center'})})
+ requestAnimationFrame(()=>{for(let p=el;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
+ el.focus();el.scrollIntoView({block:'center'})})
  if(!['hiFrom','hemChoice'].includes(el.id))toast('Bitte die markierten Angaben prüfen.')
  return true
 }
-$('#nextStep').onclick=()=>{if(!invalidFields(formSteps[step]))location.hash=modules[step+1].id}
-$('#prevStep').onclick=()=>location.hash=step?modules[step-1].id:'intro'
-$('#form').onsubmit=e=>{e.preventDefault();(step===modules.length-1?$('#go'):$('#nextStep')).click()}
+$('#nextStep').onclick=()=>{if(!invalidFields(formSteps[step]))advance(1)}
+$('#prevStep').onclick=()=>advance(-1)
+$('#form').onsubmit=e=>{e.preventDefault();(!$('#go').hidden?$('#go'):$('#nextStep')).click()}
 $('#pdfTop').onclick=()=>$('#pdf').click()
 $('#resultShortcut').onclick=$('#go').onclick=()=>{
  if(invalidFields($('#form')))return
@@ -37,6 +51,10 @@ $('#resultShortcut').onclick=$('#go').onclick=()=>{
  location.hash='ergebnis'
 }
 function showEnerSim(){
+ if(!readyForPlanning&&location.hash&&location.hash!=='#standort'){
+  startPlanning().then(ok=>{if(ok)showEnerSim()})
+  return
+ }
  const target=location.hash.slice(1)||document.body.dataset.entry||'intro',result=target==='ergebnis'
  step=result?modules.length:target==='planen'?0:modules.findIndex(m=>m.id===target)
  document.body.classList.toggle('planning',step>=0)
@@ -52,7 +70,7 @@ function showEnerSim(){
  return
  }
  positionPlanActions()
- const last=step===modules.length-1
+ const last=!result&&nextModule(1)===null
  formSteps.forEach((el,i)=>el.hidden=i!==step)
  $('#form').hidden=result
  $('#res').hidden=!result
@@ -62,7 +80,7 @@ function showEnerSim(){
  $('#pdfTop').hidden=$('#pdf').hidden=!result
  $('#demo').hidden=$('#reset').hidden=step!==0
  $('#prevStep').textContent=step?'← Zurück':'← Startseite'
- $('#nextStep').textContent=last||result?'Weiter':'Weiter · '+modules[step+1].nav+' →'
+ $('#nextStep').textContent=last||result?'Weiter':'Weiter · '+nextModule(1).nav+' →'
  $('#status').textContent=result?'Berechnung abgeschlossen':'Schritt '+(step+1)+' von '+modules.length
  $('#stepLabel').textContent=result?'DEIN ERGEBNIS':'SCHRITT '+(step+1)+' VON '+modules.length
  $('#progressFill').style.width=(result?100:100*(step+1)/modules.length)+'%'
@@ -71,7 +89,9 @@ function showEnerSim(){
  if(i===step){a.setAttribute('aria-current','step');a.scrollIntoView({block:'nearest',inline:'nearest'})}
  else a.removeAttribute('aria-current')
  })
+ guideStep(result)
  if(result){if(invalidFields($('#form')))return;run()
+ showInsights(snapshot)
  renderScene(snapshot)
  }
  if(step===0)redraw();syncHems()

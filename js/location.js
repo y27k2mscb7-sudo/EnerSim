@@ -1,7 +1,15 @@
 function project(lat,lng){return [200+(lng-10.5)*32,220+(51.15-lat)*51]}
 const geoMap=$('#map'), camera=$('#camera'), geoInfo=$('#geoInfo')
 let zoom=1,cx=200,cy=220,geoRequest=0
+let detailMap
 function redraw(){
+ if(zoom>1&&typeof overviewMap==='string'&&!detailMap){
+  detailMap=loadPlanningScript('germany').then(()=>{
+   const holder=document.createElement('template')
+   holder.innerHTML=germanyMap
+   geoMap.querySelector('.states').replaceWith(holder.content.querySelector('.states'))
+  }).catch(()=>{detailMap=null;geoInfo.textContent='Detailkarte konnte nicht geladen werden.'})
+ }
  cx=Math.max(200/zoom,Math.min(400-200/zoom,cx))
  cy=Math.max(220/zoom,Math.min(440-220/zoom,cy))
  camera.setAttribute('transform','translate(200 220) scale('+zoom+') translate('+(-cx)+' '+(-cy)+')')

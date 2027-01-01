@@ -159,6 +159,6 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  <a href="#wirt">Preise, Einbau und Förderungen anpassen →</a>`
  $('#annualGain').innerHTML='<h3>'+(gain<0?'Mehrkosten':'Ersparnis')+' im ersten Jahr</h3><strong>'+fmt(Math.abs(gain))+'</strong><p>Bisher '+fmt(prior)+' · Mit deiner Anlage '+fmt(annual)+'</p><p>Vergleich der jährlichen Betriebskosten einschließlich Wartung'+(focus?' und HEMS-Gebühren':'')+'. Die Investition und Förderungen findest du am Ende der Ergebnisse.</p>'
  balanceGraph(series,totals,life)
- return {region,funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
+ return {gain,annual,prior,powerDiff,balance:path.at(-1),region,funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
 }
 

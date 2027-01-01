@@ -6,7 +6,7 @@ function thermalFields(){
  <h3>Heizkurve & Warmwasser</h3>
  <p>Luft/Wasser-Wärmepumpe · Wärmebedarf inklusive Warmwasser. Die Heizkurve verbindet 23 °C an der Heizgrenze mit dem Vorlauf bei −10 °C. Der Gebäudezustand bestimmt die Heizgrenze.</p>
  <div class="f">
- ${sel('emitter','Wärmeabgabe',['Fußbodenheizung','Heizkörper'],'Fußbodenheizung')}
+ ${sel('emitter','Wärmeabgabe',['Fußbodenheizung','Heizkörper','Kombination','Unbekannt'],'Fußbodenheizung')}
  ${num('vl','Vorlauf bei −10 °C','°C',25,70,1,35)}
  ${num('spread','Spreizung zum Rücklauf','K',2,15,1,5)}
  ${num('copRef','COP bei A7/W35','',2,7,.1,4.5)}
@@ -126,8 +126,7 @@ function showThermal(sys,bill,life){
  add('Wärme vor Batterie',batCost+heatCost,annual(hot,existing+size))
  const insulated=base.room*(1-nv('retroPct')/100)+base.water
  add('Dämmung · −'+nv('retroPct')+' % Raumwärme',nv('retroCost'),annual(heatYear({...p,heat:insulated,hotShare:100*base.water/insulated,hpThermal:base.rating})))
- const roof=$$('.roof').reduce((s,x)=>s+nv('ru'+x.dataset.roof),0)*nv('eta')/100
- const more=Math.min(nv('solarPlus'),Math.floor((Math.min(roof,nv('maxkwp'))-sys.kwp)*10+1e-6)/10)
+ const more=Math.min(nv('solarPlus'),Math.floor((roofCapacity()-sys.kwp)*10+1e-6)/10)
  if(more>0)add('PV · +'+hNum(more)+' kWp',more*(nv('cPv')+nv('installPV')),annual(base,existing,sys.kwp+more))
  const larger=heatYear({...p,hpThermal:base.rating+nv('pumpPlus'),hpP:p.hpP*(1+nv('pumpPlus')/base.rating)})
  add('Wärmepumpe · +'+hNum(nv('pumpPlus'))+' kW',nv('upgradeCost'),annual(larger))

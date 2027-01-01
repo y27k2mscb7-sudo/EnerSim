@@ -12,7 +12,7 @@ const addRoof=()=>{if($$('.roof').length>=4)return toast('Maximal 4 Dachflächen
 addRoof();$('#addRoof').onclick=addRoof;
 
 /* Chips */
-const chips=(el,items,def,cb)=>{$(el).innerHTML=items.map(i=>`<button type="button" class="chip" aria-pressed="${i==def}">${i}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$(el+' .chip').forEach(c=>c.setAttribute('aria-pressed',c==b));cb(b.textContent)}};
+const chips=(el,items,def,cb)=>{$(el).innerHTML=items.map(i=>`<button type="button" class="chip" aria-pressed="${i==def}">${i}</button>`).join('');$(el).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$$(el+' .chip').forEach(c=>c.setAttribute('aria-pressed',c==b));cb(b.textContent);if(el==='#batSizes')$('#cap').dispatchEvent(new Event('input',{bubbles:true}))}};
 chips('#batSizes',['Keiner','5 kWh','8 kWh','10 kWh','15 kWh'],'8 kWh',t=>{const v=t=='Keiner'?0:parseFloat(t);setVal('cap',v)});
 chips('#chg',['Tagsüber (PV-Überschuss)','Nachts (günstig)','Flexibel','Eigener Zeitraum'],'Flexibel',t=>{updateDrive();$('#chgT').classList.toggle('hide',t!='Eigener Zeitraum')});
 $('#chgT').classList.add('hide');

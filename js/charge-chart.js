@@ -11,7 +11,7 @@ function estimatedCarCharge(capacity,plan){
  const start=Math.max(0,capacity*nv('carMin')/100-drive)
  const soc=new Float32Array(H)
  let energy=start
- for(const {i,drive:depart} of carSchedule(civilHour,tot.trip.depart,tot.trip.arrive,[])){
+ for(const {i,drive:depart} of carSchedule(civilHour,tot.trip.depart,tot.trip.arrive,[],tot.trip.schedule)){
   if(depart)energy=start
   const local=i+(i>=2114&&i<7154?1:0)
   energy=Math.min(capacity,energy+(plan?plan.car[i]:ev[local]))

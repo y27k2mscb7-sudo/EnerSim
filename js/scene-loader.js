@@ -4,6 +4,11 @@ if(demoScene)document.body.classList.add('sample')
 let sceneRuntime
 async function renderScene(result){
  try{
+  if(!window.dwdConditions){
+   try{await loadPlanningScript('conditions-2025')}catch{console.warn('Wetterdarstellung ohne Niederschlagsdaten')}
+   if(snapshot!==result||location.hash!=='#ergebnis')return
+   if(tot.conditions)tot.conditions=localConditions(weatherSites())
+  }
   if(!window.THREE){
    $('#hStats').textContent='3D-Haus wird geladen …'
    sceneRuntime??=new Promise((resolve,reject)=>{

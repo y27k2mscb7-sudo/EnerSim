@@ -120,7 +120,8 @@ function applyValues(values){
   if(load)load.plan=false
   $('#manualLoads').checked=false
  }
- for(const [key,value] of Object.entries(values))setVal(key,value)
+ for(const [key,value] of Object.entries(values)){setVal(key,value);markSource(key,"Import")}
+ G("centPrice").value=+(nv("preis")*100).toFixed(6)
  displayLoads();refreshFunding();calc14a();save()
 }
 review.onsubmit=e=>{
@@ -167,6 +168,7 @@ function refresh(){
 }
 // Keep full-resolution series out of ordinary form snapshots and guest drafts.
 window.projectMeasurements={
+ active(){return !!(load||pv)},
  capture(){
   const copy=s=>s?{...s,data:Array.from(s.data)}:null
   return load||pv?{load:copy(load),pv:copy(pv),fee}:null
@@ -196,7 +198,7 @@ function renderReplay(){
  }
  const generation=load.grid?null:pv
  const opts={fixed:nv('preis'),base:nv('grund'),extra:nv('surcharge')/100,dynamicBase:nv('dynBase'),fit:nv('fit')/100,
-  capacity:(nv('cap')+($('#hasBat').checked?nv('exBat'):0))*nv('dod')/100,power:nv('bP'),efficiency:nv('bEta')/100,fee}
+  capacity:(nv('cap')+($('#hasBat').checked?nv('exBat'):0))*nv('dod')/100,power:nv('bP'),discharge:nv('dischargePower'),efficiency:nv('bEta')/100,fee}
  const results=replayMeter(load,generation,spot2025,opts)
  const names=['Festpreis ohne Speicher','Dynamisch ohne Speicher','Festpreis + Speicher','Dynamisch + Speicher','Dynamisch + Speicher + HEMS']
  const best=results.reduce((a,b)=>a.paid<=b.paid?a:b)

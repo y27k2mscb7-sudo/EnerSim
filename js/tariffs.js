@@ -77,7 +77,8 @@ function calc14a(network=null,heatPower=null){
  const m2=has&&!missing?v2*(s?ap-s.m2:ap*nv('red')/100)/100-($('#gpEr').checked?0:nv('gp')):0;
  const m3=has&&ready?network-nv('meterExtra'):0;
  const opts=[{l:'Modul 1',s:'Pauschale',v:m1},{l:'Modul 2',s:s?s.m2.toLocaleString('de-DE')+' ct/kWh': 'Arbeitspreis um '+nv('red')+' % reduziert',v:m2},{l:'Modul 1 + 3',s:!available?'Zeitprofil fehlt':!ready?'Nach Berechnung':'Pauschale plus zeitvariabel',v:m1+m3}];
- const bi=has&&!missing?opts.slice(0,ready?3:2).reduce((b,o,i)=>o.v>opts[b].v?i:b,0):-1;
+ const meterOK=[true,!!$('#separateMeter')?.checked,!!$('#smartMeter')?.checked]
+ const bi=has&&!missing?opts.slice(0,ready?3:2).reduce((b,o,i)=>meterOK[i]&&o.v>opts[b].v?i:b,0):-1;
  const sel=[-1,0,1,2][mi],red=[0,m1,m2,m1][mi],add=mi==3?m3:0,tot=red+add;
  const names=el.map(x=>x.name).join(' und ')||'keine';
  let tip='';
@@ -85,6 +86,7 @@ function calc14a(network=null,heatPower=null){
  else if(missing)tip='Bitte eigene Netzentgelte eingeben.'
  else if(!available&&mi===3)tip='Für Modul 3 fehlen verlässliche Zeitfenster.'
  else if(!ready)tip='Der Vergleich erfolgt nach der Berechnung mit deinem Netzbezug.'
+ else if(mi&&!meterOK[mi-1])tip='Voraussetzung für die gewählte Variante prüfen. Bei den bestätigten Zählern ist '+opts[bi].l+' am günstigsten.'
  else if(mi==0)tip=`Mit ${opts[bi].l} wären etwa ${eur(opts[bi].v)} pro Jahr möglich.`;
  else if(bi!=sel&&opts[bi].v>opts[sel].v)tip=`${opts[bi].l} wäre für deine Kombination etwa ${eur(opts[bi].v-opts[sel].v)} pro Jahr besser.`;
  else tip='Dein gewähltes Modell ist für deine Kombination die wirtschaftlich beste Option.';

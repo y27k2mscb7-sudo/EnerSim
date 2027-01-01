@@ -142,12 +142,22 @@ function makeReport(){
  rows(545,t.variants.map(v=>[v.name,[v.investment,v.saving,v.balance].map(money).join(' / ')]))
  }
  const a=snapshot.advice,w=a.winner
- page('Investitionsberater',a.title+'   /   Budget '+money(a.limit)+'   /   '+a.count+' Varianten im Budget')
+ page('Investitionsberater',a.title+'   /   Budget '+(Number.isFinite(a.limit)?money(a.limit):'offen')+'   /   '+a.count+' Varianten im Budget')
  heading(182,'Empfohlener Zubau')
  para(210,a.summary)
- if(w)rows(265,[['Eigenanteil',money(w.net)],['Zuschüsse',money(w.grant)],['Budget übrig',money(a.limit-w.net)],['Ersparnis im ersten Jahr',money(w.gain)],['Überschuss nach '+life+' Jahren',money(w.balance)],['Autarkie',pct(w.aut)],['Amortisation',Number.isFinite(w.pay)?hNum(w.pay)+' Jahre':'Über '+life+' Jahre']])
+ if(w)rows(265,[['Eigenanteil',money(w.net)],['Zuschüsse',money(w.grant)],['Budget übrig',Number.isFinite(a.limit)?money(a.limit-w.net):'Offen'],['Ersparnis im ersten Jahr',money(w.gain)],['Überschuss nach '+life+' Jahren',money(w.balance)],['Autarkie',pct(w.aut)],['Amortisation',Number.isFinite(w.pay)?hNum(w.pay)+' Jahre':'Über '+life+' Jahre']])
  else para(265,a.message)
  para(514,'Die Empfehlung ist ein eigenes Szenario. Die anderen Seiten zeigen die aktuellen Eingaben. '+a.details)
+ page('Szenarien und Finanzierung','Einzelne Änderungen zum gewählten Projekt · Saldo nach '+life+' Jahren')
+ rows(176,sensitivityRows(snapshot).map(([name,value])=>[name,money(value)]))
+ para(416,'Näherung mit gleichbleibenden jährlichen Differenzen. Betriebsstrategie, Wartung und Förderung bleiben sonst gleich. Ersatz und Alterung nur im Szenario berücksichtigt.')
+ if(G('loan').checked){
+  heading(500,'Finanzierung')
+  const note=document.createElement('div')
+  note.innerHTML=loanInfo(snapshot.budget.totals.net,snapshot.budget.gain)
+  para(535,note.textContent)
+ }
+ if(tot.trip.schedule)para(630,'Wochenprofil aktiv. Bei unterschiedlichen Fahrzeugen zeigt die 3D-Ansicht das erste Auto. V2H ist ein Flottenvergleich mit dem Fahrprofil des ersten Autos.')
  const objs=['','<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')+'] >>',...['Helvetica','Helvetica-Bold'].map(f=>'<< /Type /Font /Subtype /Type1 /BaseFont /'+f+' /Encoding /WinAnsiEncoding >>')]
  pages.forEach((p,i)=>objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+(6+i*2)+' 0 R >>','<< /Length '+p.length+' >>\nstream\n'+p+'endstream'))
  let pdf='%PDF-1.4\n',xref='xref\n0 '+objs.length+'\n0000000000 65535 f \n'
