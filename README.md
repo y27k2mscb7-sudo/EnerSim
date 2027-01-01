@@ -4,11 +4,13 @@
 
 ## Lokal starten
 
-Das gesamte Repository herunterladen und entpacken. Öffne `EnerSim.html` in einem aktuellen Browser. Die Ordner `css`, `js`, `data` und `vendor` müssen neben der HTML-Datei liegen. Die App benötigt weder einen Build noch einen Anwendungsserver.
+Das gesamte Repository herunterladen und entpacken. Öffne `index.html` in einem aktuellen Browser. Die Ordner `css`, `js`, `data` und `vendor` müssen neben der HTML-Datei liegen. Die App benötigt weder einen Build noch einen Anwendungsserver.
 
 ## Aufbau
 
-- `index.html` leitet auf GitHub Pages zur App weiter und erhält Direktlinks.
+- `index.html` ist die Startseite. Alte Direktlinks bleiben erhalten.
+- Vorlagen und Inhalte liegen in `scripts/site/`. Nach Änderungen erzeugt `python3 scripts/build-site.py` die Startseite, alle Unterseiten, `EnerSim.html` und die Sitemap neu. Die erzeugten Dateien mit einchecken.
+- Für lokale Tests mit den gleichen Verzeichnispfaden wie auf GitHub Pages im Projektordner `python3 -m http.server 8000` starten und http://localhost:8000/ öffnen.
 - `EnerSim.html` enthält die Seitenstruktur und legt die Ladereihenfolge der klassischen Skripte fest. Sie teilen sich einen globalen Gültigkeitsbereich und funktionieren auch über lokale Dateipfade.
 - `css/enersim.css` enthält Layout, Farben und responsive Regeln.
 - `js/form.js`, `inputs.js` und `location.js` erzeugen und steuern die Eingaben.

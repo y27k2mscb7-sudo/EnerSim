@@ -1,0 +1,37 @@
+<div class="visual">
+<svg class="scene" viewBox="0 0 600 490" role="img" aria-label="Vernetztes Haus mit Wärmepumpe, Wallbox, Photovoltaik und Batteriespeicher">
+<defs>
+<pattern id="dotsGrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#6ba6ae" opacity=".32"/></pattern>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#368b99"/><stop offset="1" stop-color="#102838"/></linearGradient>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#347076"/><stop offset="1" stop-color="#10252e"/></linearGradient>
+<path id="linksEnergy" d="M253 196L167 151V91H93 M366 221L452 166V91H510 M251 301L145 354V400H92 M375 303L474 360V400H510"/>
+</defs>
+<rect width="600" height="490" fill="url(#dotsGrid)"/>
+<g fill="none" stroke="#589f9e" opacity=".36"><ellipse cx="303" cy="284" rx="235" ry="112"/><ellipse cx="303" cy="284" rx="203" ry="92" stroke-dasharray="3 7"/></g>
+<path d="M133 296L305 208 481 294 310 387Z" fill="#112d37" stroke="#61ecd0"/>
+<path d="M133 296v11l177 92 171-94v-11l-171 93Z" fill="#1b5155"/>
+<use href="#linksEnergy" stroke="#459285" stroke-width="2" fill="none"/>
+<use href="#linksEnergy" class="flow" stroke="#bcff78" stroke-width="4" stroke-linecap="round" stroke-dasharray="9 39" fill="none"/>
+<g stroke="#86dfd3" stroke-width="2" stroke-linejoin="round">
+<path fill="url(#wall)" d="M180 217L317 286V354L180 285Z"/>
+<path fill="#183641" d="M317 286L377 176 435 226V292L317 354Z"/>
+<path fill="#09232f" d="M165 216L228 105 379 177 314 292Z"/>
+<path fill="none" stroke-width="6" d="M315 292L379 177 449 229"/>
+<g transform="matrix(1 .49 -.56 .96 232 119)">
+<rect width="132" height="97" fill="url(#glass)"/>
+<path stroke-width="1.3" d="M33 0v97M66 0v97M99 0v97M0 32h132M0 65h132"/>
+</g>
+<path fill="#ffcf78" stroke="#ffe0a6" d="M200 251l53 27v33l-53-27zM368 244l23-12v24l-23 12zM390 277l29-15v28l-29 15z"/>
+<path stroke="#183640" stroke-width="4" d="M226 263v36M200 267l53 27"/>
+<path fill="#0c2530" d="M268 329v-43l30 15v43z"/>
+</g>
+<g transform="translate(92 77)">
+<circle r="39" fill="#112e36" stroke="#528087"/><circle class="pulse" r="39" fill="none" stroke="#adfa6e"/>
+<g stroke="#acfa68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M-15-9H15L21 11H-21ZM-18 1H18M-5-9L-7 11M5-9L7 11M0 11V17M-9 17H9M0-20V-16M-12-19L-10-16M12-19L10-16"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Photovoltaik</text></g><g transform="translate(510 77)">
+<circle r="39" fill="#112e36" stroke="#528087"/><circle class="pulse" r="39" fill="none" stroke="#adfa6e"/>
+<g stroke="#acfa68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-13" y="-17" width="26" height="36" rx="4"/><path d="M-5-21H5M-6 12H6M-6 5H6M-6-2H6"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Speicher</text></g><g transform="translate(92 397)">
+<circle r="39" fill="#112e36" stroke="#528087"/><circle class="pulse" r="39" fill="none" stroke="#adfa6e"/>
+<g stroke="#ffcd79" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-21" y="-19" width="42" height="38" rx="5"/><circle r="14"/><path class="fan" d="M0 0Q-11-14 0-11Q5-9 0 0Q14-11 11 0Q9 5 0 0Q11 14 0 11Q-5 9 0 0Q-14 11-11 0Q-9-5 0 0" fill="#ffcd79" stroke="none"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Wärmepumpe</text></g><g transform="translate(510 397)">
+<circle r="39" fill="#112e36" stroke="#528087"/><circle class="pulse" r="39" fill="none" stroke="#adfa6e"/>
+<g stroke="#acfa68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-17" y="-19" width="25" height="34" rx="5"/><path d="M8 3Q13 3 13 12C13 20 22 20 22 12V-8L16-14M-3-11L-9-1H0L-6 8"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Wallbox</text></g>
+</svg></div>

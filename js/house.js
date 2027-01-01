@@ -310,11 +310,11 @@ function createEnergyHouse(T){
  pen.fillStyle='#071317';pen.fillRect(0,0,960,520)
  const words=(v,x,y,size,c)=>{pen.font='bold '+size+'px system-ui';pen.fillStyle=c;pen.fillText(v,x,y)}
  words('Energy Simulation Tool',36,58,32,'#f2faf8')
- words('ENERGIESIMULATION FÜR DEIN ZUHAUSE',36,145,17,'#acfa68')
- words('Strom, Wärme',36,216,54,'#ffffff');words('und Mobilität.',36,277,54,'#ffffff')
- words('Ein System.',36,338,54,'#acfa68')
+ words('ERST SIMULIEREN. DANN INVESTIEREN.',36,145,17,'#acfa68')
+ words('Was lohnt sich',36,216,48,'#ffffff');words('für dein',36,277,48,'#ffffff')
+ words('Zuhause?',36,338,48,'#acfa68')
  pen.fillStyle='#acfa68';pen.beginPath();pen.roundRect(36,396,270,66,33);pen.fill()
- words('System planen →',58,440,26,'#071916')
+ words('Schnellcheck →',58,440,26,'#071916')
  const texture=new T.CanvasTexture(display);texture.colorSpace=T.SRGBColorSpace
  const monitor=mesh('office',new T.PlaneGeometry(1.98,1.07),0xffffff,0,1.92,-.337,1,1,1,study,false)
  monitor.material=new T.MeshBasicMaterial({map:texture})

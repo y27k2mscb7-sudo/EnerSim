@@ -1,0 +1,29 @@
+<section class="wrap sectors" id="sektorenkopplung" aria-labelledby="sectorTitle">
+<div class="eyebrow">SEKTORENKOPPLUNG</div>
+<h2 id="sectorTitle">Wie Solarstrom dein Haus heizt und dein Auto lädt</h2>
+<p>Sektorenkopplung verbindet Strom, Wärme und Mobilität. Wie das zu Hause funktioniert, zeigt ein sonniger Tag mit einer Photovoltaikanlage auf dem Dach.</p>
+<div id="energyDay" role="group" aria-label="Beispiel für die Stromflüsse an einem sonnigen Tag">
+<svg viewBox="0 0 480 396" aria-hidden="true" id="dayMap">
+<defs>
+<radialGradient id="dayGlow"><stop stop-color="#90ffd8" stop-opacity=".16"/><stop offset="1" stop-color="#90ffd8" stop-opacity="0"/></radialGradient>
+<marker id="dayArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path fill="#effffd" d="M0 0 10 5 0 10 3 5Z"/></marker>
+</defs>
+<circle cx="240" cy="188" r="189" fill="url(#dayGlow)"/>
+<g id="dayLines" fill="none" stroke-linecap="round" stroke-width="3"></g>
+<g id="dayNodes" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="650"></g>
+</svg>
+<div class="dayPanel">
+<div class="eyebrow">BEISPIELTAG · 10 kWp PHOTOVOLTAIK</div>
+<div class="dayTop"><time id="dayTime" datetime="08:00">08 Uhr</time><button type="button" id="dayToggle">Pause</button></div>
+<input type="range" min="0" max="1439" step="1" value="480" aria-label="Uhrzeit im Tagesverlauf" id="daySlider">
+<div class="dayTicks" aria-hidden="true"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+<h3 id="dayTitle"></h3><p id="dayStory"></p>
+<small>Die Pfeile zeigen die Stromrichtung. Die PV-Anlage hat 10 kWp Spitzenleistung, die Batterie 10 kWh nutzbare Kapazität. Die Werte zeigen elektrische Leistungen ohne Speicherverluste. Ziehe den Regler, um eine Uhrzeit zu wählen.</small>
+</div></div>
+<div class="columns">
+<article><b>VORMITTAGS · STROM</b><h3>Die Sonne liefert Strom</h3><p>Deine Solaranlage versorgt Kühlschrank, Waschmaschine und andere Geräte. Sobald sie mehr Strom erzeugt, als dein Haushalt gerade braucht, entsteht ein Überschuss.</p></article>
+<article><b>MITTAGS · WÄRME</b><h3>Warmwasser für später</h3><p>Die Wärmepumpe nutzt einen Teil des Überschusses, um Wasser zu erwärmen. Im gedämmten Warmwasserspeicher bleibt es bis zur Dusche am Abend warm.</p></article>
+<article><b>NACHMITTAGS · MOBILITÄT</b><h3>Sonnenstrom fürs Auto</h3><p>Steht dein E-Auto an der Wallbox, kann sie die Ladeleistung an den verfügbaren Solarstrom anpassen. Ist das Auto unterwegs, kann ein Batteriespeicher Strom für den Abend aufnehmen.</p></article>
+</div>
+<p>Ein <strong>Energiemanagementsystem (HEMS)</strong> kann die Geräte aufeinander abstimmen. Brauchst du das Auto zum Beispiel schon um 15 Uhr, kann es die Ladung vorziehen. Wie viel Netzstrom und Geld du dabei sparst, hängt unter anderem von deinem Tagesablauf und deinem Stromtarif ab.</p>
+</section>

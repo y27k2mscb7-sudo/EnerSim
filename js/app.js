@@ -1,19 +1,5 @@
 /* Start-Button */
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3200)}
-function updatePayback(){
- const get=id=>document.getElementById(id);
- const money=n=>n.toLocaleString('de-DE')+' €';
- const alt=+get('altPrice').value, base=+get('yearSave').value, net=+get('netPart').value;
- const gain=base+net;
- const years=n=>(n/gain).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
- get('altVal').textContent=money(alt);
- get('saveVal').textContent=money(base);
- get('netVal').textContent=money(net);
- get('payback').textContent=gain?'Mit Zuschuss nach '+years(19000-alt)+' Jahren statt nach '+years(25000-alt)+' Jahren':'Ohne jährliche Ersparnis amortisieren sich die Mehrkosten nicht.';
- get('fundDetail').textContent='Der Zuschuss von 6.000 € senkt die Mehrkosten von '+money(25000-alt)+' auf '+money(19000-alt)+'. Du sparst im Beispiel insgesamt '+money(gain)+' pro Jahr.';
-}
-document.querySelectorAll('#intro .example input').forEach(el=>el.addEventListener('input',updatePayback));
-updatePayback();
 let step=0
 const formSteps=modules.map(m=>document.getElementById(m.id))
 function invalidFields(scope){
@@ -51,12 +37,18 @@ $('#resultShortcut').onclick=$('#go').onclick=()=>{
  location.hash='ergebnis'
 }
 function showEnerSim(){
- const target=location.hash.slice(1),result=target==='ergebnis'
+ const target=location.hash.slice(1)||document.body.dataset.entry||'intro',result=target==='ergebnis'
  step=result?modules.length:target==='planen'?0:modules.findIndex(m=>m.id===target)
  document.body.classList.toggle('planning',step>=0)
  if(step<0){
- if(['datenimport','angebote','schnellcheck','ablauf','vorteile','sektorenkopplung','faq'].includes(target))document.getElementById(target).scrollIntoView()
- else window.scrollTo(0,0)
+ const tools=$$('[data-tool]')
+ if(!tools.some(el=>el.id===target)){
+  const routes={ablauf:'index.html#ablauf',vorteile:'foerderungen/index.html',sektorenkopplung:'wissen/index.html#sektorenkopplung',faq:'index.html#faq'}
+  location.replace(document.body.dataset.root+(Object.hasOwn(routes,target)?routes[target]:'index.html'))
+  return
+ }
+ tools.forEach(el=>el.hidden=el.id!==target)
+ window.scrollTo(0,0)
  return
  }
  positionPlanActions()
@@ -80,7 +72,7 @@ function showEnerSim(){
  else a.removeAttribute('aria-current')
  })
  if(result){if(invalidFields($('#form')))return;run()
- try{updateHouse??=createEnergyHouse(THREE);updateHouse(snapshot)}catch(e){console.error(e);$('#hStats').textContent='3D-Ansicht konnte nicht geladen werden.'}
+ renderScene(snapshot)
  }
  if(step===0)redraw();syncHems()
  syncRates()

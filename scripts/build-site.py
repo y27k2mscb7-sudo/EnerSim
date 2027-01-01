@@ -1,0 +1,120 @@
+"""Generate GitHub Pages routes with Python's standard library. Run from repo root."""
+from pathlib import Path
+from html import escape
+import json,re
+
+def template(name):
+    return Path('scripts/site',name+'.html').read_text()
+
+base='https://y27k2mscb7-sudo.github.io/EnerSim/'
+topics=json.loads(Path('scripts/site/topics.json').read_text())
+tools={
+ 'schnellcheck':('schnellcheck','Schnellcheck für dein Energiebudget','Finde mit wenigen Angaben eine erste Kombination aus Solaranlage, Speicher, Wärmepumpe und Wallbox.'),
+ 'verbrauchsanalyse':('datenimport','Verbrauch analysieren','Werte Rechnungen und Viertelstundenwerte aus. Vergleiche fünf Stromkostenszenarien mit deinem eigenen Verbrauch.'),
+ 'angebotspruefung':('angebote','Angebote prüfen','Vergleiche bis zu acht Installateursangebote nach Bruttopreis, Anlagengröße und Wirtschaftlichkeit.'),
+ 'rechner':('planen','Detailplanung','Simuliere Photovoltaik, Speicher, Heizung, Wallbox und Stromtarif für dein Einfamilienhaus.'),
+ 'projekte':('projekte','Meine Projekte','Öffne deine lokal gespeicherten Anlagenvarianten und vergleiche Kosten, Ersparnis und Amortisation.')
+}
+paths={'schnellcheck':'Schnellcheck','verbrauchsanalyse':'Verbrauch analysieren','angebotspruefung':'Angebote prüfen','rechner':'Detailplanung','projekte':'Meine Projekte'}
+service={'ueber-uns':'Über uns','beratung':'Beratung','kontakt':'Kontakt','impressum':'Impressum','datenschutz':'Datenschutz','haftung':'Modellgrenzen'}
+waiting={'beratung','kontakt','impressum','ueber-uns','datenschutz'}
+urls=[]
+def emit(slug,page):
+    out=Path(slug,'index.html') if slug!='legacy' else Path('EnerSim.html')
+    out.parent.mkdir(exist_ok=True)
+    out.write_text('\n'.join(line.rstrip() for line in page.splitlines())+'\n')
+    if slug not in waiting|{'legacy','projekte'}:urls.append(base+(slug+'/' if slug else ''))
+
+def meta(slug,desc):
+    tag='<meta name="description" content="'+escape(desc)+'">'
+    if slug in waiting|{'legacy','projekte'}:return tag+'\n<meta name="robots" content="noindex,follow">'
+    return tag+'\n<link rel="canonical" href="'+base+(slug+'/' if slug else '')+'">'
+
+def link(url,label):
+    return f'<a href="{url}">{escape(label)}</a>'
+
+def navigation(root,app):
+    def group(items):
+        return '\n'.join(link(root+k+'/',v) for k,v in items.items())
+    home=link(root,'Startseite')
+    anchors=group(paths)
+    if app:
+        anchors='\n'.join(link('#'+tools[k][0],v) for k,v in paths.items() if k!='projekte')+'\n<button type="button" id="menuProjects">Meine Projekte</button>'
+    menu=f"""<dialog id="siteMenu" aria-labelledby="menuTitle">
+<div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
+<nav aria-label="Hauptmenü">{home}{anchors}
+<small>Wissen und Planung</small>
+{link(root+'#ablauf','So funktioniert’s')}{group({'demo':'3D-Beispiel','foerderungen':'Förderungen','wissen':'Energiewissen'})}
+{group({k:t[1] for k,t in topics.items()})}
+<small>Service</small>{link(root+'#faq','Häufige Fragen')}{group({'methodik':'Methodik und Quellen',**service})}</nav></dialog>"""
+    links='<div class="links">'+group({'methodik':'Methodik und Quellen',**service})+'</div>'
+    foot='<footer class="wrap bottom">'+links+'<p>Energy Simulation Tool · Modellrechnung für Einfamilienhäuser in Deutschland</p></footer>'
+    return menu,links,foot
+
+def top(root,app):
+    s=template('top')
+    if not app:
+        s=s.replace('href="#intro"',f'href="{root}"').replace('href="#planen"',f'href="{root}rechner/"').replace('<button type="button" class="vaultOpen">Meine Projekte</button>',f'<a class="account" href="{root}projekte/">Meine Projekte</a>')
+    return s
+
+def page(slug,title,desc,content,js=''):
+    root='../' if slug else './'
+    menu,_,footer=navigation(root,False)
+    head=template('app').split('<body')[0].replace('@TITLE@',escape(title)+' · Energy Simulation Tool').replace('@META@',meta(slug,desc))
+    head=re.sub('<link rel="stylesheet" href="css/(quick|offers|import|projects)\\.css[^"]*">','',head)
+    head=head.replace('href="css/',f'href="{root}css/')
+    legacy='<script src="js/legacy-links.js"></script>' if not slug else ''
+    emit(slug,head.replace('</head>',legacy+'</head>')+f"""<body data-root="{root}">
+<div id="intro"><div class="wrap">{top(root,False)}</div>
+{content.replace('@ROOT@',root)}
+{footer}</div>{menu}
+<script src="{root}js/menu.js?v=pages-1"></script><script src="{root}js/site.js"></script>{js}
+</body></html>""")
+
+def read(title,body,cta='',label='Zur Detailplanung'):
+    return '<div class="wrap read"><div class="eyebrow">ENERGY SIMULATION TOOL</div><h1>'+title+'</h1>'+body+(f'<a class="pill" href="{cta}">{label} →</a>' if cta else '')+'</div>'
+
+def listlinks(items):
+    return '<div class="linkList">'+''.join(link('../'+k+'/',v[0]) for k,v in items.items())+'</div>'
+
+icons=['M13 2 4 14h7l-1 8 10-13h-8z','M3 19V9m6 10V4m6 15v-7m6 7V6','M5 3h10l4 4v14H5z M9 10h6m-6 4h6m-6 4h4','M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7']
+cards=''
+for (slug,title),icon,desc,cta in zip(paths.items(),icons,[
+ 'Finde in etwa zwei Minuten eine erste Empfehlung für dein Budget.',
+ 'Nutze Rechnungen oder Smart-Meter-Daten für deinen Kostenvergleich.',
+ 'Vergleiche Preise und Anlagengrößen aus bis zu acht PDFs.',
+ 'Plane dein System mit Dach, Fahrzeiten, Heizung und Tarif.'],['Check starten','Daten einlesen','Angebote vergleichen','Haus planen']):
+    cards+=f'<a href="{slug}/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{icon}"/></svg><h3>{title}</h3><p>{desc}</p><b>{cta} →</b></a>'
+questions=''.join(link(k+'/',topics[k][0]) for k in ['batteriespeicher-rechner','v2h-rechner','waermepumpen-rechner','dynamischer-stromtarif','hems-rechner'])
+home=template('home').replace('@VISUAL@',template('visual')).replace('@PATHS@',cards).replace('@SAMPLE@',template('sample')).replace('@QUESTIONS@',questions).replace('@STEPS@',template('steps').replace('#planen','rechner/')).replace('@FAQ@',template('faq'))
+page('','Energierechner für PV, Speicher, Wärmepumpe und E-Auto','Simuliere dein Energiesystem und vergleiche Investitionskosten, mögliche Zuschüsse und Ersparnisse für dein Haus.',home)
+page('demo','Interaktives 3D-Energiehaus','Entdecke vier Beispielszenarien mit animierten Energieflüssen, Wetter und Tagesdiagramm.',read('Dein Haus im Energiefluss',template('sample').replace('id="sample"','id="sample" data-start="yes"')))
+page('wissen','Energiewissen und Sektorenkopplung','Wie arbeiten PV, Wärmepumpe, Speicher und Wallbox zusammen? Erkunde den Beispieltag und die einzelnen Technologien.',read('Energiewissen für dein Zuhause',listlinks(topics))+template('sectors'),'<script src="../js/landing.js"></script>')
+page('foerderungen','Förderungen für Heizung und Energiesystem','Vergleiche den Eigenanteil beim Heizungstausch und prüfe mögliche regionale Zuschüsse und Netzentgelte.',read('Welche Förderung passt zu deinem Vorhaben?','<p>Für PV, Batteriespeicher und Wallbox prüft die Detailplanung ausgewählte regionale Förderprogramme anhand des Standorts. Sie deckt nicht alle Gemeinden ab. Ein Betrag von 0 € schließt weitere Programme nicht aus.</p><p>Die KfW-Schätzung im Rechner hat den Stand Dezember 2026. Prüfe die aktuellen Bedingungen beim Fördergeber vor einer Beauftragung.</p>','../rechner/#wirt','Förderungen im Rechner prüfen')+template('funding'),'<script src="../js/payback.js"></script>')
+page('methodik','Berechnungsmethodik und Datenquellen','So simuliert der Rechner Verbrauch, PV, dynamische Tarife und Speicher im Modelljahr 2025.',read('So entsteht deine Simulation',template('method'),'../rechner/'))
+for slug,(title,short,step,h1,a,h2,b) in topics.items():
+    path={'datenimport':'verbrauchsanalyse','angebote':'angebotspruefung'}.get(step)
+    url='../'+path+'/' if path else '../rechner/#'+step
+    body=f'<h2>{h1}</h2><p>{a}</p><h2>{h2}</h2><p>{b}</p><p><a href="../methodik/">So rechnet das Modell</a> · <a href="../wissen/">Alle Themen</a></p>'
+    page(slug,title,a,read(title,body,url,short if path else 'Im Rechner ausprobieren'))
+
+for slug,body in {
+ 'ueber-uns':'<p>Energy Simulation Tool unterstützt Haushalte beim Vergleich von Investitionen in Strom, Wärme und Mobilität.</p><h2>In Vorbereitung</h2><p>Die Vorstellung der Betreiber folgt.</p>',
+ 'beratung':'<h2>In Vorbereitung</h2><p>Online-Termine sind noch nicht verfügbar. Für ein Beratungsgespräch kannst du im Ergebnis eine PDF-Zusammenfassung deiner Planung herunterladen.</p>',
+ 'kontakt':'<h2>In Vorbereitung</h2><p>Die Kontaktmöglichkeiten werden hier ergänzt.</p><p><a href="../#faq">Zu den häufigen Fragen</a></p>',
+ 'impressum':'<h2>In Vorbereitung</h2><p>Die Angaben zum Betreiber werden hier ergänzt.</p>',
+ 'datenschutz':'<p>Der Rechner verarbeitet Eingaben, CSV-Dateien und PDFs im Browser. Originaldateien werden nicht als Projekt gespeichert. Ein Gastentwurf bleibt lokal unverschlüsselt. Projekte und bestätigte Messreihen werden beim Speichern im lokalen Konto verschlüsselt. Sie sind an dieses Browserprofil gebunden.</p><p>Die Standortbestimmung ist optional. Du kannst einen Ort auch manuell auswählen. Das Löschen der Websitedaten entfernt lokale Projekte und Entwürfe.</p><p>Die Website wird über GitHub Pages ausgeliefert. <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzhinweise von GitHub</a></p><h2>In Vorbereitung</h2><p>Die vollständige Datenschutzerklärung und die Angaben zum Verantwortlichen folgen.</p>',
+ 'haftung':'<p>Alle Ergebnisse sind unverbindliche Modellwerte. Wetter, Verbrauchsverhalten, Geräte, Angebote und Tarife können abweichen. Anbieter und Netzbetreiber müssen technische Voraussetzungen bestätigen.</p><p>Eine Empfehlung ersetzt keine Energieberatung, Fachplanung oder verbindliche Prüfung der Förderfähigkeit.</p><p><a href="../methodik/">Annahmen und Datenquellen</a></p>'
+}.items():
+    page(slug,service[slug],service[slug]+' für das Energy Simulation Tool',read(service[slug],body))
+
+for slug,(entry,title,desc) in {**tools,'legacy':('intro','Energierechner','Plane die Energieversorgung deines Hauses.')}.items():
+    root='./' if slug=='legacy' else '../'
+    menu,links,footer=navigation(root,True)
+    content=template('app').replace('@TOP@',top(root,True)).replace('@VISUAL@',template('visual')).replace('@FOOTER@',footer).replace('@LINKS@',links).replace('@MENU@',menu)
+    content=content.replace('@ENTRY@',entry).replace('@TITLE@',title+' · Energy Simulation Tool').replace('@META@',meta(slug,desc)).replace('@ROOT@',root)
+    content=re.sub(r'((?:src|href)=")((?:css|js|data|vendor)/)',lambda m:m[1]+root+m[2],content)
+    content=re.sub(r'data-tool id="(\w+)"',lambda m:m[0]+(' hidden' if m[1]!=entry else ''),content)
+    if slug=='legacy':content=content.replace('</head>','<script src="js/legacy-app.js"></script></head>')
+    emit(slug,content)
+Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+url+'</loc></url>\n' for url in urls)+'</urlset>\n')

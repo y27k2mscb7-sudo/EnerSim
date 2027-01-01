@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Energiewissen und Sektorenkopplung · Energy Simulation Tool</title>
+<meta name="description" content="Wie arbeiten PV, Wärmepumpe, Speicher und Wallbox zusammen? Erkunde den Beispieltag und die einzelnen Technologien.">
+<link rel="canonical" href="https://y27k2mscb7-sudo.github.io/EnerSim/wissen/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/enersim.css?v=tariff-axis-1">
+
+<link rel="stylesheet" href="../css/menu.css">
+
+
+
+<link rel="stylesheet" href="../css/site.css?v=1">
+</head>
+<body data-root="../">
+<div id="intro"><div class="wrap"><div class="top"><a class="logo" href="../"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg><span>Energy Simulation Tool</span></a><a class="account" href="../projekte/">Meine Projekte</a><a class="pill" href="../rechner/">Zum Rechner ↗</a><button type="button" class="menuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12"/></svg></button></div>
+</div>
+<div class="wrap read"><div class="eyebrow">ENERGY SIMULATION TOOL</div><h1>Energiewissen für dein Zuhause</h1><div class="linkList"><a href="../photovoltaik-rechner/">Wie groß sollte deine PV-Anlage sein?</a><a href="../batteriespeicher-rechner/">Lohnt sich ein größerer Batteriespeicher?</a><a href="../waermepumpen-rechner/">Wann lohnt sich eine Wärmepumpe mit Photovoltaik?</a><a href="../v2h-rechner/">Kann das E-Auto den Hausspeicher ersetzen?</a><a href="../dynamischer-stromtarif/">Wann spart ein dynamischer Stromtarif Geld?</a><a href="../14a-enwg-rechner/">Wie wirkt sich § 14a EnWG auf deine Stromkosten aus?</a><a href="../hems-rechner/">Wie viel spart ein Energiemanagementsystem?</a><a href="../pv-angebot-pruefen/">Ist dein Photovoltaik-Angebot wirtschaftlich?</a><a href="../smart-meter-analyse/">Was verraten deine Smart-Meter-Daten?</a></div></div><section class="wrap sectors" id="sektorenkopplung" aria-labelledby="sectorTitle">
+<div class="eyebrow">SEKTORENKOPPLUNG</div>
+<h2 id="sectorTitle">Wie Solarstrom dein Haus heizt und dein Auto lädt</h2>
+<p>Sektorenkopplung verbindet Strom, Wärme und Mobilität. Wie das zu Hause funktioniert, zeigt ein sonniger Tag mit einer Photovoltaikanlage auf dem Dach.</p>
+<div id="energyDay" role="group" aria-label="Beispiel für die Stromflüsse an einem sonnigen Tag">
+<svg viewBox="0 0 480 396" aria-hidden="true" id="dayMap">
+<defs>
+<radialGradient id="dayGlow"><stop stop-color="#90ffd8" stop-opacity=".16"/><stop offset="1" stop-color="#90ffd8" stop-opacity="0"/></radialGradient>
+<marker id="dayArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path fill="#effffd" d="M0 0 10 5 0 10 3 5Z"/></marker>
+</defs>
+<circle cx="240" cy="188" r="189" fill="url(#dayGlow)"/>
+<g id="dayLines" fill="none" stroke-linecap="round" stroke-width="3"></g>
+<g id="dayNodes" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="650"></g>
+</svg>
+<div class="dayPanel">
+<div class="eyebrow">BEISPIELTAG · 10 kWp PHOTOVOLTAIK</div>
+<div class="dayTop"><time id="dayTime" datetime="08:00">08 Uhr</time><button type="button" id="dayToggle">Pause</button></div>
+<input type="range" min="0" max="1439" step="1" value="480" aria-label="Uhrzeit im Tagesverlauf" id="daySlider">
+<div class="dayTicks" aria-hidden="true"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+<h3 id="dayTitle"></h3><p id="dayStory"></p>
+<small>Die Pfeile zeigen die Stromrichtung. Die PV-Anlage hat 10 kWp Spitzenleistung, die Batterie 10 kWh nutzbare Kapazität. Die Werte zeigen elektrische Leistungen ohne Speicherverluste. Ziehe den Regler, um eine Uhrzeit zu wählen.</small>
+</div></div>
+<div class="columns">
+<article><b>VORMITTAGS · STROM</b><h3>Die Sonne liefert Strom</h3><p>Deine Solaranlage versorgt Kühlschrank, Waschmaschine und andere Geräte. Sobald sie mehr Strom erzeugt, als dein Haushalt gerade braucht, entsteht ein Überschuss.</p></article>
+<article><b>MITTAGS · WÄRME</b><h3>Warmwasser für später</h3><p>Die Wärmepumpe nutzt einen Teil des Überschusses, um Wasser zu erwärmen. Im gedämmten Warmwasserspeicher bleibt es bis zur Dusche am Abend warm.</p></article>
+<article><b>NACHMITTAGS · MOBILITÄT</b><h3>Sonnenstrom fürs Auto</h3><p>Steht dein E-Auto an der Wallbox, kann sie die Ladeleistung an den verfügbaren Solarstrom anpassen. Ist das Auto unterwegs, kann ein Batteriespeicher Strom für den Abend aufnehmen.</p></article>
+</div>
+<p>Ein <strong>Energiemanagementsystem (HEMS)</strong> kann die Geräte aufeinander abstimmen. Brauchst du das Auto zum Beispiel schon um 15 Uhr, kann es die Ladung vorziehen. Wie viel Netzstrom und Geld du dabei sparst, hängt unter anderem von deinem Tagesablauf und deinem Stromtarif ab.</p>
+</section>
+
+<footer class="wrap bottom"><div class="links"><a href="../methodik/">Methodik und Quellen</a>
+<a href="../ueber-uns/">Über uns</a>
+<a href="../beratung/">Beratung</a>
+<a href="../kontakt/">Kontakt</a>
+<a href="../impressum/">Impressum</a>
+<a href="../datenschutz/">Datenschutz</a>
+<a href="../haftung/">Modellgrenzen</a></div><p>Energy Simulation Tool · Modellrechnung für Einfamilienhäuser in Deutschland</p></footer></div><dialog id="siteMenu" aria-labelledby="menuTitle">
+<div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
+<nav aria-label="Hauptmenü"><a href="../">Startseite</a><a href="../schnellcheck/">Schnellcheck</a>
+<a href="../verbrauchsanalyse/">Verbrauch analysieren</a>
+<a href="../angebotspruefung/">Angebote prüfen</a>
+<a href="../rechner/">Detailplanung</a>
+<a href="../projekte/">Meine Projekte</a>
+<small>Wissen und Planung</small>
+<a href="../#ablauf">So funktioniert’s</a><a href="../demo/">3D-Beispiel</a>
+<a href="../foerderungen/">Förderungen</a>
+<a href="../wissen/">Energiewissen</a>
+<a href="../photovoltaik-rechner/">Photovoltaik</a>
+<a href="../batteriespeicher-rechner/">Batteriespeicher</a>
+<a href="../waermepumpen-rechner/">Wärmepumpe</a>
+<a href="../v2h-rechner/">Elektroauto und V2H</a>
+<a href="../dynamischer-stromtarif/">Dynamischer Strompreis</a>
+<a href="../14a-enwg-rechner/">§ 14a und Netzentgelte</a>
+<a href="../hems-rechner/">Energiemanagement</a>
+<a href="../pv-angebot-pruefen/">PV-Angebote prüfen</a>
+<a href="../smart-meter-analyse/">Smart-Meter-Analyse</a>
+<small>Service</small><a href="../#faq">Häufige Fragen</a><a href="../methodik/">Methodik und Quellen</a>
+<a href="../ueber-uns/">Über uns</a>
+<a href="../beratung/">Beratung</a>
+<a href="../kontakt/">Kontakt</a>
+<a href="../impressum/">Impressum</a>
+<a href="../datenschutz/">Datenschutz</a>
+<a href="../haftung/">Modellgrenzen</a></nav></dialog>
+<script src="../js/menu.js?v=pages-1"></script><script src="../js/site.js"></script><script src="../js/landing.js"></script>
+</body></html>

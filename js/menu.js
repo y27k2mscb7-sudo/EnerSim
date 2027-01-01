@@ -1,10 +1,18 @@
 ;(()=>{
+ if(location.protocol==='file:'){
+  for(const a of document.querySelectorAll('a[href]')){
+   const url=new URL(a.href)
+   if(url.protocol==='file:'&&url.pathname.endsWith('/')){
+    url.pathname+='index.html'
+    a.href=url.href
+   }
+  }
+ }
  const panel=document.getElementById('siteMenu')
  const triggers=document.querySelectorAll('.menuToggle')
  for(const button of triggers)button.onclick=()=>{
-  const current=location.hash||'#intro'
   for(const a of panel.querySelectorAll('a')){
-   if(a.hash===current||(a.hash==='#planen'&&document.body.classList.contains('planning')))a.setAttribute('aria-current','page')
+   if(a.href===location.href||(a.hash==='#planen'&&document.body.classList.contains('planning')))a.setAttribute('aria-current','page')
    else a.removeAttribute('aria-current')
   }
   panel.showModal()
@@ -13,14 +21,10 @@
  }
  panel.onclose=()=>triggers.forEach(b=>b.setAttribute('aria-expanded','false'))
  panel.onclick=e=>{
-  if(e.target.closest('#menuClose')||e.clientX<panel.getBoundingClientRect().left&&e.target===panel)panel.close()
-  const link=e.target.closest('a')
-  if(link){
-   panel.close()
-   if(location.hash===link.hash)showEnerSim()
-  }
+  if(e.target.closest('#menuClose,a,button')||e.clientX<panel.getBoundingClientRect().left&&e.target===panel)panel.close()
  }
- document.getElementById('menuProjects').onclick=()=>{
+ const projects=document.getElementById('menuProjects')
+ if(projects)projects.onclick=()=>{
   panel.close()
   document.querySelector(document.body.classList.contains('planning')?'main .vaultOpen':'#intro .vaultOpen').click()
  }

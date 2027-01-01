@@ -1,0 +1,75 @@
+#intro .top .logo{display:flex;min-width:0}
+#intro .top .account{font-weight:600;white-space:nowrap}
+#intro .hero{padding-block:clamp(36px,5vw,68px)}
+#intro .hero h1{font-size:clamp(40px,4.7vw,67px);text-wrap:balance}
+#intro .actions{gap:16px}
+#intro .hero .trust{font-size:13px;margin:18px 0 0;color:#aed1ce}
+#intro .rest .scene,#intro .rest .scene *{animation-play-state:paused}
+#intro .band{padding-block:clamp(32px,4.5vw,64px);border-top:1px solid #335157}
+#intro .band h2,#intro .steps h2{font-size:clamp(26px,3vw,39px);margin-bottom:24px}
+#intro .paths{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#intro .paths a{display:flex;flex-direction:column;align-items:flex-start;background:#10272d;border:1px solid #335157;border-radius:20px;padding:22px;transition:border-color .2s}
+#intro .paths a:hover,#intro .paths a:focus-visible{border-color:#acfa68}
+#intro .paths svg{color:#acfa68;width:28px;height:28px}
+#intro .paths h3{margin:12px 0 6px}
+#intro .paths p,#intro .band p,#intro .steps p{font-size:16px;margin-bottom:16px;max-width:70ch}
+#intro .paths b,#intro .more,#intro .read a:not(.pill),#intro .links a:hover,#intro .linkList a:hover{color:#acfa68}
+#intro .paths b{margin-top:auto}
+#intro .split{display:grid;grid-template-columns:1fr 1.3fr;gap:6%}
+#intro .linkList a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;font-weight:600;border-bottom:1px solid #335157}
+#intro .linkList a:after{content:'→';color:#acfa68}
+#intro .links{display:flex;gap:12px 22px;flex-wrap:wrap;font-size:14px;color:#c6d6d7}
+#intro .bottom{padding:30px 0;border-top:1px solid #335157;text-align:left}
+#intro .bottom p{font-size:13px;margin:14px 0;max-width:none}
+#intro .read{padding-block:clamp(30px,5vw,64px);max-width:900px}
+#intro .read h1{font-size:clamp(34px,4.4vw,60px);text-wrap:balance}
+#intro .read h2{font-size:clamp(23px,3vw,32px);margin:32px 0 14px}
+#intro .read p,#intro .read li{max-width:72ch;margin-bottom:15px;line-height:1.65}
+#intro .read a:not(.pill){text-decoration:underline;text-underline-offset:4px}
+#intro .read .pill{margin-top:14px}
+#intro #projekte{padding-block:60px}
+#intro #projekte h2{margin-top:16px}
+#intro #sample iframe{width:100%;height:780px;display:block;border:0;border-radius:22px;margin-top:12px;background:#0d2026}
+#intro #sample .hBtns button{font:600 14px system-ui;color:#e8fafa;background:#10272d;border:1px solid #446569;border-radius:30px;cursor:pointer;padding:12px 16px}
+#intro #sample button:is(:hover,[aria-pressed=true]){color:#acfa68;border-color:#acfa68}
+#intro #sample [role=status]{font-size:14px;color:#b1cfcd;margin-top:12px}
+#intro .stickyCheck{display:none}
+#intro .steps{padding:40px 0}
+#intro #faq{padding-block:32px}
+#intro #faq p{max-width:750px}
+body.sample :is(header,footer,.toast),body.sample main>:not(#res),body.sample #res>:not(#house3),body.sample #house3 a,body.sample #carSetup{display:none!important}
+body.sample main{margin:0!important;padding:0!important;width:100%!important}
+body.sample #res{margin:0;padding:0}
+body.sample #house3{margin:0}
+body.sample{background:#071317}
+body.sample:not(.planning) #intro{display:none}
+#intro a:focus-visible,#intro button:focus-visible{outline:2px solid #acfa68;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){#intro .paths svg{transition:transform .25s}#intro .paths a:hover svg{transform:translateY(-3px) rotate(-6deg)}}
+@media(max-width:980px){#intro .paths{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+ #intro .split{display:block}
+ #intro .hero .visual{max-width:440px;margin:auto}
+ #intro .top .account,#intro .top .vaultOpen{display:none}
+ #intro .hero h1{font-size:clamp(34px,10vw,52px)}
+ #intro .hero{padding-block:28px 14px}
+ #intro .hero .trust{margin:8px 0 0}
+ #intro .paths a{padding:16px}
+ #intro .paths h3{font-size:18px}
+ #intro .paths p{font-size:14px}
+ #intro .bottom{padding-bottom:80px}
+ #intro .stickyCheck{position:fixed;display:flex;z-index:5;right:4vw;bottom:calc(10px + env(safe-area-inset-bottom));box-shadow:0 6px 26px #0008;font-size:14px;padding:12px 18px}
+ #intro .hero:not(.rest)~.stickyCheck{display:none}
+ #intro:has(.hero:not(.rest)) .stickyCheck{display:none}
+}
+@media(max-width:540px){
+ #intro .paths{grid-template-columns:1fr;gap:8px}
+ #intro .paths a{display:grid;grid-template-columns:32px 1fr;gap:4px 10px;padding:14px}
+ #intro .paths h3,#intro .paths p{margin:0}
+ #intro .paths p,#intro .paths b{grid-column:2}
+ #intro .paths b{font-size:13px}
+ #intro .hero .actions{font-size:14px}
+ #intro .actions .pill{gap:8px}
+}
+#intro .top>a.logo:first-of-type{display:flex;min-width:0}
+#intro :is(.read,.band,.paths a,[data-tool]){overflow-wrap:anywhere;hyphens:auto}
+body.sample :is(#weatherTools,#floorNote,#weatherSource,#house3 .hint,#carContext){display:none}

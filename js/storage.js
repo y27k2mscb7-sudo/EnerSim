@@ -3,7 +3,7 @@ $('#dayS').addEventListener('input',drawDay);
 const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]').filter(e=>!['nbSearch','nbList'].includes(e.id));
 let signedIn=false
 function captureInputs(){const o={priceVersion:3,chargeChoice:$('#chg .chip[aria-pressed=true]')?.textContent};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);return o}
-function save(){if(signedIn)return;try{localStorage.setItem(SK,JSON.stringify(captureInputs()))}catch(e){}}
+function save(){if(signedIn||demoScene)return;try{localStorage.setItem(SK,JSON.stringify(captureInputs()))}catch(e){}}
 function migratePrices(o){
  if(o.priceVersion>=3)return
  for(const [key,old,work,part] of [['cPv',1400,'installPV',400],['cBat',700,'installBat',100],['priceWall',2000,'installWall',1200],['pricePump',32000,'installPump',12000]]){
@@ -72,4 +72,10 @@ const blankProject=captureInputs()
 $('#reset').onclick=()=>{if(signedIn){if(confirm('Aktuelle Eingaben zurücksetzen? Gespeicherte Projekte bleiben erhalten.'))restoreInputs(blankProject);return}try{localStorage.removeItem(SK)}catch(e){}location.reload()};
 let tm;const sched=e=>{if(!e.target.closest('#form'))return;clearTimeout(tm);tm=setTimeout(()=>{save()},250)};
 document.addEventListener('input',sched);document.addEventListener('change',sched);document.addEventListener('click',sched);
-load();syncThermal();syncBidi();syncHems();displayLoads();pin();calc14a();
+if(demoScene){
+ const winter=demoScene==='winter',car=demoScene==='auto'
+ restoreInputs({...blankProject,...DEMO,arrival:car?'07:00':'18:00',bidi:car,dyn:demoScene==='tarif',useHems:demoScene==='tarif'})
+ $('#dayS').value=winter?15:demoScene==='tarif'?130:172
+ $('#hHour').value=car?20:winter?8:12
+}else load()
+syncThermal();syncBidi();syncHems();displayLoads();pin();calc14a();

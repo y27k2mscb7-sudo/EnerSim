@@ -1,0 +1,20 @@
+<section class="wrap benefits" id="vorteile">
+<div class="eyebrow">FÖRDERUNG & NETZENTGELTE</div>
+<h2>Wie schnell rechnet sich der Umstieg?</h2>
+<div class="columns">
+<article><b>01 / HEIZUNGSTAUSCH</b><h3>30 % Grundförderung</h3><p>Beim Umstieg auf eine förderfähige Wärmepumpe im Bestandsgebäude kann die KfW 30 % der förderfähigen Kosten übernehmen. Je nach Voraussetzungen kommen Boni hinzu.</p><a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 prüfen ↗</a></article>
+<article><b>02 / HEIZUNGSOPTIMIERUNG</b><h3>15 % BAFA-Zuschuss</h3><p>Für geeignete Maßnahmen an deiner bestehenden Heizung, etwa einen hydraulischen Abgleich, sind 15 % möglich. Ein förderfähiger individueller Sanierungsfahrplan kann weitere 5 Prozentpunkte bringen.</p><a href="https://www.bafa.de/DE/Energie/Effiziente_Gebaeude/Sanierung_Wohngebaeude/Heizungsoptimierung/heizungsoptimierung_node.html" target="_blank" rel="noopener">BAFA-Heizungsoptimierung ↗</a></article>
+<article><b>03 / § 14a EnWG</b><h3>Weniger Netzentgelt</h3><p>Für neue private Wallboxen und Wärmepumpen mit mehr als 4,2 kW elektrischer Anschlussleistung in der Niederspannung gilt seit 2024 grundsätzlich die Steuerung bei Netzengpässen. Dafür sinkt das Netzentgelt, auch ohne tatsächlichen Eingriff. Die Pauschale in Modul 1 gibt es einmal je Marktlokation.</p><a href="https://www.bundesnetzagentur.de/DE/Vportal/Energie/SteuerbareVBE/artikel.html" target="_blank" rel="noopener">Regeln der Bundesnetzagentur ↗</a></article>
+</div>
+<div class="example">
+<h3>Wann lohnt sich die Wärmepumpe?</h3>
+<p>Beispiel für ein Einfamilienhaus mit 25.000 € Gesamtkosten, davon 20.000 € förderfähig. Bei 30 % Zuschuss bleiben 19.000 € Eigenanteil. Vergleiche ihn mit den Kosten einer alternativen Heizung.</p>
+<div class="columns">
+<label>Kosten der Vergleichsheizung <output id="altVal"></output><input type="range" min="0" max="18000" step="500" value="12000" id="altPrice"></label>
+<label>Ersparnis im Betrieb <output id="saveVal"></output><input type="range" min="0" max="2500" step="50" value="900" id="yearSave"></label>
+<label>Netzentgeltreduzierung pro Jahr <output id="netVal"></output><input type="range" min="0" max="300" step="10" value="150" id="netPart"></label>
+</div>
+<output id="payback" aria-live="polite"></output>
+<p id="fundDetail"></p>
+<small>Frei gewählte Beispielwerte, unabhängig von der Simulation. Alle Regler zeigen Eurobeträge. Die jährliche Ersparnis umfasst den Unterschied bei Energie und Wartung sowie das reduzierte Netzentgelt. Einfache Amortisation bei konstanten Preisen ohne Finanzierung. Die BAFA-Förderung ist hier nicht eingerechnet. Prüfe Förderbedingungen und Antragsfristen vor Vorhabenbeginn.</small>
+</div></section>
