@@ -222,6 +222,51 @@ function setupPlaces(){
  document.addEventListener('projectChanged',()=>{clearTimeout(time);request?.abort()})
  address.addEventListener('input',search);G('geoConsent').onchange=search
 }
+// Public WMS layers in EPSG:3857. Keys match the municipal boundary dataset.
+const aerialProviders={
+ BW:{name:'Baden-Württemberg',url:'https://owsproxy.lgl-bw.de/owsproxy/ows/WMS_LGL-BW_ATKIS_DOP_20_C',layer:'IMAGES_DOP_20_RGB',
+  attribution:'LGL-BW · www.lgl-bw.de',license:'by'},
+ BY:{name:'Bayern',url:'https://geoservices.bayern.de/od/wms/dop/v1/dop40',layer:'by_dop40c',
+  attribution:'Bayerische Vermessungsverwaltung',license:'cc'},
+ BE:{name:'Berlin',url:'https://gdi.berlin.de/services/wms/dop_2025_fruehjahr',layer:'dop_2025',
+  attribution:'Geoportal Berlin · DOP Frühjahr 2025',license:'zero'},
+ BB:{name:'Brandenburg',url:'https://isk.geobasis-bb.de/mapproxy/dop20c/service/wms',layer:'bebb_dop20c',
+  attribution:'GeoBasis-DE/LGB',license:'by'},
+ HB:{name:'Bremen',url:'https://geodienste.bremen.de/wms_dop_lb',layer:'dop10_2025_HB,dop10_2025_BHV',
+  attribution:'Landesamt GeoInformation Bremen',license:'cc'},
+ HH:{name:'Hamburg',url:'https://geodienste.hamburg.de/wms_dop_zeitreihe_unbelaubt',layer:'dop_zeitreihe_unbelaubt',
+  attribution:'Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung (LGV) · Maxar Products. Dynamic Product © 2023 Maxar Technologies.',license:'by'},
+ HE:{name:'Hessen',url:'https://www.gds-srv.hessen.de/cgi-bin/lika-services/ogc-free-images.ows',layer:'he_dop20_rgb',
+  attribution:'Hessische Verwaltung für Bodenmanagement und Geoinformation',license:''},
+ MV:{name:'Mecklenburg-Vorpommern',url:'https://www.geodaten-mv.de/dienste/adv_dop',layer:'mv_dop',
+  attribution:'GeoBasis-DE/M-V',license:'cc'},
+ NI:{name:'Niedersachsen',url:'https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms',layer:'ni_dop20',
+  attribution:'LGLN',license:'cc'},
+ NW:{name:'Nordrhein-Westfalen',url:'https://www.wms.nrw.de/geobasis/wms_nw_dop',layer:'nw_dop_rgb',
+  attribution:'Land NRW · Geobasis NRW',license:'zero'},
+ RP:{name:'Rheinland-Pfalz',url:'https://geo4.service24.rlp.de/wms/rp_dop20.fcgi',layer:'rp_dop20',
+  attribution:'GeoBasis-DE / LVermGeoRP · www.lvermgeo.rlp.de',license:'by'},
+ SL:{name:'Saarland',url:'https://geoportal.saarland.de/freewms/truedop',layer:'sl_dop20_rgb',
+  attribution:'GeoBasis DE/LVGL-SL',license:'by'},
+ SN:{name:'Sachsen',url:'https://geodienste.sachsen.de/wms_geosn_dop-rgb/guest',layer:'sn_dop_020',
+  attribution:'GeoBasis-DE / GeoSN',license:'sn'},
+ ST:{name:'Sachsen-Anhalt',url:'https://www.geodatenportal.sachsen-anhalt.de/wss/service/ST_LVermGeo_DOP_WMS_OpenData/guest',layer:'lsa_lvermgeo_dop20_2',
+  attribution:'GeoBasis-DE/LVermGeo LSA',license:'by'},
+ SH:{name:'Schleswig-Holstein',url:'https://service.gdi-sh.de/WMS_SH_DOP20col_OpenGBD',layer:'sh_dop20_rgb',
+  attribution:'GeoBasis-DE/LVermGeo SH',license:'cc'},
+ TH:{name:'Thüringen',url:'https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP',layer:'th_dop',
+  attribution:'GDI-Th',license:'cc'},
+}
+function aerialCredit(service){
+ const licenses={
+  by:['dl-de/by-2-0','https://www.govdata.de/dl-de/by-2-0'],
+  zero:['dl-de/zero-2-0','https://www.govdata.de/dl-de/zero-2-0'],
+  cc:['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/deed.de'],
+  sn:['Nutzungsbedingungen','https://geoportal.sachsen.de/nutzungsbedingungen.html']
+ }
+ const [label,link]=licenses[service.license]||['Dienstinformationen',service.url+'?SERVICE=WMS&REQUEST=GetCapabilities']
+ return '© '+service.attribution+' ('+new Date().getFullYear()+') · <a target="_blank" rel="noopener noreferrer" href="'+link+'">'+label+'</a> · Ausschnitt mit eigener Markierung'
+}
 function setupRoofTools(){
  const building=field('typ')
  addGuide(building,'<div id="buildingChoices" class="gRow">'+Array.from(G('typ').options,(o,i)=>guideButton('homeType'+i,['⌂ ','◩ ','▦ '][i]+o.value)).join('')+'</div>','beforebegin')
@@ -229,7 +274,7 @@ function setupRoofTools(){
  building.hidden=true
  addGuide(G('roofs'),'<p class="hint">Ausrichtung und Neigung je Fläche prüfen. Bei Doppel- und Reihenhäusern gilt die Planung für eine Wohneinheit.</p>','beforebegin')
  const target=G('gebaeude').querySelector('.sub')
- addGuide(target,'<div class="gRow">'+['Satteldach','Flachdach','Pultdach','Garage / Carport'].map((l,i)=>guideButton('shape'+i,['⌂ ','▭ ','◩ ','⊞ '][i]+l)).join('')+'</div><p class="hint">Vorlagen setzen Neigung und Ausrichtung. Satteldach ergänzt eine gegenüberliegende Fläche gleicher Größe.</p><details class="gFold"><summary>Dach auf dem Luftbild einzeichnen</summary><p>Norden oben. Bildbreite in Metern aus dem Maßstab bestimmen. Eckpunkte einer Dachseite antippen. Das Bild bleibt auf diesem Gerät und wird nicht gespeichert.</p><input type="file" accept="image/png,image/jpeg,image/webp" id="aerial" data-transient>'+guideNum('imageMeters','Bildbreite (m)',50,1,10000)+guideNum('blocked','Sperrflächen auf dem Dach (m²)',0,0,400)+'<canvas id="roofDraw" width="800" height="420" hidden></canvas><label>Ziel <select data-transient id="roofTarget"></select></label><p id="drawArea"></p>'+guideButton('undoPoint','Punkt entfernen')+guideButton('takeArea','Fläche übernehmen')+'</details>','beforebegin')
+ addGuide(target,'<div class="gRow">'+['Satteldach','Flachdach','Pultdach','Garage / Carport'].map((l,i)=>guideButton('shape'+i,['⌂ ','▭ ','◩ ','⊞ '][i]+l)).join('')+'</div><p class="hint">Vorlagen setzen Neigung und Ausrichtung. Satteldach ergänzt eine gegenüberliegende Fläche gleicher Größe.</p><details class="gFold"><summary>Dach auf dem Luftbild einzeichnen</summary><p>Norden oben. Die Bildbreite legt den Ausschnitt um deinen Standort fest. Bei eigenen Bildern den Maßstab selbst eintragen. Eckpunkte einer Dachseite antippen. Das Bild bleibt auf diesem Gerät und wird nicht gespeichert.</p><input type="file" accept="image/png,image/jpeg,image/webp" id="aerial" data-transient>'+guideNum('imageMeters','Bildbreite (m)',50,1,10000)+guideNum('blocked','Sperrflächen auf dem Dach (m²)',0,0,400)+'<canvas id="roofDraw" width="800" height="420" hidden></canvas><label>Ziel <select data-transient id="roofTarget"></select></label><p id="drawArea"></p>'+guideButton('undoPoint','Punkt entfernen')+guideButton('takeArea','Fläche übernehmen')+'</details>','beforebegin')
  for(let i=0;i<4;i++)G('shape'+i).onclick=()=>{
   if(i===3){if($$('.roof').length>=4)return toast('Maximal vier Flächen');G('addRoof').click();changeValue('rn'+roofN,0);G('rf'+roofN).focus();return}
   changeValue('rn1',[35,0,15][i])
@@ -241,42 +286,91 @@ function setupRoofTools(){
  }
  const canvas=G('roofDraw'),ctx=canvas.getContext('2d')
  let image,points=[],area=0
- addGuide(G('aerial'),'<div id="aerialPanel"><p>Alternativ ein amtliches Luftbild am markierten Standort laden. Die Koordinaten gehen dabei an den ausgewählten Kartendienst.</p><select id="aerialSource" data-transient aria-label="Luftbilddienst"><option>Bayern · DOP40</option><option>NRW · DOP</option><option>Eigener WMS</option></select><div id="ownMap" hidden><label>HTTPS-Adresse <input type="url" id="wmsUrl" data-transient></label><label>Ebene EPSG 3857 <input id="wmsLayer" data-transient></label></div>'+guideButton('getImage','Luftbild laden')+'<p class="hint" id="imageCredit" role="status"></p></div><p>Eigenes Bild vom Gerät</p>','beforebegin')
- G('aerialSource').onchange=()=>G('ownMap').hidden=G('aerialSource').selectedIndex!==2
- let requestId=0
+ addGuide(G('aerial'),'<div id="aerialPanel"><p id="imageLocation"></p><a href="#standort">Standort ändern →</a><p class="hint">Bei Eingabe eines Orts bitte die Dachposition prüfen. Für ein bestimmtes Gebäude die vollständige Adresse auswählen.</p><select id="aerialSource" data-transient aria-label="Luftbilddienst"><option value="">Bundesland wählen</option></select><p class="hint" id="imageHost"></p><div id="ownMap" hidden><label>HTTPS-Adresse <input type="url" id="wmsUrl" data-transient></label><label>Ebene EPSG 3857 <input id="wmsLayer" data-transient></label></div>'+guideButton('getImage','Luftbild laden')+'<p class="hint" id="imageCredit" role="status"></p></div><p>Eigenes Bild vom Gerät</p>','beforebegin')
+ addGuide(G('geoInfo'),'<p><a id="openRoofMap" href="#gebaeude">Dach am Standort auf dem Luftbild planen →</a></p>','afterend')
+ G('openRoofMap').onclick=()=>{
+  const panel=G('aerial').closest('details')
+  panel.open=true
+  setTimeout(()=>panel.scrollIntoView({block:'start'}),100)
+ }
+ const source=G('aerialSource'),credit=G('imageCredit'),canvasInfo=G('drawArea')
+ for(const [key,provider] of Object.entries(aerialProviders))source.add(new Option(provider.name,key))
+ source.add(new Option('Eigener WMS','custom'))
+ let requestId=0,previousPoint='',timer
+ function clearRoofImage(){
+  requestId++
+  clearTimeout(timer)
+  image=null;points=[];area=0
+  canvas.hidden=true
+  G('takeArea').disabled=true
+  G('getImage').removeAttribute('aria-busy')
+  canvasInfo.textContent=credit.textContent=''
+ }
+ function describeSource(){
+  const place=currentArea(),custom=source.value==='custom'
+  G('ownMap').hidden=!custom
+  G('getImage').disabled=!source.value
+  G('imageLocation').textContent=place?place.name+' · '+aerialProviders[place.state].name+' · '+nv('lat')+'° N, '+nv('lng')+'° O':'Bundesland unklar. Markierung prüfen oder einen Dienst auswählen.'
+  G('imageHost').textContent=custom?'Koordinaten an den eigenen Dienst senden':source.value?'Beim Laden erhält '+new URL(aerialProviders[source.value].url).hostname+' den Kartenausschnitt.':''
+ }
+ function syncImageLocation(force=false){
+  const place=currentArea()
+  const key=[G('lat').value,G('lng').value,place?.state].join('/')
+  if(!force&&previousPoint===key)return
+  previousPoint=key
+  clearRoofImage()
+  G('aerial').value=''
+  source.value=place?.state||''
+  describeSource()
+ }
+ source.onchange=()=>{clearRoofImage();describeSource()}
+ document.addEventListener('operatorLocation',()=>syncImageLocation())
+ G('aerial').addEventListener('projectChanged',()=>syncImageLocation(true))
+ G('aerial').closest('details').addEventListener('toggle',()=>syncImageLocation())
+ syncImageLocation()
  G('getImage').onclick=()=>{
-  const selected=G('aerialSource').selectedIndex
-  const [url,layer,credit]=[
-   ['https://geoservices.bayern.de/od/wms/dop/v1/dop40','by_dop40c','© Bayerische Vermessungsverwaltung · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · Ausschnitt mit eigener Markierung'],
-   ['https://www.wms.nrw.de/geobasis/wms_nw_dop','nw_dop_rgb','© Land NRW · Geobasis NRW · <a href="https://www.govdata.de/dl-de/zero-2-0">dl-de/zero-2-0</a>'],
-   [G('wmsUrl').value,G('wmsLayer').value,'Eigener Kartendienst']
-  ][selected]
+  const provider=aerialProviders[source.value]
+  const custom=source.value==='custom'
+  if(!custom&&!provider)return
+  const url=custom?G('wmsUrl').value:provider.url
+  const layer=custom?G('wmsLayer').value:provider.layer
+  const width=G('imageMeters')
+  if(!width.value||!width.checkValidity()){width.focus();width.reportValidity();return toast('Bildbreite prüfen.')}
+  if(!G('lat').value||!G('lng').value||nv('lat')<47||nv('lat')>56||nv('lng')<5||nv('lng')>16)return toast('Bitte einen Standort in Deutschland markieren.')
   let src
   try{src=new URL(url);if(src.protocol!=='https:'||!layer||src.username||src.password)throw Error()}catch{return toast('HTTPS-Adresse und Ebene prüfen.')}
   const rad=Math.PI/180,lat=nv('lat')*rad,R=6378137
   const x=R*nv('lng')*rad,y=R*Math.log(Math.tan(Math.PI/4+lat/2)),half=nv('imageMeters')/2/Math.cos(lat)
-  const params={service:'WMS',request:'GetMap',version:'1.1.1',srs:'EPSG:3857',layers:layer,styles:'',width:800,height:800,format:'image/jpeg',bbox:[x-half,y-half,x+half,y+half].join(',')}
+  const params={SERVICE:'WMS',REQUEST:'GetMap',VERSION:custom?'1.1.1':'1.3.0',[custom?'SRS':'CRS']:'EPSG:3857',LAYERS:layer,STYLES:'',WIDTH:800,HEIGHT:800,FORMAT:custom?'image/jpeg':'image/png',BBOX:[x-half,y-half,x+half,y+half].join(',')}
+  for(const key of [...src.searchParams.keys()])if(Object.hasOwn(params,key.toUpperCase()))src.searchParams.delete(key)
   for(const [k,v] of Object.entries(params))src.searchParams.set(k,v)
-  const ticket=++requestId,picture=new Image()
+  clearRoofImage()
+  const ticket=requestId,picture=new Image()
   picture.referrerPolicy='no-referrer'
-  G('imageCredit').textContent='Bild wird geladen …'
+  credit.textContent='Luftbild wird geladen …'
+  G('getImage').setAttribute('aria-busy','true')
+  const fail=()=>{
+   if(ticket!==requestId)return
+   clearRoofImage()
+   credit.textContent='Kein Luftbild erhalten. Bitte erneut versuchen, Standort prüfen oder ein eigenes Bild laden.'
+   if(source.value==='ST')addGuide(credit,' <a href="https://www.lvermgeo.sachsen-anhalt.de/de/gdp-open-data.html" target="_blank" rel="noopener noreferrer">Open Data Sachsen-Anhalt ↗</a>')
+  }
+  timer=setTimeout(fail,25000)
+  picture.onerror=fail
   picture.onload=()=>{
    if(ticket!==requestId)return
-   image=picture;points=[];canvas.hidden=false;canvas.height=800;draw()
-   G('imageCredit').innerHTML=credit+' · Bildbreite geändert? Bitte erneut laden.'
+   if(picture.naturalWidth!==800||picture.naturalHeight!==800)return fail()
+   clearTimeout(timer)
+   G('getImage').removeAttribute('aria-busy')
+   image=picture;points=[];canvas.hidden=false;canvas.width=canvas.height=800;draw()
+   credit.innerHTML=custom?'Eigener Kartendienst':aerialCredit(provider)
   }
-  picture.onerror=()=>{if(ticket===requestId)G('imageCredit').textContent='Luftbild nicht verfügbar. Dienst und Standort prüfen oder eigenes Bild laden.'}
   picture.src=src.href
  }
  G('imageMeters').addEventListener('input',()=>{
-  if(image instanceof Image){image=null;points=[];canvas.hidden=true;G('takeArea').disabled=true;G('imageCredit').textContent='Bitte Luftbild erneut laden.'}
- })
- G('aerial').addEventListener('projectChanged',()=>{
-  requestId++;image=null;points=[];canvas.hidden=true;G('takeArea').disabled=true;G('imageCredit').textContent=''
- })
- G('form').addEventListener('input',e=>{
-  if(['lat','lng'].includes(e.target.id)){
-   requestId++;image=null;points=[];canvas.hidden=true;G('takeArea').disabled=true;G('imageCredit').textContent=''
+  if(image instanceof Image||G('getImage').hasAttribute('aria-busy')){
+   clearRoofImage()
+   credit.textContent='Für den neuen Maßstab bitte erneut laden.'
   }
  })
 
@@ -319,7 +413,10 @@ function setupRoofTools(){
  G('aerial').onchange=async e=>{
   if(!e.target.files[0])return
   try{
-   requestId++;G('imageCredit').textContent='Eigener Bildausschnitt';image=await createImageBitmap(e.target.files[0]);points=[]
+   clearRoofImage()
+   const ticket=requestId,bitmap=await createImageBitmap(e.target.files[0])
+   if(ticket!==requestId){bitmap.close();return}
+   credit.textContent='Eigener Bildausschnitt';image=bitmap;points=[]
    canvas.height=Math.round(800*image.height/image.width);canvas.hidden=false;draw()
   }catch{toast('Bild konnte nicht geöffnet werden.')}
  }
