@@ -121,6 +121,6 @@ for slug,(entry,title,desc) in {**tools,'legacy':('intro','Energierechner','Plan
         for name in ['operators','municipalities','price-sheets','weather-2025']:
             content=content.replace(f'<script src="../data/{name}.js"></script>','')
     content=re.sub(r'((?:src|href)="(?:\.\.?/)(?:js|css)/[\w.-]+)(?:\?[^"]*)?"',r'\1?v=guided-1"',content)
-    content=content.replace('?v=guided-1','?v=newbuild-1')
+    content=content.replace('?v=guided-1','?v=newbuild-1').replace('js/guide.js?v=newbuild-1','js/guide.js?v=obstacles-1')
     emit(slug,content)
 Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+url+'</loc></url>\n' for url in urls)+'</urlset>\n')

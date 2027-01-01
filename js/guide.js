@@ -339,7 +339,7 @@ function switchBuilding(build){
  refreshFunding();calc14a();refreshGuide();queuePreview();save()
 }
 // North-up image coordinates. The longest drawn edge sets the row direction.
-function moduleLayout(points,scale,pitch,usable,manual,landscape){
+function moduleLayout(points,scale,pitch,usable,manual,landscape,holes=[]){
  const rows=[]
  let angle=0,longest=0
  points.forEach(([x,y],i)=>{
@@ -349,7 +349,8 @@ function moduleLayout(points,scale,pitch,usable,manual,landscape){
  const degrees=manual==null?((angle*180/Math.PI+270)%180)-90:manual
  angle=degrees*Math.PI/180
  const cos=Math.cos(angle),sin=Math.sin(angle)
- const local=points.map(([x,y])=>[x*cos+y*sin,-x*sin+y*cos])
+ const transform=poly=>poly.map(([x,y])=>[x*cos+y*sin,-x*sin+y*cos])
+ const local=transform(points),excluded=holes.map(transform)
  const dx=(landscape?1.82:1.1)*scale,dy=(landscape?1.1:1.82)*scale*Math.cos(pitch*Math.PI/180)
  const layout={angle,degrees,dx,dy,rows}
  if(points.length<3||!(scale>1)||!Number.isFinite(scale)||pitch>=89||pitch<0||usable<2)return layout
@@ -358,31 +359,60 @@ function moduleLayout(points,scale,pitch,usable,manual,landscape){
  const nx=Math.floor((Math.max(...xs)-left)/dx+1e-8),ny=Math.floor((Math.max(...ys)-top)/dy+1e-8)
  const x0=left+(Math.max(...xs)-left-nx*dx)/2,y0=top+(Math.max(...ys)-top-ny*dy)/2
  const limit=Math.min(200,Math.floor(usable/2))
- function inside(x,y){
-  let hit=false
-  for(let i=0,j=local.length-1;i<local.length;j=i++){
-   const [a,b]=local[i],[c,d]=local[j]
-   if((b>y)!==(d>y)&&x<a+(y-b)*(c-a)/(d-b))hit=!hit
-  }
-  return hit
- }
- // Check the whole rectangle, including recesses between the four corners.
+ // Inset by a numerical tolerance so shared edges remain legal.
  function fits(x,y){
   const l=x+1e-5,r=x+dx-1e-5,t=y+1e-5,b=y+dy-1e-5
-  if(!inside(l,t)||!inside(r,t)||!inside(l,b)||!inside(r,b))return false
-  return !local.some(([u,v],i)=>{
-   const [a,c]=local[(i+1)%local.length]
-   if(Math.max(u,a)<=l||Math.min(u,a)>=r||Math.max(v,c)<=t||Math.min(v,c)>=b)return false
-   if(a===u||c===v)return true
-   const x1=(l-u)/(a-u),x2=(r-u)/(a-u),y1=(t-v)/(c-v),y2=(b-v)/(c-v)
-   return Math.max(0,Math.min(x1,x2),Math.min(y1,y2))<Math.min(1,Math.max(x1,x2),Math.max(y1,y2))
-  })
+  const rect=[[l,t],[r,t],[r,b],[l,b]]
+  if(!inPolygon(local,rect[0])||crosses(local,rect))return false
+  return !excluded.some(h=>inPolygon(h,rect[0])||inPolygon(rect,h[0])||crosses(h,rect))
  }
- for(let j=0;j<ny&&rows.length<limit;j++)for(let i=0;i<nx&&rows.length<limit;i++){
-  const x=x0+i*dx,y=y0+j*dy
-  if(fits(x,y))rows.push([x,y])
+ // Prefer the centred grid on ties. Try alternate origins around obstacles.
+ const shifts=excluded.length?[0,-.25,.25,-.5,.5]:[0]
+ if(!nx||!ny||nx*ny>50000)return layout
+ for(const sx of shifts)for(const sy of shifts){
+  const candidate=[]
+  for(let j=sy>0?-1:0;j<=ny&&candidate.length<limit;j++)for(let i=sx>0?-1:0;i<=nx&&candidate.length<limit;i++){
+   const x=x0+(i+sx)*dx,y=y0+(j+sy)*dy
+   if(fits(x,y))candidate.push([x,y])
+  }
+  if(candidate.length>layout.rows.length)layout.rows=candidate
+  if(candidate.length===limit)return layout
  }
  return layout
+}
+function polygonArea(poly){
+ return Math.abs(poly.reduce((sum,[x,y],i)=>{
+  const [u,v]=poly[(i+1)%poly.length]
+  return sum+x*v-y*u
+ },0))/2
+}
+function inPolygon(poly,[x,y]){
+ let hit=false
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [a,b]=poly[i],[c,d]=poly[j]
+  if((b>y)!==(d>y)&&x<a+(y-b)*(c-a)/(d-b))hit=!hit
+ }
+ return hit
+}
+function edgesMeet(a,b,c,d){
+ const side=([x,y],[u,v],[p,q])=>(u-x)*(q-y)-(v-y)*(p-x)
+ for(const i of [0,1]){
+  if(Math.max(a[i],b[i])<Math.min(c[i],d[i])||Math.min(a[i],b[i])>Math.max(c[i],d[i]))return false
+ }
+ return side(a,b,c)*side(a,b,d)<=0&&side(c,d,a)*side(c,d,b)<=0
+}
+function crosses(poly,other){
+ return poly.some((a,i)=>other.some((b,j)=>{
+  const k=(i+1)%poly.length,l=(j+1)%other.length
+  if(poly===other&&(i===j||k===j||i===l))return false
+  return edgesMeet(a,poly[k],b,other[l])
+ }))
+}
+function obstacleError(poly,roof,holes){
+ if(poly.length<3||polygonArea(poly)<1||crosses(poly,poly))return 'Mindestens drei Eckpunkte ohne sich kreuzende Kanten setzen.'
+ if(!inPolygon(roof,poly[0])||crosses(roof,poly))return 'Die Sperrfläche muss vollständig innerhalb der Dachkante liegen.'
+ if(holes.some(h=>crosses(h,poly)||inPolygon(h,poly[0])||inPolygon(poly,h[0])))return 'Sperrflächen dürfen sich nicht berühren oder überlappen.'
+ return ''
 }
 function setupRoofTools(){
  const building=field('typ')
@@ -391,7 +421,7 @@ function setupRoofTools(){
  building.hidden=true
  addGuide(G('roofs'),'<p class="hint">Ausrichtung und Neigung je Fläche prüfen. Bei Doppel- und Reihenhäusern gilt die Planung für eine Wohneinheit.</p>','beforebegin')
  const target=G('gebaeude').querySelector('.sub')
- addGuide(target,'<div class="gRow">'+['Satteldach','Flachdach','Pultdach','Garage / Carport'].map((l,i)=>guideButton('shape'+i,['⌂ ','▭ ','◩ ','⊞ '][i]+l)).join('')+'</div><p class="hint">Vorlagen setzen Neigung und Ausrichtung. Satteldach ergänzt eine gegenüberliegende Fläche gleicher Größe.</p><details class="gFold"><summary>Dach auf dem Luftbild einzeichnen</summary><p>Norden oben. Die Bildbreite legt den Ausschnitt um deinen Standort fest. Bei eigenen Bildern den Maßstab selbst eintragen. Eckpunkte einer Dachseite antippen. Das Bild bleibt auf diesem Gerät und wird nicht gespeichert.</p><input type="file" accept="image/png,image/jpeg,image/webp" id="aerial" data-transient>'+guideNum('imageMeters','Bildbreite (m)',50,1,10000)+guideNum('blocked','Sperrflächen auf dem Dach (m²)',0,0,400)+'<canvas id="roofDraw" width="800" height="420" hidden></canvas><label>Ziel <select data-transient id="roofTarget"></select></label><p id="drawArea"></p>'+guideButton('undoPoint','Punkt entfernen')+guideButton('takeArea','Fläche übernehmen')+'</details>','beforebegin')
+ addGuide(target,'<div class="gRow">'+['Satteldach','Flachdach','Pultdach','Garage / Carport'].map((l,i)=>guideButton('shape'+i,['⌂ ','▭ ','◩ ','⊞ '][i]+l)).join('')+'</div><p class="hint">Vorlagen setzen Neigung und Ausrichtung. Satteldach ergänzt eine gegenüberliegende Fläche gleicher Größe.</p><details class="gFold"><summary>Dach auf dem Luftbild einzeichnen</summary><p>Norden oben. Die Bildbreite legt den Ausschnitt um deinen Standort fest. Bei eigenen Bildern den Maßstab selbst eintragen. Eckpunkte einer Dachseite antippen. Das Bild bleibt auf diesem Gerät und wird nicht gespeichert.</p><input type="file" accept="image/png,image/jpeg,image/webp" id="aerial" data-transient>'+guideNum('imageMeters','Bildbreite (m)',50,1,10000)+guideNum('blocked','Weitere, nicht eingezeichnete Sperrflächen (m²)',0,0,400)+'<canvas id="roofDraw" width="800" height="420" hidden></canvas><label>Ziel <select data-transient id="roofTarget"></select></label><p id="drawArea"></p>'+guideButton('undoPoint','Punkt entfernen')+guideButton('takeArea','Fläche übernehmen')+'</details>','beforebegin')
  for(let i=0;i<4;i++)G('shape'+i).onclick=()=>{
   if(i===3){if($$('.roof').length>=4)return toast('Maximal vier Flächen');G('addRoof').click();changeValue('rn'+roofN,0);G('rf'+roofN).focus();return}
   changeValue('rn1',[35,0,15][i])
@@ -411,7 +441,61 @@ function setupRoofTools(){
  G('rowAuto').onchange=G('rowLandscape').onchange=draw
  G('roofTarget').addEventListener('change',()=>{G('rowAuto').checked=true;draw()})
 
- let image,points=[],area=0
+ let image,points=[],area=0,transfer=0,blocks=[],draft=[],kind=''
+ const types=['Dachfenster','Schornstein','Gaube']
+ addGuide(canvas,`<div id="roofTools" hidden>
+ <div class="gRow">${types.map((t,i)=>guideButton('obstacle'+i,'+ '+t)).join('')}</div>
+ <p class="hint" role="status" id="obHint"></p>
+ <div id="obActions" hidden>${guideButton('obUndo','Punkt zurück')} ${guideButton('obDone','Sperrfläche übernehmen')} ${guideButton('obCancel','Abbrechen')}</div>
+ <div id="obList"></div></div>`,'beforebegin')
+ types.forEach((type,i)=>G('obstacle'+i).onclick=()=>{kind=type;draw()})
+ G('obUndo').onclick=()=>{draft.pop();draw()}
+ function endDraft(){kind='';draft=[];draw()}
+ G('obCancel').onclick=endDraft
+ G('obDone').onclick=()=>{
+  if(!kind||obstacleError(draft,points,blocks.map(b=>b.poly)))return
+  blocks.push({kind,poly:draft})
+  endDraft()
+ }
+ function paintBlock(poly,label,color){
+  if(!poly.length)return
+  ctx.save()
+  ctx.beginPath()
+  for(const [x,y] of poly)ctx.lineTo(x,y)
+  ctx.closePath();ctx.fillStyle=color+'88';ctx.fill()
+  ctx.lineWidth=3;ctx.strokeStyle=color;ctx.stroke()
+  ctx.fillStyle=color
+  for(const [x,y] of poly)ctx.fillRect(x-4,y-4,8,8)
+  const [x,y]=poly[0]
+  ctx.font='bold 22px sans-serif';ctx.strokeStyle='#07191b';ctx.lineWidth=5
+  ctx.strokeText(label,x+5,y-5);ctx.fillText(label,x+5,y-5)
+  ctx.restore()
+ }
+ function drawTools(factor,error){
+  G('roofTools').hidden=false
+  const ready=points.length>=3&&polygonArea(points)>1&&!crosses(points,points)
+  types.forEach((t,i)=>G('obstacle'+i).disabled=!ready||!!kind)
+  G('obActions').hidden=!kind
+  G('obDone').disabled=!!error
+  G('obUndo').disabled=!draft.length
+  G('undoPoint').disabled=!!kind||!!blocks.length||!points.length
+  G('obHint').textContent=kind?kind+' · '+(error||'Weitere Ecken antippen oder Sperrfläche übernehmen.'):
+   !ready?'Zuerst den Dachumriss ohne kreuzende Kanten einzeichnen.':
+   blocks.length?'Für weitere Sperrflächen oben einen Typ wählen. Zum Ändern der Dachkante zuerst die Sperrflächen entfernen.':'Dach fertig? Typ wählen und die Ecken des Hindernisses inklusive gewünschtem Abstand antippen.'
+  G('obList').replaceChildren()
+  blocks.forEach(({kind,poly},i)=>{
+   paintBlock(poly,String(i+1),'#ff9679')
+   const line=document.createElement('div'),remove=document.createElement('button')
+   line.className='gRow'
+   remove.type='button';remove.className='btn';remove.textContent='Entfernen'
+   remove.setAttribute('aria-label',kind+' '+(i+1)+' entfernen')
+   remove.onclick=()=>{blocks.splice(i,1);draw()}
+   line.append((i+1)+' · '+kind+' · '+hNum(polygonArea(poly)*factor)+' m² ',remove)
+   G('obList').append(line)
+  })
+  if(kind)paintBlock(draft,'+','#ffdb71')
+ }
+
  addGuide(G('aerial'),'<div id="aerialPanel"><p id="imageLocation"></p><a href="#standort">Standort ändern →</a><p class="hint">Bei Eingabe eines Orts bitte die Dachposition prüfen. Für ein bestimmtes Gebäude die vollständige Adresse auswählen.</p><select id="aerialSource" data-transient aria-label="Luftbilddienst"><option value="">Bundesland wählen</option></select><p class="hint" id="imageHost"></p><div id="ownMap" hidden><label>HTTPS-Adresse <input type="url" id="wmsUrl" data-transient></label><label>Ebene EPSG 3857 <input id="wmsLayer" data-transient></label></div>'+guideButton('getImage','Luftbild laden')+'<p class="hint" id="imageCredit" role="status"></p></div><p>Eigenes Bild vom Gerät</p>','beforebegin')
  addGuide(G('geoInfo'),'<p><a id="openRoofMap" href="#gebaeude">Dach am Standort auf dem Luftbild planen →</a></p>','afterend')
  G('openRoofMap').onclick=()=>{
@@ -428,7 +512,8 @@ function setupRoofTools(){
   G('rowLandscape').checked=false
   requestId++
   clearTimeout(timer)
-  image=null;points=[];area=0
+  image=null;points=[];area=0;blocks=[];kind='';draft=[]
+  G('roofTools').hidden=true
   canvas.hidden=true
   G('takeArea').disabled=true
   G('getImage').removeAttribute('aria-busy')
@@ -521,10 +606,15 @@ function setupRoofTools(){
   ctx.closePath();ctx.fillStyle='#beff6444';ctx.fill();ctx.strokeStyle='#bfff68';ctx.lineWidth=4;ctx.stroke()
   const pitch=nv('rn'+G('roofTarget').value)
   area=Math.abs(sum)/2*(nv('imageMeters')/canvas.width)**2/Math.cos(pitch*Math.PI/180)
-  const usable=area-nv('blocked')
+  const factor=(nv('imageMeters')/canvas.width)**2/Math.cos(pitch*Math.PI/180)
+  const holes=blocks.map(b=>b.poly)
+  const error=obstacleError(draft,points,holes)
+  if(kind&&!error)holes.push(draft)
+  const reserved=holes.reduce((sum,h)=>sum+polygonArea(h)*factor,0)
+  const usable=area-nv('blocked')-reserved
   const scale=canvas.width/nv('imageMeters')
   G('rowControls').hidden=false
-  const layout=moduleLayout(points,scale,pitch,usable,G('rowAuto').checked?null:Number(G('rowAngle').value),G('rowLandscape').checked)
+  const layout=moduleLayout(points,scale,pitch,usable,G('rowAuto').checked?null:Number(G('rowAngle').value),G('rowLandscape').checked,holes)
   const modules=layout.rows.length
   if(G('rowAuto').checked)G('rowAngle').value=layout.degrees
   G('rowValue').textContent=hNum(layout.degrees)+'°'
@@ -534,8 +624,13 @@ function setupRoofTools(){
   const gap=Math.min(1,layout.dx*.07,layout.dy*.07)
   for(const [x,y] of layout.rows)ctx.fillRect(x+gap,y+gap,layout.dx-2*gap,layout.dy-2*gap)
   ctx.restore()
-  G('takeArea').disabled=!(area>=10&&area<=400&&usable>=5&&usable<=area&&pitch>=0&&pitch<90&&nv('imageMeters')>0)
-  G('drawArea').textContent=G('takeArea').disabled?'Mindestens drei Punkte, 10–400 m² Dachfläche und 5 m² nutzbare Fläche erforderlich.':hNum(area)+' m² bei '+pitch+'° · '+hNum(usable)+' m² nutzbar · ca. '+modules+' Module im vereinfachten Raster (keine Montageplanung).'
+  drawTools(factor,error)
+  transfer=Math.floor(holes.length?Math.min(usable,modules*2):usable)
+  G('takeArea').disabled=!!kind||crosses(points,points)||transfer<5||!(area>=10&&area<=400&&usable>=5&&usable<=area&&pitch>=0&&pitch<90&&nv('imageMeters')>0)
+  G('drawArea').textContent=points.length<3?'Mindestens drei Dachpunkte setzen.':
+   hNum(area)+' m² bei '+pitch+'° · '+hNum(reserved)+' m² eingezeichnete Sperrflächen · '+hNum(Math.max(0,usable))+' m² frei · ca. '+modules+' Module im vereinfachten Raster (keine Montageplanung). '+
+   (kind?'Vorschau · Sperrfläche übernehmen oder abbrechen.':G('takeArea').disabled?'Dachumriss prüfen. Erforderlich sind 10–400 m² Dachfläche und mindestens 5 m² belegbare Fläche.':
+   holes.length?'Übernahme in den Rechner mit '+transfer+' m² belegbarer Fläche (rund 2 m² je Modul).':'')
  }
  G('takeArea').disabled=true
  G('aerial').onchange=async e=>{
@@ -548,11 +643,11 @@ function setupRoofTools(){
    canvas.height=Math.round(800*image.height/image.width);canvas.hidden=false;draw()
   }catch{toast('Bild konnte nicht geöffnet werden.')}
  }
- canvas.onclick=e=>{const r=canvas.getBoundingClientRect();points.push([(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*canvas.height/r.height]);draw()}
+ canvas.onclick=e=>{if(!kind&&blocks.length)return;const r=canvas.getBoundingClientRect();(kind?draft:points).push([(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*canvas.height/r.height]);draw()}
  G('undoPoint').onclick=()=>{points.pop();draw()}
  G('takeArea').onclick=()=>{
   const n=G('roofTarget').value
-  changeValue('rf'+n,Math.round(area));changeValue('ru'+n,Math.floor(area-nv('blocked')))
+  changeValue('rf'+n,Math.round(area));changeValue('ru'+n,transfer)
  }
  G('gebaeude').addEventListener('input',draw)
  new MutationObserver(targets).observe(G('roofs'),{childList:true})
