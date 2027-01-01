@@ -107,7 +107,7 @@ function showInsights(s){
   addGuide(G('applyAdvice'),guideButton('saveAlternative','Planung als Projekt sichern'),'afterend')
   G('saveAlternative').onclick=()=>{G('vName').value='';document.querySelector('.planActions .vaultOpen').click()}
  }
- const metrics={bidiResult:'V2H / V2G',thermalResult:n0(tot.wp)+' kWh Strom',hemResult:eur(s.hems?.focus?.net||0)+'/Jahr',solarReport:n0(r.pv)+' kWh',comparison:eur(s.cb)+'/Jahr',kpis:n0(r.L)+' kWh',r14:eur(s.g14)+'/Jahr',cM:'12 Monate',cD:'24 Stunden',cO:hNum(s.eco.k)+' kWp',cV:'6 Varianten'}
+ const metrics={bidiResult:'V2H / V2G',thermalResult:n0(tot.wp)+' kWh Strom',hemResult:s.hems?.focus?.priced?eur(s.hems.focus.net)+'/Jahr':'Ohne Kostenvergleich',solarReport:n0(r.pv)+' kWh',comparison:eur(s.cb)+'/Jahr',kpis:n0(r.L)+' kWh',r14:eur(s.g14)+'/Jahr',cM:'12 Monate',cD:'24 Stunden',cO:hNum(s.eco.k)+' kWp',cV:'6 Varianten'}
  for(const d of $$('#res [data-panel]')){
   const id=d.dataset.panel
   d.hidden=G(id).hidden

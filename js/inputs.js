@@ -43,7 +43,7 @@ function displayLoads(){
  $('#loadSum').textContent=values.total.toLocaleString('de-DE')+' kWh'
 }
 function check(id){const r=rules[id],el=$('#'+id);if(!el||!r)return true;const w=el.closest('.fld'),v=el.value===''?NaN:+el.value;let m='';
- if(id.startsWith('annual_')&&el.value===''&&!el.validity?.badInput)m='';else if(isNaN(v))m='Bitte eine Zahl eingeben.';else if(v<r.min||v>r.max)m=`Erlaubt sind Werte von ${r.min} bis ${r.max}.`;
+ if((id.startsWith('annual_')||/^hem(Start|Fee)\d+$/.test(id))&&el.value===''&&!el.validity?.badInput)m='';else if(isNaN(v))m='Bitte eine Zahl eingeben.';else if(v<r.min||v>r.max)m=`Erlaubt sind Werte von ${r.min} bis ${r.max}.`;
  w.classList.toggle('bad',!!m);w.querySelector('.msg').textContent=m;return!m}
 function setVal(id,v){const el=$('#'+id);if(!el)return;el.value=v;const r=$(`[data-r="${id}"]`);if(r)r.value=v;check(id)}
 document.addEventListener('input',e=>{const t=e.target;

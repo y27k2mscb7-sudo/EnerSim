@@ -2,7 +2,7 @@ $('#dayS').addEventListener('input',drawDay);
 /* Speichern, Demo, Zurücksetzen */
 const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]').filter(e=>!e.hasAttribute('data-transient')&&!['nbSearch','nbList'].includes(e.id));
 let signedIn=false
-function captureInputs(){const o={priceVersion:3,chargeChoice:$('#chg .chip[aria-pressed=true]')?.textContent};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);return o}
+function captureInputs(){const o={hemsVersion:1,priceVersion:3,chargeChoice:$('#chg .chip[aria-pressed=true]')?.textContent};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);return o}
 function save(){if(signedIn||demoScene)return;try{localStorage.setItem(SK,JSON.stringify(captureInputs()))}catch(e){}}
 function migratePrices(o){
  if(o.priceVersion>=3)return
@@ -32,6 +32,19 @@ if(roofs.length){
  }
 }
 migratePrices(o)
+// Retire old illustrative defaults while preserving distinct, user-entered offers.
+if(!o.hemsVersion){
+ let origins={}
+ try{origins=JSON.parse(o.sources||"{}")||{}}catch{}
+ const previous=[[150,0],[0,90],[800,0],[500,0],[750,0],[500,0],[800,60],[1200,0],[500,120],[600,120],[700,60]]
+ managers.forEach((m,i)=>{
+  const a='hemStart'+i,b='hemFee'+i
+  if(i!==3&&!origins[a]&&!origins[b]&&Number(o[a])===previous[i][0]&&Number(o[b])===previous[i][1]){
+   o[a]=m.start;o[b]=m.fee
+  }
+  for(const key of [a,b,'hemExtra'+i,'consider'+i])if(!(key in o))o[key]=blankProject[key]
+ })
+}
 if(!o.heatModel)o.heatModel='Feste JAZ'
 for(const field of $$('#thermalSettings input,#thermalSettings select,#bidiFields input,#bidiFields select'))if(!(field.id in o))o[field.id]=blankProject[field.id]
 // Preserve earlier project totals, including a deliberate zero subsidy.
