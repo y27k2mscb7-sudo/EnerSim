@@ -730,11 +730,17 @@ function sourceMap(){
 function markSource(id,origin){
  const map=sourceMap();map[id]=origin;G('sources').value=JSON.stringify(map)
 }
+function loanQuote(net){
+ const principal=Math.max(0,net-nv('equity')),r=nv('interest')/1200,n=Math.round(nv('loanTerm')*12)
+ if(n<=0)return null
+ const payment=principal*(r?r/(1-(1+r)**-n):1/n)
+ return {principal,payment,months:n}
+}
 function loanInfo(net,gain){
  if(!G('loan').checked)return ''
- const principal=Math.max(0,net-nv('equity')),r=nv('interest')/1200,n=Math.round(nv('loanTerm')*12)
- if(n<=0)return 'Laufzeit prüfen'
- const payment=principal*(r?r/(1-(1+r)**-n):1/n)
+ const quote=loanQuote(net)
+ if(!quote)return 'Laufzeit prüfen'
+ const {principal,payment}=quote
  return '<p>Annuität ohne Gebühren · Kredit '+eur(principal)+' · Rate '+hMoney(payment)+'/Monat'+(gain==null?'':' · Ersparnis abzüglich Rate im ersten Jahr '+hMoney(gain/12-payment)+'/Monat')+'</p>'
 }
 function guideCosts(){

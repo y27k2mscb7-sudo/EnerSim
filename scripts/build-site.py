@@ -125,5 +125,6 @@ for slug,(entry,title,desc) in {**tools,'legacy':('intro','Energierechner','Plan
     content=content.replace('?v=guided-1','?v=retail-1')
     for asset in ('js/hems.js','css/guide.css'):
         content=content.replace(asset+'?v=retail-1',asset+'?v=horizon-1')
+    content=content.replace('js/report.js?v=retail-1','js/report.js?v=offer-1').replace('js/guide.js?v=horizon-1','js/guide.js?v=offer-1').replace('js/guide.js?v=retail-1','js/guide.js?v=offer-1')
     emit(slug,content)
 Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+url+'</loc></url>\n' for url in urls)+'</urlset>\n')
