@@ -2,7 +2,7 @@ $('#dayS').addEventListener('input',drawDay);
 /* Speichern, Demo, Zurücksetzen */
 const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]').filter(e=>!e.hasAttribute('data-transient')&&!['nbSearch','nbList'].includes(e.id));
 let signedIn=false
-function captureInputs(){const o={hemsVersion:1,priceVersion:3,chargeChoice:$('#chg .chip[aria-pressed=true]')?.textContent};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);return o}
+function captureInputs(){const o={hemsVersion:2,priceVersion:3,chargeChoice:$('#chg .chip[aria-pressed=true]')?.textContent};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);return o}
 function save(){if(signedIn||demoScene)return;try{localStorage.setItem(SK,JSON.stringify(captureInputs()))}catch(e){}}
 function migratePrices(o){
  if(o.priceVersion>=3)return
@@ -32,17 +32,21 @@ if(roofs.length){
  }
 }
 migratePrices(o)
-// Retire old illustrative defaults while preserving distinct, user-entered offers.
-if(!o.hemsVersion){
+if(!(o.hemsVersion>=2)){
  let origins={}
- try{origins=JSON.parse(o.sources||"{}")||{}}catch{}
+ try{origins=JSON.parse(o.sources||'{}')||{}}catch{}
  const previous=[[150,0],[0,90],[800,0],[500,0],[750,0],[500,0],[800,60],[1200,0],[500,120],[600,120],[700,60]]
  managers.forEach((m,i)=>{
-  const a='hemStart'+i,b='hemFee'+i
-  if(i!==3&&!origins[a]&&!origins[b]&&Number(o[a])===previous[i][0]&&Number(o[b])===previous[i][1]){
-   o[a]=m.start;o[b]=m.fee
+  if(i===3)return
+  const a='hemStart'+i,b='hemFee'+i,c='hemExtra'+i
+  const oldDefault=!o.hemsVersion&&!origins[a]&&!origins[b]&&Number(o[a])===previous[i][0]&&Number(o[b])===previous[i][1]
+  const custom=!oldDefault&&(origins[a]||origins[b]||origins[c]||Number(o[c])>0||
+   [a,b].some(key=>o[key]!=null&&o[key]!==''&&Number(o[key])!==Number(blankProject[key])))
+  if(i===5)o.femsAuto=!custom
+  for(const key of [a,b,c,'consider'+i]){
+   if(!(key in o)||(!custom&&key!=='consider'+i))o[key]=blankProject[key]
+   else if(o[key]===''&&!origins[key]&&key!==c)o[key]=blankProject[key]
   }
-  for(const key of [a,b,'hemExtra'+i,'consider'+i])if(!(key in o))o[key]=blankProject[key]
  })
 }
 if(!o.heatModel)o.heatModel='Feste JAZ'

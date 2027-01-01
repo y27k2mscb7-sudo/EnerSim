@@ -30,51 +30,55 @@ const hemCapabilities={
 }
 // Only the documented functions of the named configuration enter dispatch.
 // Empty prices mean unknown, including for bundled gateways.
+function femsLicenses(wp,ev,tariff){
+ return ((wp?23287:0)+(ev?34472:0)+(tariff?34747:0))/100
+}
+const hemHourly=90
 const managers=[
- {name:'evcc',url:'https://docs.evcc.io/de/features/optimizer/',start:150,fee:0,
+ {name:'evcc',url:'https://docs.evcc.io/de/features/optimizer/',start:150,fee:0,hours:1,basis:'Sponsortoken · vorhandener Rechner',
  caps:'heat heatPrice car carPrice phase grid lpc lpp',
  variants:[['Unbefristet',150,0],['Jahrestoken',0,50],['Ohne Token',0,0]],
  desc:'Open Source. Unbefristetes Sponsortoken 150 € oder 50 €/Jahr. Ohne tokenpflichtige Geräte auch kostenlos. Vorhandener Rechner vorausgesetzt. Optimizer experimentell.',
  refs:[['Netzbefehle','https://docs.evcc.io/de/external-limit/'],['Token','https://docs.evcc.io/de/sponsorship/'],['Hardware','https://docs.evcc.io/de/buyers-guide/']]},
- {name:'clever-PV',url:'https://clever-pv.com/de/',start:0,fee:82.99,
+ {name:'clever-PV',url:'https://clever-pv.com/de/',start:0,fee:82.99,hours:0,basis:'App · selbst eingerichtet',
  caps:'heat heatPrice car carPrice phase delay grid',
  desc:'CLEVER im deutschen App Store 82,99 €/Jahr oder 8,99 €/Monat. Keine zusätzliche Hardware bei kompatibler Anbindung. Der kostenlose Basistarif reicht für dieses Profil nicht.',
  variants:[['Jahresabo',0,82.99],['Monatsabo × 12',0,107.88]],
  refs:[['Speicher','https://clever-pv.com/de/post/ecoflow-ocean-2-energiemanagement/'],['App Store','https://apps.apple.com/de/app/clever-pv/id6448946545'],['Wallboxen','https://support.clever-pv.com/hc/de/articles/34325491505426-Unterst%C3%BCtzte-Wallboxen']]},
- {name:'SMA Sunny Home Manager 2.0',url:'https://www.sma.de/produkte/energiemanagement/sunny-home-manager',start:'',fee:'',
+ {name:'SMA Sunny Home Manager 2.0',url:'https://www.sma.de/produkte/energiemanagement/sunny-home-manager',start:514.43,fee:0,hours:3,basis:'BaSBa · inkl. 19 % MwSt.',
  caps:'heat car carPrice phase delay grid',
- desc:'Mit SMA eCharger und passendem Speicher. Kein vollständiger Endkundenpreis belegt. Hardware, Installation und mögliche Dienste beim Fachbetrieb abfragen.',
- refs:[['Dynamischer Tarif','https://files.sma.de/downloads/DynTarif-BA-de-13.pdf'],['Prognose','https://manuals.sma.de/HM-20/de-DE/8644254859.html'],['eCharger','https://www.sma.de/produkte/ladeloesungen-elektromobilitaet/sma-echarger']]},
+ desc:'Mit SMA eCharger und passendem Speicher. Standardbetrieb ohne zusätzliche Servicegebühr angenommen. Optionalen Tarif und Montageangebot prüfen.',
+ refs:[['BaSBa','https://basba.de/sma-sunny-home-manager-2-0.html'],['Dynamischer Tarif','https://files.sma.de/downloads/DynTarif-BA-de-13.pdf'],['Prognose','https://manuals.sma.de/HM-20/de-DE/8644254859.html'],['eCharger','https://www.sma.de/produkte/ladeloesungen-elektromobilitaet/sma-echarger']]},
  {name:'Eigenes Angebot',start:'',fee:'',caps:Object.keys(hemCapabilities).join(' '),desc:'Eigenes Szenario mit allen aktivierten Funktionen. Bitte nur bestätigte Funktionen aktivieren.'},
- {name:'Consolinno Leaflet HEMS',url:'https://consolinno.de/produkte/hems/',start:'',fee:0,
+ {name:'Consolinno Leaflet HEMS',url:'https://consolinno.de/produkte/hems/',start:629,fee:0,hours:3,basis:'Tepto · Angebot mit 0 % MwSt.',
  caps:'heat car carPrice phase delay grid lpc lpp',
- desc:'Kein Pflichtabo, Updates enthalten. Kauf und Einbau laut Angebot. Solarspitzen nur mit passender Speicherfreigabe und iMSys. LPC und LPP abhängig von Schnittstelle und Gerät.',
- refs:[['Funktionsmatrix','https://leaflet-hems.consolinno.de/1KL0001/v10.10']]},
- {name:'FENECON FEMS',url:'https://www.fenecon.de/fems-dynamischer-stromtarif',start:'',fee:0,
+ desc:'Kein Pflichtabo, Updates enthalten. Steuersatz im Angebot prüfen. Solarspitzen nur mit passender Speicherfreigabe und iMSys. LPC und LPP abhängig von Schnittstelle und Gerät.',
+ refs:[['Tepto','https://www.tepto.de/smart-meter-consolinno-leaflet-hems'],['Funktionsmatrix','https://leaflet-hems.consolinno.de/1KL0001/v10.10']]},
+ {name:'FENECON FEMS',url:'https://www.fenecon.de/fems-dynamischer-stromtarif',start:577.59,fee:0,hours:2,basis:'App-Lizenzen · vorhandener FENECON-Speicher',
  caps:'heat car carPrice phase delay grid',
- desc:'FEMS im FENECON-Speicher enthalten. Netzdienliches Laden inklusive. Zusätzliche Apps für Tarif, Laden und Wärme als Einmalkauf eintragen. Tarif-App ohne laufende Lizenzkosten. Speicher nicht doppelt zählen.',
- refs:[['Phasenwechsel','https://docs.fenecon.de/fems/emobility_overview.html'],['AC-Laden','https://www.fenecon.de/fems-ac-ladestation'],['Wärme','https://www.fenecon.de/fems-power-to-heat'],['Ladeplanung','https://www.fenecon.de/fems-netzdienliche-beladung-hc']]},
- {name:'Solar Manager Connect 2',url:'https://www.solarmanager.ch/produkt/gateways/',start:'',fee:72,
+ desc:'FEMS im FENECON-Speicher enthalten. Netzdienliches Laden inklusive. Die automatische Auswahl addiert 347,47 € für den dynamischen Tarif, 344,72 € für die Wallbox und 232,87 € für Wärme (195,69 € netto). Bereits enthaltene Lizenzen abziehen. Tarif-App ohne laufende Lizenzkosten. Speicher nicht doppelt zählen.',
+ refs:[['Wärmepreis','https://www.aceflex.de/produkt/fenecon-fems-app-heizstab-6-kw/'],['Ladepreis','https://elektronik-lochner.de/produkt/fenecon-fems-app-ac-ladestation/'],['Tarifpreis','https://elektronik-lochner.de/produkt/fenecon-fems-app-dynamischer-stromtarif-heim-2/'],['Phasenwechsel','https://docs.fenecon.de/fems/emobility_overview.html'],['AC-Laden','https://www.fenecon.de/fems-ac-ladestation'],['Wärme','https://www.fenecon.de/fems-power-to-heat'],['Ladeplanung','https://www.fenecon.de/fems-netzdienliche-beladung-hc']]},
+ {name:'Solar Manager Connect 2',url:'https://www.solarmanager.ch/produkt/gateways/',start:689,fee:72,hours:3,basis:'Solar-Zentrale · Angebot mit 0 % MwSt.',
  caps:'heat heatPrice car carPrice phase grid',
- desc:'PREMIUM mit Aria 72 €/Jahr. Hardware auf Anfrage. BASIC 48 €/Jahr im ersten Jahr enthalten, drei Monate PREMIUM zum Test. Modell mit regulärem PREMIUM-Jahrespreis ohne Startgutschrift.',
- refs:[['Batteriemodi','https://www.solarmanager.ch/aktives-batteriemanagement-neue-batteriemodi-von-solar-manager-fur-ausgewahlte-batterien/'],['Abos','https://www.solarmanager.ch/preise-und-abo-funktionen/'],['Tarife','https://www.solarmanager.ch/anwendungen/dynamische-stromtarife/'],['Phasenwechsel','https://www.solarmanager.ch/was-bringt-die-phasenumschaltung/']]},
- {name:'Loxone Miniserver',url:'https://www.loxone.com/dede/produkte/energiemanagement/',start:780.18,fee:0,
+ desc:'PREMIUM mit Aria 72 €/Jahr. Steuer und Versand im Warenkorb prüfen. BASIC 48 €/Jahr im ersten Jahr enthalten, drei Monate PREMIUM zum Test. Modell mit regulärem PREMIUM-Jahrespreis ohne Startgutschrift.',
+ refs:[['Solar-Zentrale','https://www.solar-zentrale.com/produkt/solar-manager-connect-2-energie-management-system/'],['PV Komplett','https://pvkomplett.com/products/solar-manager-connect-2-energiemanagement-gateway'],['Batteriemodi','https://www.solarmanager.ch/aktives-batteriemanagement-neue-batteriemodi-von-solar-manager-fur-ausgewahlte-batterien/'],['Abos','https://www.solarmanager.ch/preise-und-abo-funktionen/'],['Tarife','https://www.solarmanager.ch/anwendungen/dynamische-stromtarife/'],['Phasenwechsel','https://www.solarmanager.ch/was-bringt-die-phasenumschaltung/']]},
+ {name:'Loxone Miniserver',url:'https://www.loxone.com/dede/produkte/energiemanagement/',start:780.18,fee:0,hours:6,basis:'Herstellershop · inkl. Programmieraufwand beim Einbau',
  caps:'heat heatPrice car carPrice grid',
- desc:'Miniserver 100335 allein 655,61 € netto, hier mit 19 % MwSt. Kein Pflichtabo. Erweiterungen, Einrichtung, Elektriker und optionale Dienste ergänzen.',
+ desc:'Miniserver 100335 allein 655,61 € netto, hier mit 19 % MwSt. Kein Pflichtabo. Zusatzmodule und optionale Dienste bei Bedarf ergänzen.',
  refs:[['Shop','https://shop.loxone.com/dede/product/100335-miniserver'],['Dienste','https://www.loxone.com/dede/smart-home/eigenheim/was-kostet-ein-smart-home/']]},
- {name:'1KOMMA5° Heartbeat AI',url:'https://1komma5.com/de/heartbeat/',start:'',fee:'',
+ {name:'1KOMMA5° Heartbeat AI',url:'https://1komma5.com/de/heartbeat/',start:599,fee:179.88,hours:2,basis:'Hersteller · Nachrüstszenario von 2025',
  caps:'heat heatPrice car carPrice grid',
  desc:'Nachrüstung laut Mitteilung vom 14.11.2025 mit 599 € und 14,99 €/Monat (179,88 €/Jahr). Andere Pakete nennen 9,99 €/Monat für Energy Trader. Aktuellen Vertrag und Speicherfreigabe prüfen, keine Gebühren addieren.',
  variants:[['Nachrüstpreis von 2025 übernehmen',599,179.88]],
  refs:[['Nachrüstung','https://1komma5.com/de/magazin/pressemitteilungen/heartbeat-ai-verfuegbar-fuer-millionen-bestehender-energiesysteme/'],['Systemangebot','https://1komma5.com/de/solaranlage/energiemanager-pv-anlage/']]},
- {name:'Enpal.One+',url:'https://www.enpal.de/enpal-one',start:'',fee:'',
+ {name:'Enpal.One+',url:'https://www.enpal.de/enpal-one',start:629,fee:0,hours:2,basis:'Schätzung · Paketanteil',
  caps:'heat car',
- desc:'Teil der Enpal-Lösung. Nur Mehrkosten aus dem Vertrag angeben. Handelsvergütung und Netzladung zum Wiederverkauf sind nicht als Haushaltsersparnis angesetzt.',
+ desc:'Kein separater Händlerpreis belegt. Schätzung aus dem mittleren Gerätepreis von SMA, Consolinno und Solar Manager. Keine separate Jahresgebühr angenommen. Durch die Mehrkosten im Paket ersetzen. Handelsvergütung und Netzladung zum Wiederverkauf sind nicht als Haushaltsersparnis angesetzt.',
  refs:[['Vergütung','https://www.enpal.de/faq/wie-setzt-sich-meine-verguetung-zusammen']]},
- {name:'Kiwigrid Energy Manager RailX+',url:'https://kiwigrid.com/en/products/energy-manager-railxplus',start:'',fee:'',
+ {name:'Kiwigrid Energy Manager RailX+',url:'https://kiwigrid.com/en/products/energy-manager-railxplus',start:666.58,fee:0,hours:3,basis:'Schätzung · RailX bei Lochner mit 0 % MwSt.',
  caps:'heat heatPrice car carPrice',
- desc:'Partnerlösung mit passender Energiemanagement-App. Hardwarepreis, Lizenz und verfügbare Steuerungen hängen vom Systemanbieter ab. Keine pauschale Speicher-Netzladung unterstellt.',
- refs:[['Wärme','https://kiwigrid.com/de/artikel/kiwigrid-erhoeht-intelligenz-verbundener-waermepumpen-signifikant'],['Systeme','https://kiwigrid.com/de/kompatibilitaet/systeme']]}
+ desc:'Kein Einzelpreis für RailX+ belegt. Vergleichspreis des RailX, ohne separate Jahresgebühr kalkuliert. Lizenz und Hardware beim Systemanbieter prüfen. Keine pauschale Speicher-Netzladung unterstellt.',
+ refs:[['RailX bei Lochner','https://elektronik-lochner.de/produkt/kiwigrid-energy-manager-railx/'],['Wärme','https://kiwigrid.com/de/artikel/kiwigrid-erhoeht-intelligenz-verbundener-waermepumpen-signifikant'],['Systeme','https://kiwigrid.com/de/kompatibilitaet/systeme']]}
 ]
 function productLink(m){return m.url?'<a target="_blank" rel="noopener" href="'+m.url+'">'+m.name+' ↗</a>':m.name}
 function hemsForm(){
@@ -108,14 +112,18 @@ function hemsForm(){
  <p class="hint">Vereinfachter Stresstest ohne Ausgleichszahlungen. LPC begrenzt die elektrische Leistung der Wärmepumpe und die Netzladung des Speichers separat. LPP begrenzt die Einspeisung am Haus. Ohne HEMS wird Wärme nachgeholt, mit HEMS kann sie vorgezogen und Speicherplatz für die Mittagsspitze reserviert werden. Die §-14a-Entlastung bleibt separat.</p></details>
  <h3>10 HEMS im Kostenvergleich</h3>
  <p>Hersteller- und Shopangaben · 01.01.2027 · Deutschland. Die Profile setzen kompatible Geräte und die genannten Lizenzen voraus. Modelliert werden nur zugeordnete Funktionen. Fehlende Funktionen sind nicht zwingend technisch ausgeschlossen.</p>
- <p>Leere Preisfelder bedeuten Angebot erforderlich. Trage bei bestätigter Kostenfreiheit 0 ein. Nur vollständige Preise zählen für Rangfolge und Gesamtinvestition. Ergänze Montage und Zubehör, soweit sie noch nicht im Anlagenpreis stecken. Tarifgrundpreise separat berücksichtigen.</p>
+ <p>Alle zehn Systeme starten mit anpassbaren Richtwerten. Preise ohne Versand. Angebote mit 0 % MwSt. setzen eine Berechtigung voraus. Prüfe vor dem Vergleich die Steuer im eigenen Angebot. Bei Paketlösungen nur die Mehrkosten eintragen. Leere Felder für Kauf oder Jahreskosten nehmen ein System aus der Wertung.</p>
+ <details class="gFold"><summary>Wie wird der Einbau geschätzt?</summary><p>Für die Einrichtung im Zuge der Anlagenmontage rechnen wir mit rund 90 € pro Stunde, angelehnt an die <a target="_blank" rel="noopener" href="https://aek-gmbh.de/wp-content/uploads/2026/03/Preisliste_Elektro-2026.pdf">AEK-Preisliste 2026 ↗</a> (89,25 € brutto). Der Zeitaufwand je Gerät ist eine Modellannahme. Separate Anfahrt, Umbauten am Zählerschrank und Zusatzhardware bei Bedarf ergänzen. Bei enthaltener Montage 0 eintragen.</p></details>
  <div class="tarGrid">${managers.map((m,i)=>`<div class="dv">
- <h3>${productLink(m)}</h3><p>${m.desc}</p>
+ <h3>${productLink(m)}</h3>
+ ${m.basis?'<p class="hint">'+m.basis+' · '+(m.hours?m.hours+' Std. Einrichtung geschätzt':'kein externer Einbau')+'</p>':''}<p>${m.desc}</p>
+ ${i===5?tog('femsAuto','App-Preise nach aktiven Komponenten berechnen',1):''}
  <p class="hint">${m.caps.split(' ').map(k=>hemCapabilities[k]).join(' · ')}</p>
  <p>${(m.refs||[]).map(([label,url])=>'<a href="'+url+'" target="_blank" rel="noopener">'+label+' ↗</a>').join(' · ')}</p>
  ${m.variants?'<div class="gRow">'+m.variants.map(([label],j)=>'<button type="button" class="btn" data-hems-price="'+i+'-'+j+'">'+label+'</button>').join('')+'</div>':''}
  ${i!==3?tog('consider'+i,'Im Vergleich berücksichtigen',1):''}
- <div class="f">${num('hemStart'+i,'Kauf und Lizenzen','€',0,100000,.01,m.start)}${num('hemExtra'+i,'Einbau und Zubehör','€',0,100000,.01,0)}${num('hemFee'+i,'Laufende Kosten','€/Jahr',0,10000,.01,m.fee)}</div></div>`).join('')}</div>
+ <div class="f">${num('hemStart'+i,'Kauf und Lizenzen','€',0,100000,.01,m.start)}${num('hemExtra'+i,'Einbau und Zubehör','€',0,100000,.01,(m.hours||0)*hemHourly)}${num('hemFee'+i,'Laufende Kosten','€/Jahr',0,10000,.01,m.fee)}</div>
+ ${m.basis?'<div class="gRow"><strong id="hemTotal'+i+'"></strong><button class="btn" type="button" data-hem-reset="'+i+'">Richtwerte laden</button></div>':''}</div>`).join('')}</div>
  <p class="hint"><a href="https://docs.evcc.io/de/sponsorship/" target="_blank" rel="noopener">evcc-Sponsoring prüfen ↗</a> · Der Vergleich simuliert keine herstellerspezifischen Algorithmen.</p></div>`,true)
 }
 

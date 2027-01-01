@@ -37,3 +37,11 @@ assert.ok(!list[9].caps.includes('grid'))
 assert.equal(list[8].variants[0][2],179.88)
 assert.ok(list.filter(m=>m.url).every(m=>m.refs.length>0))
 console.log('HEMS-Preisgrenzen, Funktionsprofile und Einbau geprüft')
+const licenses=vm.runInNewContext(form.slice(form.indexOf('function femsLicenses'),form.indexOf('const hemHourly'))+';femsLicenses')
+assert.equal(licenses(true,true,true),925.06)
+assert.equal(licenses(true,false,false),232.87)
+assert.equal(licenses(false,false,false),0)
+for(const profile of list.filter(m=>m.url)){
+ for(const value of [profile.start,profile.fee,profile.hours])assert.ok(Number.isFinite(value)&&value>=0)
+}
+console.log('10 vollständige Preisprofile und FEMS-Lizenzen geprüft')
