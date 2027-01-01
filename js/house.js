@@ -115,7 +115,7 @@ function createEnergyHouse(T){
  const smooth=(x)=>{const t=Math.min(1,Math.max(0,x));return t*t*(3-2*t)}
  const cloudSky=new T.Color(0x465a70),skyColor=new T.Color(),warmSky=new T.Color(0xad674c),daySky=new T.Color(0x235768),nightSky=new T.Color(0x0c1935)
  function illuminate(){
- const hour=civilHour[(+$('#dayS').value-1)*24+ +clock.value]+phase/3
+ const hour=civilHour[houseHour()]+phase/3
  drive(hour)
  const solarDay=tot.sun[+$('#dayS').value-1]
  const altitude=solarDay.height(hour)
@@ -128,7 +128,7 @@ function createEnergyHouse(T){
  const {lat,dec,halfDay}=solarDay,ha=solarDay.angle(hour)
  // East is negative X, south is positive Z. Keep the world fixed during orbit.
  sun.position.set(Math.cos(dec)*Math.sin(ha),altitude,Math.sin(lat)*Math.cos(dec)*Math.cos(ha)-Math.cos(lat)*Math.sin(dec)).multiplyScalar(42)
- const beam=tot.beam?.[(+$('#dayS').value-1)*24+ +clock.value]??1
+ const beam=tot.beam?.[houseHour()]??1
  sun.intensity*=smooth(altitude/.09)*beam
  skyState={progress:.5+ha/(2*halfDay),altitude,beam}
  paintSky()
@@ -508,7 +508,7 @@ function createEnergyHouse(T){
  const {depart,away}=tot.trip
  const elapsed=(hour-depart+24)%24
  const state=carVariant()?.series
- const home=state?!!state.plug[(+$('#dayS').value-1)*24+ +clock.value]:!data.wb||elapsed>=away
+ const home=state?!!state.plug[houseHour()]:!data.wb||elapsed>=away
  const travel=home?0:((!playing&&phase===0)||elapsed>=away)?1:Math.min(1,Math.min(elapsed,away-elapsed)/Math.min(.78,away/2))
  // Vorwärts aus der Garage, dann nach rechts abbiegen. Rückwärts wieder einparken.
  const distance=32*travel*travel
@@ -566,12 +566,13 @@ function createEnergyHouse(T){
  function showDeviceHour(){
  const output=$('#deviceHour')
  if(!output)return
- const i=(+$('#dayS').value-1)*24+ +clock.value,j=i+(i>=2114&&i<7154?1:0)
+ const i=houseHour(),j=i+(i>=2114&&i<7154?1:0)
  output.textContent='Modell um '+String(civilHour[i]).padStart(2,'0')+':00 Uhr · '+Math.round(tot.devices[selected].hours[j]*1000).toLocaleString('de-DE')+' W'
  }
  const kwh=v=>v.toLocaleString('de-DE',{maximumFractionDigits:2})+' kWh'
  const kw=v=>v.toLocaleString('de-DE',{maximumFractionDigits:2})+' kW'
  const sceneChoice=$('#carScene')
+ const chargeChart=createChargeChart(clock)
  function carVariant(){
   return sceneChoice.value===''?null:data?.bidi?.variants?.[+sceneChoice.value]
  }
@@ -622,8 +623,11 @@ function createEnergyHouse(T){
  for(const obj of targets)if(obj.material.emissive)obj.material.emissive.setHex(obj.userData.id!==id?0:id==='office'?0x021210:id==='car'?(obj.material.color.getHex()===paint?0x171b22:0):0x30651b)
  dirty=true
  }
+ function houseHour(){return chargeDays[+$('#dayS').value-1]+ +clock.value}
  function hourly(){
- const d=+$('#dayS').value-1,i=d*24+ +clock.value,j=i+(i>=2114&&i<7154?1:0)
+ const d=+$('#dayS').value-1
+ clock.max=chargeDays[d+1]-chargeDays[d]-1
+ const i=houseHour(),j=i+(i>=2114&&i<7154?1:0)
  conditions=tot.conditions?.(i)
  illuminate()
  $('#weatherDate').value=new Date(Date.UTC(2025,0,d+1)).toISOString().slice(0,10)
@@ -638,6 +642,7 @@ function createEnergyHouse(T){
  showDeviceHour()
  detail={mains:householdAt(i),grid,battery,solar:series.pv[i],heat:plan?plan.heat[i]:data.hp?wp[i]:0,ev:v?series.inCar[i]-series.toHome[i]-series.toGrid[i]:plan?plan.car[i]:data.wb?ev[j]:0,office:loads.office.hours[j],living:loads.tv.hours[j],laundry:loads.wash.hours[j]+loads.dry.hours[j],kitchen:loads.fridge.hours[j]+loads.oven.hours[j]}
  $('#hTime').textContent=new Date(2025,0,d+1).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' '+String(civilHour[i]).padStart(2,'0')+':00'
+ chargeChart(data,v,series,plan,i,$('#hTime').textContent)
  $('#hStats').innerHTML=[...(conditions?[conditions.label, ...(conditions.cover===null?[]:[Math.round(conditions.cover*100)+' % Wolken']),...(conditions.mm===null?[]:[conditions.mm.toLocaleString('de-DE')+' mm/h']),Math.round(tot.irradiance[i])+' W/m² global']:[]),...(tot.outdoor?['Außen '+tot.outdoor[i].toLocaleString('de-DE',{maximumFractionDigits:1})+' °C']:[]),...(data.wb&&!v?[plugLead[0].visible?'Auto zu Hause · '+kw(detail.ev):'Auto unterwegs']:[]),'PV '+kw(detail.solar),'Bedarf '+kw(series.l[i]),'Abgeregelt '+kw(series.cut[i]),(grid<0?'Einspeisung ':'Netzbezug ')+kw(Math.abs(grid)),(battery<0?'Entladen ':'Laden ')+kw(Math.abs(battery))].map(s=>'<span>'+s+'</span>').join('')
  paths.forEach(p=>{p.rate=detail[p.key];const active=Math.abs(p.rate)>.00001
  let tint=colors[p.key==='solar'?'pv':p.key==='grid'?'grid':p.key==='battery'?'bat':'use']
@@ -766,8 +771,8 @@ function createEnergyHouse(T){
  if(playing){
  weatherTime+=dt
  phase+=dt
- if(phase>=3){phase-=3;clock.value=(+clock.value+1)%24;hourly()}
- if(phase-lightPhase>.08)illuminate();else {if(conditions?.type)paintSky();drive(civilHour[(+$('#dayS').value-1)*24+ +clock.value]+phase/3)}
+ if(phase>=3){phase-=3;clock.value=(+clock.value+1)%(+clock.max+1);hourly()}
+ if(phase-lightPhase>.08)illuminate();else {if(conditions?.type)paintSky();drive(civilHour[houseHour()]+phase/3)}
  if(detail.heat>0)rotor.rotation.z+=dt*3
  for(const p of paths)if(p.tube.visible&&p.rate)for(let k=0;k<p.dots.length;k++){
  const u=(k+phase*Math.sign(p.rate)*2+6)%p.dots.length/p.dots.length
@@ -778,7 +783,7 @@ function createEnergyHouse(T){
  if(playing)raf=requestAnimationFrame(frame)
  }
  function request(){dirty=true;if(!raf&&visible)raf=requestAnimationFrame(frame)}
- function playback(b){playing=b;stamp=0;$('#hPlay').textContent=b?'Pause':'Abspielen';request()}
+ function playback(b){playing=b;stamp=0;$('#chargePlay').textContent=$('#hPlay').textContent=b?'Pause':'Abspielen';request()}
  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible){resize();request()}})
  observer.observe(canvas)
  new ResizeObserver(()=>{resize();request()}).observe(canvas)
@@ -834,7 +839,7 @@ function createEnergyHouse(T){
  sceneChoice.onchange=()=>{configureCar();select(selected);hourly();request()}
  for(const button of $$('#carJumps button'))button.onclick=()=>{
   const values=carVariant().series[button.dataset.car]
-  const now=(+$('#dayS').value-1)*24+ +clock.value
+  const now=houseHour()
   for(let offset=1;offset<=H;offset++){
    const i=(now+offset)%H
    if(values[i]>.00001){
@@ -844,7 +849,7 @@ function createEnergyHouse(T){
   }
  }
  $('#housePlan').onchange=()=>{select(selected);hourly();request()}
- $('#hPlay').onclick=()=>playback(!playing)
+ $('#chargePlay').onclick=$('#hPlay').onclick=()=>playback(!playing)
  pick.onchange=()=>{
  const id=pick.value
  const dest=id==='office'?'office':['wash','dry'].includes(id)?'og':['tv','oven','fridge'].includes(id)?'eg':['car','charger','bat','inv'].includes(id)?'garage':'all'
@@ -853,15 +858,22 @@ function createEnergyHouse(T){
  }
  function goToHour(i){
  phase=0
- clock.value=i%24
- $('#dayS').value=Math.floor(i/24)+1
+ const day=chargeDays.findIndex(start=>start>i)-1
+ $('#dayS').value=day+1
+ clock.max=chargeDays[day+1]-chargeDays[day]-1
+ clock.value=i-chargeDays[day]
  $('#dayS').dispatchEvent(new Event('input',{bubbles:true}))
  }
  $('#weatherDate').onchange=e=>{
- if(e.target.value&&e.target.validity.valid)goToHour((e.target.valueAsNumber-Date.UTC(2025,0,1))/3600000+ +clock.value)
+ if(!e.target.value||!e.target.validity.valid)return
+ const day=(e.target.valueAsNumber-Date.UTC(2025,0,1))/86400000
+ const h=civilHour[houseHour()]
+ const start=chargeDays[day]
+ const index=civilHour.indexOf(h,start)
+ goToHour(index>=start&&index<chargeDays[day+1]?index:start+2)
  }
  for(const button of $$('#weatherTools button'))button.onclick=()=>{
- const type=+button.dataset.weather,start=(+$('#dayS').value-1)*24+ +clock.value
+ const type=+button.dataset.weather,start=houseHour()
  for(let k=1;k<=H;k++){
  const i=(start+k)%H,w=tot.conditions(i)
  if(type?w.type===type&&!w.estimate:!w.type&&tot.beam[i]>.7&&w.cover!==null&&w.cover<=.25){
@@ -880,7 +892,7 @@ function createEnergyHouse(T){
  sceneChoice.replaceChildren(new Option('Hauptrechnung',''))
  if(variants){
   variants.forEach((v,i)=>sceneChoice.add(new Option(v.name+' · '+hNum(v.cap)+' kWh Hausspeicher',String(i))))
-  sceneChoice.value='2'
+  sceneChoice.value=next.cap>0&&!variants[2].cap?'3':'2'
  }
  configureCar();select(selected);hourly();resize();playback(playing)
  }

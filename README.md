@@ -123,3 +123,9 @@ Die Kosten sind veränderbare Beispiele. Der Vergleich zieht für eine ohnehin g
 ### Bidirektionales Laden im 3D-Haus
 
 Bei aktivem Vergleich startet das Modell mit V2H. Die Szenarioauswahl schaltet zwischen der Hauptrechnung und den berechneten Varianten um. V2G erscheint bei aktivierter Zukunftsoption. Die Ladestandsanzeige zeigt die gespeicherte Energie am Stundenende und die Abfahrtsreserve. Bei mehreren Fahrzeugen gilt die Anzeige für den gesamten Fuhrpark. Der Fahrenergiebedarf wird bei der Abfahrt abgezogen. Die Leistungen sind Stundenmittel. Die Sprungtasten suchen im Modelljahr die nächste passende Stunde. Die jährlichen Werte für Auto, Haus und Zähler passen sich dem Szenario an. Das Szenario ändert nur die 3D-Ansicht.
+
+### Ladestand im Tagesverlauf
+
+Direkt unter dem Haus zeigt das Diagramm die Ladestände am Ende jeder Modellstunde in Prozent der nutzbaren Kapazität und in kWh. Beide Kurven folgen der 3D-Szenarioauswahl. Tippen, Ziehen und die Pfeiltasten pausieren die Wiedergabe und setzen die gemeinsame Simulationszeit. Ein Klick auf die Legende blendet einzelne Kurven aus. Die Stundenachse berücksichtigt die deutsche Zeitumstellung 2025.
+
+Die Vergleichsvarianten verwenden die gespeicherten Zustände beider Akkus aus der Stundenbilanz. Bei geplanter neuer Batterie ohne Bestand startet die 3D-Ansicht im kombinierten V2H-Szenario. Die Hauptrechnung ohne bidirektionales Laden schätzt den Fahrzeugladestand aus Abfahrtsreserve, Tagesfahrbedarf und dem gewählten Ladeprofil einschließlich eines gegebenenfalls aktiven HEMS. Diese Schätzung wird je Fahrtag neu an der Abfahrtsreserve angesetzt und beeinflusst die Kostenrechnung nicht.
