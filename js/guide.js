@@ -13,7 +13,7 @@ function fold(title,...nodes){
  return d
 }
 const field=id=>G(id).closest('label')
-const guideSections={pv:'PV-Zubau',speicher:'Speicher',wp:'Heizung',wb:'E-Mobilität',netz:'Netzentgelte',tarife:'Stromtarif',hems:'HEMS'}
+const guideSections={pv:'PV-Zubau',speicher:'Speicher',wp:'Heizung',wb:'E-Mobilität',netz:'Netzdienlichkeit',tarife:'Stromtarif',hems:'HEMS'}
 const visitedSteps=new Set()
 function roofArea(){
  return $$('.roof').reduce((s,r)=>s+nv('ru'+r.dataset.roof),0)
@@ -100,8 +100,8 @@ function setupGuide(){
  fold('Regionale Programme prüfen',G('localInfo').parentElement)
  fold('Netzbetreiber ändern',field('nbSearch').parentElement,field('nb'))
  addGuide(G('wirt'),'<details class="gFold"><summary>Finanzierung prüfen</summary>'+guideCheck('loan','Finanzierung berechnen')+guideNum('equity','Eigenkapital (€)',5000)+guideNum('interest','Sollzins pro Jahr (%)',4,0,50)+guideNum('loanTerm','Laufzeit (Jahre)',10,1,50)+'<div id="loanNote"></div></details>')
- addGuide(G('netz').querySelector('.ch'),guideCheck('separateMeter','Separater Zähler vorhanden oder eingeplant')+guideCheck('smartMeter','Intelligentes Messsystem vorhanden oder eingeplant')+'<div id="moduleGuide"></div>','afterend')
- addGuide(G('tarife').querySelector('.ch'),'<p id="moduleState"></p><div id="rateGuide"></div>','afterend')
+ addGuide(G('netz').querySelector('.ch'),guideCheck('separateMeter','Separater Zähler vorhanden oder eingeplant')+guideCheck('smartMeter','Intelligentes Messsystem vorhanden oder eingeplant'),'afterend')
+ addGuide(G('tarife').querySelector('.ch'),'<div id="moduleGuide"></div><p id="moduleState"></p><div id="rateGuide"></div>','afterend')
  addGuide(G('hems').querySelector('.ch'),'<p id="controlsGuide"></p>','afterend')
  addGuide(G('form'),'<details id="livePlan" class="gFold"><summary>Deine Planung</summary><div id="liveValues" aria-live="polite"></div></details>','afterend')
  G('livePlan').open=matchMedia('(min-width:1100px)').matches
@@ -112,6 +112,7 @@ function setupGuide(){
  setupRoofTools()
  setupHeat()
  setupConstruction()
+ setupHouseholdDefaults()
  setupWeek()
 }
 function changeValue(id,value){
@@ -144,7 +145,7 @@ function selectScope(k,on){
   if(k==='hems')changeValue('investHems',on)
   if(!on){
    if(k==='hems')changeValue('useHems',false)
-   if(k==='netz')changeValue('m14',G('m14').options[0].value)
+   if(k==='netz'||k==='tarife')changeValue('m14',G('m14').options[0].value)
    if(k==='tarife')for(const id of ['dyn','variable'])if(G(id).checked)changeValue(id,false)
   }
  }
@@ -268,6 +269,33 @@ function aerialCredit(service){
  }
  const [label,link]=licenses[service.license]||['Dienstinformationen',service.url+'?SERVICE=WMS&REQUEST=GetCapabilities']
  return '© '+service.attribution+' ('+new Date().getFullYear()+') · <a target="_blank" rel="noopener noreferrer" href="'+link+'">'+label+'</a> · Ausschnitt mit eigener Markierung'
+}
+function householdEstimate(n){
+ return [0,1900,2800,3500,4100,4700][n]??4700+(n-5)*500
+}
+function setupHouseholdDefaults(){
+ addGuide(field('kwh').parentElement,'<div class="gRow"><span id="kwhHint" class="hint" role="status"></span>'+guideButton('useEstimate','Richtwert verwenden')+'</div>','afterend')
+ function estimate(){
+  const n=nv('pers')
+  if(!Number.isInteger(n)||n<1||n>12||G('manualLoads').checked)return
+  setVal('kwh',householdEstimate(n))
+  markSource('kwh','Personenzahl')
+  displayLoads()
+ }
+ G('useEstimate').onclick=()=>{
+  estimate()
+  G('kwh').dispatchEvent(new Event('change',{bubbles:true}))
+  refreshGuide();queuePreview();save()
+ }
+ G('strom').addEventListener('input',e=>{
+  const id=e.target.dataset.r||e.target.id
+  if(id==='kwh')markSource('kwh','Eigene Angabe')
+  if(id==='pers'&&usesHouseholdEstimate())estimate()
+ },true)
+}
+function usesHouseholdEstimate(){
+ const source=sourceMap().kwh
+ return source==='Personenzahl'||(!source&&nv('kwh')===3500)
 }
 function setupConstruction(){
  addGuide(G('intent'),'<div id="construction"><strong>Was planst du?</strong><div class="gRow">'+guideButton('retrofit','Bestandsgebäude')+guideButton('buildHouse','Neubau')+'</div><input data-guide type="hidden" id="constructionMode" value="existing"><input data-guide type="hidden" id="previousBuilding"><p id="buildHint" class="hint" hidden>Plane mit erwarteten Verbräuchen. Als Vergleich dient dasselbe Haus mit gleicher Heizung und Mobilität ohne PV, Speicher und HEMS. Das Budget umfasst alle Anschaffungen.</p></div>','beforebegin')
@@ -735,6 +763,12 @@ function refreshGuide(){
  G('deductBox').hidden=!G('includesExtra').checked
  checkRoof()
  for(const [i,o] of Array.from(G('typ').options).entries())G('homeType'+i).setAttribute('aria-pressed',String(o.selected))
+ const nPeople=nv('pers')
+ const manual=G('manualLoads').checked
+ const validPeople=Number.isInteger(nPeople)&&nPeople>=1&&nPeople<=12
+ G('useEstimate').hidden=manual||usesHouseholdEstimate()||!validPeople
+ G('kwhHint').textContent=manual?'Die eigenen Gerätewerte bestimmen den Verbrauch.':!validPeople?'Bitte 1 bis 12 Personen angeben.':
+  (usesHouseholdEstimate()?'Automatischer Richtwert':'Eigener Verbrauch bleibt erhalten. Richtwert')+' für '+nPeople+' '+(nPeople===1?'Person':'Personen')+' · '+n0(householdEstimate(nPeople))+' kWh/Jahr ohne Wärmepumpe und E-Auto.'
  const openLoads=G('loadGuide').querySelector('details')?.open
  const loads=loadBreakdown()
  G('loadGuide').innerHTML='<p>Summe Haushalt · '+n0(loads.total)+' kWh'+(loads.manual?' · Änderung zur Basis '+n0(loads.total-nv('kwh'))+' kWh':'')+'</p>'+(loads.total/Math.max(1,nv('pers'))>2500||loads.total/Math.max(1,nv('pers'))<450?'<p class="warn">Verbrauch pro Person auffällig. Sind Heizung oder Auto enthalten?</p>':'')+'<details><summary>Verteilung auf Geräte</summary>'+appliances.map(([id,label])=>'<p>'+label+' · '+n0(loads.items[id].annual)+' kWh</p><meter min="0" max="'+Math.max(1,loads.total)+'" value="'+loads.items[id].annual+'"></meter>').join('')+'</details>'

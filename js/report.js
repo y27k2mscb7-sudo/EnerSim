@@ -12,7 +12,7 @@ function makeReport(){
  function page(title,sub){
  pages.push('');rect(0,0,595,68,ink);text(42,43,'Energy Simulation Tool',21,true,lime);text(386,41,'ENERGIEBERICHT   /   '+new Date().toLocaleDateString('de-DE'),10,true,'1 1 1')
  text(42,116,title,24,true);text(42,141,sub,11,false,mut)
- rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung · '+tot.weather,9,false,mut);text(504,807,pages.length+'  /  '+(6+3*Number(!!snapshot.hems)+Number(!!snapshot.solar)+Number(!!snapshot.thermal)+Number(!!snapshot.bidi)),10,true)
+ rect(42,783,511,1,light);text(42,807,'Energy Simulation Tool   /   Modellrechnung · '+tot.weather,9,false,mut);text(504,807,pages.length+'  /  '+(6+(snapshot.hems?2+Math.ceil(snapshot.hems.options.length/5):0)+Number(!!snapshot.solar)+Number(!!snapshot.thermal)+Number(!!snapshot.bidi)),10,true)
  }
  const heading=(y,s)=>text(42,y,s,15,true,green)
  function rows(y,list){list.forEach(([l,v],i)=>{let top=y+i*29;if(i%2===0)rect(42,top,511,29,light);text(53,top+19,l);text(333,top+19,v,11,true)})}
@@ -78,17 +78,23 @@ function makeReport(){
  rows(247,compare.map(([key,a,b,u])=>[key,hNum(a)+' '+u+'   /   '+hNum(b)+' '+u]))
  para(448,'Kauf und Installation: '+hMoney(focus.start)+'. Laufende Kosten: '+hMoney(focus.fee)+' pro Jahr. Jährlicher Vorteil nach Gebühren: '+hMoney(focus.net)+'. Amortisation: '+fmtPay+'.')
  heading(524,'Saldo nach Abzug aller HEMS-Kosten')
- rows(532,options.map(x=>[x.m.name,x.compatible?hMoney(x.balance):x.fitCheck.status]))
- para(698,'Kostenszenario mit gleichen Funktionen für alle Systeme. Gerätekompatibilität ungeprüft.')
+ options.forEach((x,i)=>{
+ const y=544+i*18
+ text(50,y,x.m.name,10)
+ text(312,y,x.compatible?hMoney(x.balance):x.fitCheck.status,10,true)
+ })
+ para(735,'Kostenszenario mit gleichen Funktionen für alle Systeme. Gerätekompatibilität ungeprüft.')
  para(756,'Geräte und Preise prüfen. Seiten 1 bis 4 zeigen die Anlage ohne HEMS.')
+ for(let offset=0;offset<options.length;offset+=5){
+ const batch=options.slice(offset,offset+5)
  page('HEMS im Vergleich','Jährlicher Vorteil je Funktion in Euro · gleiche Anlage und gleiche Tarife')
- const width=330/options.length
- options.forEach((x,j)=>text(227+width*j,193,['evcc','clever-PV','SMA','Eigenes','Consolinno'][x.index],9,true,green))
+ const width=330/batch.length
+ batch.forEach((x,j)=>text(227+width*j,193,shortNames[x.index],9,true,green))
  snapshot.hems.labels.forEach((label,i)=>{
  const y=207+i*34
  if(i%2===0)rect(42,y,511,34,light)
  text(49,y+22,label,10,i===9)
- options.forEach((x,j)=>{
+ batch.forEach((x,j)=>{
  const v=x.values[i]
  text(227+width*j,y+22,v===null?'–':v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}),9,i===9,v<0?orange:ink)
  })
@@ -96,6 +102,7 @@ function makeReport(){
  para(583,'Ein Strich bedeutet fehlende Freigabe, deaktivierte Funktion oder unvollständige Gerätezuordnung. Null bedeutet keinen zusätzlichen Vorteil im gewählten Plan.')
  para(653,'Die Beiträge werden in Tabellenreihenfolge berechnet. Netzbefehle sind ein Szenario. Die Anschaffungskosten sind im Mehrjahresvergleich enthalten.')
  para(721,'Voraussetzungen wie Firmware, Schnittstelle und Freigabe zur Netzladung vor dem Kauf anhand der Herstellerlisten prüfen.')
+ }
  page('HEMS-Funktionen',focus.m.name+'   /   Jährlicher Kostenvergleich')
  heading(182,'Beitrag zum jährlichen Vorteil')
  rows(200,[...focus.breakdown.map(([name,value])=>[name,hMoney(value)]),['Stromkostenvorteil',hMoney(focus.gross)],['Laufende Kosten',hMoney(-focus.fee)],['Nettovorteil',hMoney(focus.net)]])

@@ -104,7 +104,7 @@
   $('#quickTransfer').onclick=()=>{
    const before=captureInputs(),name=$('#vName').value
    $('#vName').value=''
-   const next={...values,hasHp:!!w?.pump,hasWb:!!w?.wall,kwp:w?.k||0,cap:w?.c||0,useHems:!!w?.offer}
+   const next={...values,sources:JSON.stringify({kwh:"Schnellcheck"}),hasHp:!!w?.pump,hasWb:!!w?.wall,kwp:w?.k||0,cap:w?.c||0,useHems:!!w?.offer}
    if(w?.offer)next.hemChoice=w.offer.name
    restoreInputs(next);save()
    $('#draftMessage').textContent='Schnellcheck übernommen. Prüfe die Beispielwerte und den Standort.'

@@ -123,7 +123,7 @@ function showInsights(s){
  if(best&&best.v>0&&G14.opts.indexOf(best)+1!==G('m14').selectedIndex){
   addGuide(G('personalReview').querySelector('p'),guideButton('applyModule',best.l+' als Szenario berechnen'),'afterend')
   G('applyModule').onclick=()=>{
-   G('scope_netz').value='1'
+   G('scope_netz').value=G('scope_tarife').value='1'
    changeValue('m14',G('m14').options[G14.opts.indexOf(best)+1].value)
    save();showEnerSim()
   }

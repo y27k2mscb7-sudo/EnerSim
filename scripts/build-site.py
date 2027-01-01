@@ -44,7 +44,7 @@ def navigation(root,app):
 <div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
 <nav aria-label="Hauptmenü">{home}{anchors}
 <small>Wissen und Planung</small>
-{link(root+'#ablauf','So funktioniert’s')}{group({'demo':'3D-Beispiel','foerderungen':'Förderungen','wissen':'Energiewissen'})}
+{link(root+'#ablauf','So funktioniert’s')}{group({'demo':'3D-Beispiel','foerderungen':'Förderungen','wissen':'Energiewissen','netzdienlichkeit':'Netzdienlichkeit'})}
 {group({k:t[1] for k,t in topics.items()})}
 <small>Service</small>{link(root+'#faq','Häufige Fragen')}{group({'methodik':'Methodik und Quellen',**service})}</nav></dialog>"""
     links='<div class="links">'+group({'methodik':'Methodik und Quellen',**service})+'</div>'
@@ -85,10 +85,11 @@ for (slug,title),icon,desc,cta in zip(paths.items(),icons,[
  'Vergleiche Preise und Anlagengrößen aus bis zu acht PDFs.',
  'Plane dein System mit Dach, Fahrzeiten, Heizung und Tarif.'],['Check starten','Daten einlesen','Angebote vergleichen','Haus planen']):
     cards+=f'<a href="{slug}/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{icon}"/></svg><h3>{title}</h3><p>{desc}</p><b>{cta} →</b></a>'
-questions=''.join(link(k+'/',topics[k][0]) for k in ['batteriespeicher-rechner','v2h-rechner','waermepumpen-rechner','dynamischer-stromtarif','hems-rechner'])
+questions=link('netzdienlichkeit/','Was bedeutet Netzdienlichkeit für mein Haus?')+''.join(link(k+'/',topics[k][0]) for k in ['batteriespeicher-rechner','v2h-rechner','waermepumpen-rechner','dynamischer-stromtarif','hems-rechner'])
 home=template('home').replace('@VISUAL@',template('visual')).replace('@PATHS@',cards).replace('@SAMPLE@',template('sample')).replace('@QUESTIONS@',questions).replace('@STEPS@',template('steps').replace('#planen','rechner/')).replace('@FAQ@',template('faq'))
 page('','Energierechner für PV, Speicher, Wärmepumpe und E-Auto','Simuliere dein Energiesystem und vergleiche Investitionskosten, mögliche Zuschüsse und Ersparnisse für dein Haus.',home)
 page('demo','Interaktives 3D-Energiehaus','Entdecke vier Beispielszenarien mit animierten Energieflüssen, Wetter und Tagesdiagramm.',read('Dein Haus im Energiefluss',template('sample').replace('id="sample"','id="sample" data-start="yes"')))
+page('netzdienlichkeit','Netzdienlichkeit und § 14a EnWG','Was bedeutet Netzsteuerung für dein Haus? Vorteile, Kosten, Smart Meter und Steuerbox im Überblick.',read('Netzdienlichkeit im Alltag',template('grid'),'../rechner/#netz','Geräte im Rechner prüfen'))
 page('wissen','Energiewissen und Sektorenkopplung','Wie arbeiten PV, Wärmepumpe, Speicher und Wallbox zusammen? Erkunde den Beispieltag und die einzelnen Technologien.',read('Energiewissen für dein Zuhause',listlinks(topics))+template('sectors'),'<script src="../js/landing.js"></script>')
 page('foerderungen','Förderungen für Heizung und Energiesystem','Vergleiche den Eigenanteil beim Heizungstausch und prüfe mögliche regionale Zuschüsse und Netzentgelte.',read('Welche Förderung passt zu deinem Vorhaben?','<p>Für PV, Batteriespeicher und Wallbox prüft die Detailplanung ausgewählte regionale Förderprogramme anhand des Standorts. Sie deckt nicht alle Gemeinden ab. Ein Betrag von 0 € schließt weitere Programme nicht aus.</p><p>Die KfW-Schätzung im Rechner hat den Stand Dezember 2026. Prüfe die aktuellen Bedingungen beim Fördergeber vor einer Beauftragung.</p>','../rechner/#wirt','Förderungen im Rechner prüfen')+template('funding'),'<script src="../js/payback.js"></script>')
 page('methodik','Berechnungsmethodik und Datenquellen','So simuliert der Rechner Verbrauch, PV, dynamische Tarife und Speicher im Modelljahr 2025.',read('So entsteht deine Simulation',template('method'),'../rechner/'))
@@ -121,6 +122,6 @@ for slug,(entry,title,desc) in {**tools,'legacy':('intro','Energierechner','Plan
         for name in ['operators','municipalities','price-sheets','weather-2025']:
             content=content.replace(f'<script src="../data/{name}.js"></script>','')
     content=re.sub(r'((?:src|href)="(?:\.\.?/)(?:js|css)/[\w.-]+)(?:\?[^"]*)?"',r'\1?v=guided-1"',content)
-    content=content.replace('?v=guided-1','?v=newbuild-1').replace('js/guide.js?v=newbuild-1','js/guide.js?v=obstacles-1')
+    content=content.replace('?v=guided-1','?v=grid-1')
     emit(slug,content)
 Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+url+'</loc></url>\n' for url in urls)+'</urlset>\n')
