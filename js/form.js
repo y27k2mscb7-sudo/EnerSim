@@ -111,7 +111,7 @@ ${germanyMap}
  <div class="f">${sel('departure','Abfahrt',driveHours,'07:00')}${sel('arrival','Rückkehr',driveHours,'18:00')}</div>
  <p class="hint">Gilt täglich für alle Fahrzeuge. Gleiche Zeiten bedeuten ganztägig zu Hause. Geladen wird nur während der Standzeit im gewählten Ladefenster.</p>
  <div id="driveNote" aria-live="polite"></div></div>
- <div class="sub"><div style="font-weight:600;font-size:13px">Bevorzugter Ladezeitraum</div><div class="sel" id="chg"></div><div class="f" id="chgT" style="margin-top:12px"><label class="fld"><span>Von</span><span class="in"><input type="time" id="t1" value="18:00"></span></label><label class="fld"><span>Bis</span><span class="in"><input type="time" id="t2" value="07:00"></span></label></div></div></div>`)}
+ <div class="sub"><div style="font-weight:600;font-size:13px">Bevorzugter Ladezeitraum</div><div class="sel" id="chg"></div><div class="f" id="chgT" style="margin-top:12px"><label class="fld"><span>Von</span><span class="in"><input type="time" id="t1" value="18:00"></span></label><label class="fld"><span>Bis</span><span class="in"><input type="time" id="t2" value="07:00"></span></label></div></div>${bidiFields()}</div>`)}
 ,{id:'netz',nav:'§ 14a',render:()=>sect('netz','bolt','Steuerbare Verbraucher und reduzierte Netzentgelte (§ 14a EnWG)','Netzentgeltvorteile für Wärmepumpe und Wallbox',
  `${sel('m14','Auswahl',['§ 14a EnWG nicht genutzt','Modul 1 – Pauschale Netzentgeltreduzierung','Modul 2 – Prozentuale Netzentgeltreduzierung (reduzierter Arbeitspreis)','Modul 3 – Zeitvariables Netzentgelt (nur in Kombination mit Modul 1)'],'§ 14a EnWG nicht genutzt')}
  <div class="hint">Modul 3 schließt die Pauschale aus Modul 1 automatisch ein. Modul 2 und Modul 3 lassen sich nicht kombinieren.</div>

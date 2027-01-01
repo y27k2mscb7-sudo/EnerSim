@@ -273,7 +273,7 @@
 </section>
 <section id="annualGain"></section><section id="advice" class="card cc"></section><h2>Simulationsergebnisse <span class="badge" id="weatherBadge">Wetterdaten</span></h2>
 <p class="lead" style="margin:0">Stundenweise Simulation über 8.760 Stunden. <span id="weatherInfo"></span> Vertragskosten und Netzentgelte sind anpassbare Annahmen. Der dynamische Tarif verwendet historische Börsenpreise.</p>
-<section class="card cc" id="replayResult" hidden></section><section class="card cc" id="thermalResult" hidden></section><section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><div class="card cc" id="comparison"></div><div class="kpis" id="kpis"></div>
+<section class="card cc" id="bidiResult" hidden></section><section class="card cc" id="replayResult" hidden></section><section class="card cc" id="thermalResult" hidden></section><section class="card cc" id="hemResult" hidden></section><section id="solarReport" class="card cc" hidden></section><div class="card cc" id="comparison"></div><div class="kpis" id="kpis"></div>
 <div id="r14" aria-live="polite"></div>
 <div class='card cc'><h3>Monatliche PV-Erzeugung und Verbrauch</h3><div class='hint' style='margin:0 0 6px'><b style='color:var(--g)'>■</b> PV-Erzeugung &nbsp; <b style='color:var(--load,#f08a24)'>■</b> Verbrauch</div><div id='cM'></div></div>
 <div class='card cc'><h3>Tagesverlauf</h3><label class='fld'><span id='dayL'></span><input type='range' id='dayS' min='1' max='365' value='172' aria-label='Tag des Jahres'></label><div class='hint' style='margin:6px 0'><b style='color:var(--g)'>■</b> PV &nbsp; <b style='color:var(--load,#f08a24)'>■</b> Verbrauch &nbsp; <b style='color:var(--gridpower,#8a9499)'>■</b> Netzbezug &nbsp; <b style='color:var(--battery,#3a7bd5)'>■</b> Speicherstand (in % der nutzbaren Kapazität)</div><div id='cD'></div></div>
@@ -289,7 +289,8 @@
 <script src="data/germany.js"></script>
 <script src="data/prices-2025.js"></script>
 <script src="js/thermal.js?v=meter-1"></script>
-<script src="js/form.js?v=meter-1"></script>
+<script src="js/bidirectional.js?v=bidi-1"></script>
+<script src="js/form.js?v=bidi-1"></script>
 <script src="js/inputs.js"></script>
 <script src="data/weather-2025.js"></script>
 <script src="data/conditions-2025.js"></script>
@@ -308,10 +309,10 @@
 <script src="js/regional.js?v=advisor-1"></script>
 <script src="js/costs.js?v=transfer-1"></script>
 <script src="js/advisor.js?v=transfer-1"></script>
-<script src="js/results.js?v=meter-1"></script>
-<script src="js/storage.js?v=meter-1"></script>
+<script src="js/results.js?v=bidi-1"></script>
+<script src="js/storage.js?v=bidi-1"></script>
 <script src="js/house.js?v=meter-1"></script>
-<script src="js/report.js?v=thermal-1"></script>
+<script src="js/report.js?v=bidi-1"></script>
 <script src="js/app.js?v=meter-1"></script>
 <script src="js/quick.js?v=transfer-1"></script>
 <script src="js/offers.js?v=meter-1"></script>
