@@ -37,7 +37,7 @@ function run(){
  if(hems?.focus.plan){alt=Object.fromEntries(Object.keys(ser).map(key=>[key,new Float32Array(H)]));sim({...sys,plan:hems.focus.plan},alt)}
  $('#showPlan').hidden=!hems?.focus.compatible
  $('#housePlan').checked=!!hems?.focus.compatible
- const budget=projectCosts(hp,wb,S,cost,ct,hems?.focus,life,r)
+ const budget=projectCosts(hp,wb,S,cost,ct,hems?.focus.priced&&hems.focus.compatible?hems.focus:null,life,r)
  const advice=investmentAdvice({cost,life,fit,price,dynamic,extra,prepared:takePrepared()})
  const thermal=showThermal(sys,q=>cost(q)-benefit(q),life)
  window.renderReplay?.()

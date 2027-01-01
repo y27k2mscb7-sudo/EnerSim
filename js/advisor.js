@@ -32,8 +32,8 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
  const pvUnit=nv('cPv')+nv('installPV'),batUnit=nv('cBat')+nv('installBat')
  const change=nv('steig')/100,maintenance=nv('wart')/100
  const choice=$('#hemChoice').selectedIndex-1
- const offers=managers.map((m,i)=>({name:m.name,start:nv('hemStart'+i),fee:nv('hemFee'+i),index:i}))
-  .filter(h=>$('#investHems').checked&&(choice>=0?h.index===choice:h.index!==3&&$('#consider'+h.index).checked))
+ const offers=managers.map((m,i)=>({name:m.name,...managerPrice(i),index:i}))
+  .filter(h=>h.priced&&$('#investHems').checked&&(choice>=0?h.index===choice:h.index!==3&&$('#consider'+h.index).checked))
  const options=[],groups=new Map()
  const sort=(a,b)=>a.score-b.score||b.balance-a.balance||a.net-b.net
  function assess(p,q,offer=null,controlAdjustment=0){
@@ -86,12 +86,14 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
   for(const p of shortlist){
    const variable=p.relief.variable
    const rate=i=>(dynamic?spot2025[i]*1.19/1000+extra:price)-(variable?gridRates[i]:0)
-   const trial=hemsAnalysis(p.sys,p.base,q=>cost(q)-p.relief.value(q),fit,rate,true,variable)
-   if(trial){
+   const trials=hemsAnalysis(p.sys,p.base,q=>cost(q)-p.relief.value(q),fit,rate,offers.map(h=>h.index),variable)
+   for(const offer of offers){
+    const trial=trials?.get(offer.index)
+    if(!trial)continue
     // Isolate the controller gain from the cost of the same network interventions.
     const adjusted=q=>cost(q)-p.relief.value(q)
     const correction=adjusted(trial.original)-adjusted(p.base)
-    for(const offer of offers)assess(p,trial.r,offer,correction)
+    assess(p,trial.r,offer,correction)
    }
   }
  }
@@ -102,7 +104,7 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
  const label=p=>[p.k?hNum(p.k)+' kWp PV':'',p.c?hNum(p.c)+' kWh Speicher':'',p.pump?'Wärmepumpe':'',p.wall?'Wallbox':'',p.offer?.name].filter(Boolean).join(' + ')
  const payText=p=>Number.isFinite(p.pay)?hNum(p.pay)+' Jahre':'Über '+life+' Jahre'
  const summary=winner?label(winner):'Bestand beibehalten'
- const details='PV-Zubau bis '+hNum(Math.min(max,30))+' kWp, Speicher bis 30 kWh in Stufen. Bestand bleibt erhalten. '+(offers.length?'HEMS für eine Vorauswahl je Geräte- und Speichergruppe mit identischen Funktionsannahmen. ':'Ohne HEMS. ')+(goal===2?'Autarkie bezieht sich auf den jeweiligen Strombedarf. Auch unwirtschaftliche Varianten sind möglich.':'Nur positive Überschüsse über die Nutzungsdauer zählen.')+' Eigene Zuschüsse gelten als Festbeträge. Förderfähigkeit für die empfohlene Größe prüfen.'
+ const details='PV-Zubau bis '+hNum(Math.min(max,30))+' kWp, Speicher bis 30 kWh in Stufen. Bestand bleibt erhalten. '+(offers.length?'HEMS für eine Vorauswahl je Geräte- und Speichergruppe mit individuellen Funktionsprofilen und vollständigen Preisangaben. ':'Ohne HEMS. ')+(goal===2?'Autarkie bezieht sich auf den jeweiligen Strombedarf. Auch unwirtschaftliche Varianten sind möglich.':'Nur positive Überschüsse über die Nutzungsdauer zählen.')+' Eigene Zuschüsse gelten als Festbeträge. Förderfähigkeit für die empfohlene Größe prüfen.'
  const metric=(name,value)=>'<div class="kpi"><div class="l">'+name+'</div><strong>'+value+'</strong></div>'
  if(preview)return {winner,title,summary,limit,message,count:options.length}
  $('#advice').innerHTML=`<div class="ch"><div><h2>Investitionsberater</h2><p>${title} · ${Number.isFinite(limit)?'Budget '+hMoney(limit):'Ohne Budgetgrenze'} · ${life} Jahre</p></div></div>

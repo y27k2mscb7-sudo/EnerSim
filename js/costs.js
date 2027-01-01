@@ -108,7 +108,7 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  if(focus){
  const subsidy=Math.min(nv('grant4'),focus.start)
  if(nv('grant4')>focus.start)notes.push('HEMS – Zuschuss auf Kaufpreis begrenzt.')
- items.push({label:'HEMS inkl. Einrichtung',status:focus.m.name,hardware:null,work:null,gross:focus.start,grant:subsidy,net:focus.start-subsidy})
+ items.push({label:'HEMS inkl. Einrichtung',status:focus.m.name,hardware:focus.purchase,work:focus.extra,gross:focus.start,grant:subsidy,net:focus.start-subsidy})
  }
  const totals={label:'Gesamt',status:'',...Object.fromEntries(['hardware','work','gross','grant','net'].map(k=>[k,sum(k)]))}
  const build=newConstruction()
@@ -147,7 +147,7 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  <div class="kpis">${[['Eigenanteil',fmt(totals.net)],['Förderung',fmt(totals.grant)],['Ersparnis im 1. Jahr',fmt(gain)],['Amortisation',term(pay)]].map(([l,v],i)=>'<div class="kpi '+(i===0||i===3?'hl':'')+'"><div class="l">'+l+'</div><strong>'+v+'</strong></div>').join('')}</div>
  <div class="hemTable"><table class="tb"><thead><tr><th>Komponente</th>${titles.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${[...items,totals].map(x=>'<tr><td>'+x.label+'<small>'+x.status+'</small></td>'+keys.map(k=>'<td>'+fmt(x[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
  <p>${esc(region.summary)}</p><p>${funding.label} <a href="#wirt">Förderung prüfen →</a> ${focus?'Der HEMS-Zuschuss gilt nur für die Gesamtinvestition. Der Produktvergleich rechnet vor Zuschüssen.':''}</p>
- <p class="hint">${$('#offerOrigin').value?'Angebotskalkulation mit geschätzter Preisaufteilung. ':''}Nur neue Anschaffungen. Gesamtpreis = Material + Einbau. ${focus?'Das HEMS ist ein Paketpreis und nur im Gesamtpreis und Eigenanteil enthalten. ':''}${notes.join(' ')}</p>
+ <p class="hint">${$('#offerOrigin').value?'Angebotskalkulation mit geschätzter Preisaufteilung. ':''}Nur neue Anschaffungen. Gesamtpreis = Material + Einbau. ${focus?'Beim HEMS umfasst Material den Kauf und Lizenzen, Einbau enthält auch Zubehör. ':''}${notes.join(' ')}</p>
  <h3>Wann zahlt sich die Investition aus?</h3>
  <p>${pay===null?'Die Einsparungen decken die Investition im Vergleich zur Referenz innerhalb der gewählten Laufzeit nicht.'+beyond:pay===0?'Keine Mehrinvestition.':'Im '+Math.ceil(pay)+'. Betriebsjahr decken die angesammelten Einsparungen die Investition im Vergleich zur Referenz.'} ${totals.grant?'Ohne Zuschüsse beträgt die Amortisationszeit im Modell '+(raw===null?'mehr als '+life+' Jahre':term(raw))+'.':''}</p>
  <div id="balanceGraph">

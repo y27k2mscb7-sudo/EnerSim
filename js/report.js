@@ -76,14 +76,17 @@ function makeReport(){
  para(175,rec)
  heading(230,'Jahreswerte ohne und mit Steuerung')
  rows(247,compare.map(([key,a,b,u])=>[key,hNum(a)+' '+u+'   /   '+hNum(b)+' '+u]))
- para(448,'Kauf und Installation: '+hMoney(focus.start)+'. Laufende Kosten: '+hMoney(focus.fee)+' pro Jahr. Jährlicher Vorteil nach Gebühren: '+hMoney(focus.net)+'. Amortisation: '+fmtPay+'.')
- heading(524,'Saldo nach Abzug aller HEMS-Kosten')
+ para(448,!focus.priced||!focus.compatible?focus.fitCheck.status+'. Gesamtberechnung ohne HEMS.':'Kauf und Installation: '+hMoney(focus.start)+'. Laufende Kosten: '+hMoney(focus.fee)+' pro Jahr. Jährlicher Vorteil nach Gebühren: '+hMoney(focus.net)+'. Amortisation: '+fmtPay+'.')
+ heading(515,'Kosten und Saldo über '+years+' Jahre')
+ ;['System','Einmalig','Jährlich','Saldo'].forEach((label,i)=>text([50,253,353,448][i],533,label,9,true,green))
  options.forEach((x,i)=>{
- const y=544+i*18
+ const y=550+i*17
  text(50,y,x.m.name,10)
- text(312,y,x.compatible?hMoney(x.balance):x.fitCheck.status,10,true)
+ text(253,y,x.start===null?'Offen':hMoney(x.start),9)
+ text(353,y,x.fee===null?'Offen':hMoney(x.fee),9)
+ text(448,y,x.compatible&&x.priced?hMoney(x.balance):x.compatible?'Offen':'Inaktiv',9,true)
  })
- para(735,'Kostenszenario mit gleichen Funktionen für alle Systeme. Gerätekompatibilität ungeprüft.')
+ para(735,'Individuelle Funktionsprofile. Nur vollständige Kosten werden gewertet.')
  para(756,'Geräte und Preise prüfen. Seiten 1 bis 4 zeigen die Anlage ohne HEMS.')
  for(let offset=0;offset<options.length;offset+=5){
  const batch=options.slice(offset,offset+5)
@@ -99,13 +102,13 @@ function makeReport(){
  text(227+width*j,y+22,v===null?'–':v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}),9,i===9,v<0?orange:ink)
  })
  })
- para(583,'Ein Strich bedeutet fehlende Freigabe, deaktivierte Funktion oder unvollständige Gerätezuordnung. Null bedeutet keinen zusätzlichen Vorteil im gewählten Plan.')
+ para(583,'Ein Strich bedeutet offene Kosten oder eine im Profil nicht angesetzte Funktion. Null bedeutet keinen zusätzlichen Vorteil im gewählten Plan.')
  para(653,'Die Beiträge werden in Tabellenreihenfolge berechnet. Netzbefehle sind ein Szenario. Die Anschaffungskosten sind im Mehrjahresvergleich enthalten.')
  para(721,'Voraussetzungen wie Firmware, Schnittstelle und Freigabe zur Netzladung vor dem Kauf anhand der Herstellerlisten prüfen.')
  }
  page('HEMS-Funktionen',focus.m.name+'   /   Jährlicher Kostenvergleich')
  heading(182,'Beitrag zum jährlichen Vorteil')
- rows(200,[...focus.breakdown.map(([name,value])=>[name,hMoney(value)]),['Stromkostenvorteil',hMoney(focus.gross)],['Laufende Kosten',hMoney(-focus.fee)],['Nettovorteil',hMoney(focus.net)]])
+ rows(200,[...focus.breakdown.map(([name,value])=>[name,hMoney(value)]),['Stromkostenvorteil',hMoney(focus.gross)],['Laufende Kosten',focus.fee===null?'Offen':hMoney(-focus.fee)],['Nettovorteil',focus.net===null?'Offen':hMoney(focus.net)]])
  para(516,'Jede Stufe zeigt den zusätzlichen Vorteil gegenüber der vorherigen Stufe. Die Reihenfolge beeinflusst die Aufteilung. Negative Werte bedeuten Mehrkosten.')
  para(600,focus.breakdown.slice(2).map(([name,value,note])=>name+' - '+note).join(' / '))
  para(730,'Modellrechnung ohne Batteriealterung. Keine doppelte Anrechnung der Entlastung nach § 14a EnWG.')

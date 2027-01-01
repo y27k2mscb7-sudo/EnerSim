@@ -1,4 +1,18 @@
 const shortNames=['evcc','clever-PV','SMA','Eigenes Angebot','Consolinno','FEMS','Solar Mgr.','Loxone','Heartbeat','Enpal','Kiwigrid']
+function managerPrice(i){
+ const read=id=>$('#'+id+i).value.trim()===''?null:nv(id+i)
+ const purchase=read('hemStart'),fee=read('hemFee')
+ const start=purchase===null?null:purchase+nv('hemExtra'+i)
+ return {start,fee,purchase,extra:nv('hemExtra'+i),priced:start!==null&&fee!==null}
+}
+$('#hems').addEventListener('click',event=>{
+ const id=event.target.dataset.hemsPrice
+ if(!id)return
+ const [i,j]=id.split('-').map(Number)
+ const [,start,fee]=managers[i].variants[j]
+ changeValue('hemStart'+i,start)
+ changeValue('hemFee'+i,fee)
+})
 function syncHems(){
  const active=$('#useHems').checked
  $('#hemBox').classList.toggle('hide',!active)
@@ -11,7 +25,13 @@ function syncHems(){
  managers.forEach((m,i)=>{
  const toggle=$('#consider'+i)
  if(toggle){if(i===idx)toggle.checked=true;toggle.disabled=i===idx}
- for(const field of ['hemStart','hemFee'])$('#'+field+i).disabled=i===3?idx!==3:!toggle.checked&&idx!==i
+ const disabled=i===3?idx!==3:!toggle.checked&&idx!==i
+ for(const field of ['hemStart','hemFee','hemExtra']){
+  const input=$('#'+field+i)
+  input.disabled=disabled
+  if(field!=='hemExtra')input.placeholder='Angebot'
+ }
+ for(const button of $$('#hems [data-hems-price^="'+i+'-"]'))button.disabled=disabled
  })
 }
 $('#form').addEventListener('change',syncHems)
@@ -67,8 +87,8 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  const cache=new Map(),plain=bill(base)
  // Reallocate only the flexible energy inside a single availability window.
  let solarProfile
- function schedule(useCar,useHeat,mode="both",phase=false){
- const key=mode+String(phase)+Number(useCar)+2*Number(useHeat)
+ function schedule(useCar,useHeat,mode="both",phase=false,carMode="both"){
+ const key=[carMode,mode,phase,useCar,useHeat].join(':')
  if(cache.has(key))return cache.get(key)
  const heat=originalHeat.slice(),car=originalCar.slice()
  const net=Float64Array.from({length:H},(_,i)=>householdAt(i)+heat[i]+car[i]-o.kwp*pk[i])
@@ -90,7 +110,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  const pulse=minimum-load[i]
  const lost=solarRules.zero&&spot2025[i]<0?0:Math.min(available,solarRules.limit ? .6*o.kwp:Infinity)*fit
  slots.push({i,amount:pulse,price:(lost+(pulse-available)*prices[i])/pulse,solar:true})
- if(room>pulse)slots.push({i,amount:room-pulse,price:prices[i],solar:false})
+ if(room>pulse)slots.push({i,amount:room-pulse,price:policy==='solar'?1e4:prices[i],solar:false,initial:move})
  continue
  }
  const solar=Math.min(room,available)
@@ -122,27 +142,28 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
    heat.set(solarProfile)
   }
  }else if(useHeat)shift(heat,heatLimit,amtHeat,i=>Math.floor(local(i)/6),mode)
- if(useCar){const start=tot.trip.away?tot.trip.arrive:evWin()[0]||0;shift(car,evLimit,amtEV,i=>Math.floor((local(i)-start)/24))}
+ if(useCar){const start=tot.trip.away?tot.trip.arrive:evWin()[0]||0;shift(car,evLimit,amtEV,i=>Math.floor((local(i)-start)/24),carMode)}
  const plan={heat:recover(heat,false)||initial.heat,rawHeat:heat,car,...control}
  const r=sim({...o,plan}),gross=plain-bill(r)
  const out={r,gross,plan}
  cache.set(key,out);return out
  }
  const baseline={r:base,gross:0,plan:nv('lpcDays')||nv('lppDays')?initial:null}
- const chargeBest=[baseline]
- if(amtEV)chargeBest.push(schedule(true,false))
+
  const best=arr=>arr.reduce((a,b)=>b.gross>a.gross+.001||Math.abs(b.gross-a.gross)<.001&&b.r.self>a.r.self?b:a)
  const benefitNames=['Wärmepumpe verschieben','Wallbox zeitlich steuern','Phasenumschaltung','Solarspitzen vermeiden','LPC · Bezug steuern','LPP · Einspeisung steuern','Dynamische Netzladung']
  function planFor(leaf){
- const leafPlans=chargeBest.slice()
+ const leafPlans=[baseline]
+ const carMode=leaf.carPrice?'both':'solar'
+ if(leaf.car)leafPlans.push(schedule(true,false,'both',false,carMode))
  const heatMode=leaf.heatSolar?(leaf.heatPrice?'both':'solar'):'price'
  if(amtHeat&&(leaf.heatSolar||leaf.heatPrice)){
  leafPlans.push(schedule(false,true,heatMode))
- if(amtEV)leafPlans.push(schedule(true,true,heatMode))
+ if(leaf.car)leafPlans.push(schedule(true,true,heatMode,false,carMode))
  }
  const canGrid=leaf.grid&&o.cap>0&&($('#dyn').checked||($('#variable').checked&&networkEligible))
- const phasePlans=leaf.switchable&&amtEV?[schedule(true,false,'both',true)]:[]
- if(phasePlans.length&&amtHeat&&(leaf.heatSolar||leaf.heatPrice))phasePlans.push(schedule(true,true,heatMode,true))
+ const phasePlans=leaf.switchable&&amtEV?[schedule(true,false,'both',true,carMode)]:[]
+ if(phasePlans.length&&amtHeat&&(leaf.heatSolar||leaf.heatPrice))phasePlans.push(schedule(true,true,heatMode,true,carMode))
  function evaluate(plan){
  const r=sim({...o,plan})
  return {plan,r,gross:plain-bill(r)}
@@ -159,7 +180,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  const heatOnly=p.rawHeat&&p.rawHeat.some((v,i)=>v!==originalHeat[i])?evaluate({...initial,heat:p.heat}).gross:0
  parts[0]=heatOnly
  const phaseIndex=phasePlans.indexOf(t)
- const regular=phaseIndex<0?t:schedule(true,phaseIndex===1,phaseIndex===1?heatMode:'both')
+ const regular=phaseIndex<0?t:schedule(true,phaseIndex===1,phaseIndex===1?heatMode:'both',false,carMode)
  parts[1]=regular.gross-heatOnly
  parts[2]=t.gross-regular.gross
  let trial={...t,plan:p,parts}
@@ -169,40 +190,53 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  if(canGrid)trial=improve(trial,6,{buy:prices,cellLpc:leaf.cellLpc})
  return trial
  }
- return {...best([...leafPlans,...phasePlans].map(optimize)),available:[!!amtHeat,!!amtEV,!!leaf.switchable,!!leaf.canShift,!!leaf.lpc,!!leaf.lpp,!!canGrid]}
+ return {...best([...leafPlans,...phasePlans].map(optimize)),available:[leaf.heatSolar,leaf.car,!!leaf.switchable,!!leaf.canShift,!!leaf.lpc,!!leaf.lpp,!!canGrid]}
  }
- // One common dispatch scenario isolates price differences between offers.
  const battery=o.cap>0,tariff=$('#dyn').checked||($('#variable').checked&&networkEligible)
- const features={
-  heatSolar:true,heatPrice:tariff,
-  switchable:!!amtEV&&evLimit>=4.14&&$('#phaseAuto').checked,
-  canShift:battery&&wantsReserve(),grid:battery&&tariff&&$('#gridAuto').checked,
-  lpc:!!amtHeat&&nv('lpcDays')>0,cellLpc:nv('lpcDays')>0,lpp:battery&&nv('lppDays')>0
+ const plans=new Map()
+ function simulateManager(i){
+  const m=managers[i],caps=new Set(m.caps.split(' '))
+  const car=!!amtEV&&tot.ev>0&&caps.has('car')
+  const heat=!!amtHeat&&tot.wp>0&&caps.has('heat')
+  const fitCheck={
+   car,carPrice:car&&tariff&&caps.has('carPrice'),
+   heatSolar:heat,heatPrice:heat&&tariff&&caps.has('heatPrice'),
+   switchable:car&&caps.has('phase')&&evLimit>=4.14&&$('#phaseAuto').checked,
+   canShift:battery&&caps.has('delay')&&wantsReserve()&&(i!==4||$('#smartMeter').checked),
+   grid:battery&&tariff&&caps.has('grid')&&$('#gridAuto').checked,
+   lpc:heat&&caps.has('lpc')&&nv('lpcDays')>0,
+   cellLpc:nv('lpcDays')>0,lpp:battery&&caps.has('lpp')&&nv('lppDays')>0
+  }
+  const compatible=!!(fitCheck.canShift||fitCheck.grid||fitCheck.lpp||fitCheck.lpc||fitCheck.carPrice||fitCheck.heatPrice||o.kwp>0&&(car||heat))
+  const key=JSON.stringify(fitCheck)
+  if(!plans.has(key))plans.set(key,compatible?planFor(fitCheck):{...baseline,parts:benefitNames.map(()=>0),available:benefitNames.map(()=>false)})
+  const trial=plans.get(key)
+  const {start,fee,priced,purchase,extra}=managerPrice(i)
+  const net=fee===null?null:trial.gross-fee
+  const balance=priced?net*years-start:null
+  fitCheck.status=!compatible?'Keine passende Flexibilität':!priced?'Preis offen · Angebot ergänzen':'Funktionsprofil · Gerätefreigabe prüfen'
+  return {...trial,index:i,m,compatible,fitCheck,start,fee,priced,purchase,extra,net,balance,pay:priced&&net>.005?start/net:null}
  }
- const compatible=!!(features.canShift||features.grid||features.lpp||(amtEV&&tot.ev>0)||(amtHeat&&tot.wp>0))
- const trial=compatible?planFor(features):baseline
- if(preview)return compatible?{...trial,original:base}:null
- const options=managers.map((m,i)=>{
- const active=i===choice||(i!==3&&$('#consider'+i).checked)
- const fitCheck={...features,eligible:i!==3,status:'Kostenszenario ohne Geräteprüfung'}
-
- if(!active)return {active}
-
- const start=nv('hemStart'+i),fee=nv('hemFee'+i),net=trial.gross-fee
- return {...trial,index:i,m,active,compatible,fitCheck,start,fee,net,balance:net*years-start,pay:net>.005?start/net:null}
- }).filter(x=>x.active).sort((a,b)=>Number(b.compatible)-Number(a.compatible)||b.balance-a.balance)
- const top=options.find(x=>x.compatible&&x.fitCheck.eligible)
- const chosen=options.find(x=>x.m===managers[choice])
- const focus=chosen?.compatible?chosen:top
-
+ if(preview){
+  const candidates=new Map()
+  for(const i of preview){
+   const trial=simulateManager(i)
+   if(trial.compatible&&trial.priced)candidates.set(i,{r:trial.r,original:base})
+  }
+  return candidates
+ }
+ const options=managers.flatMap((m,i)=>i===choice||i!==3&&$('#consider'+i).checked?[simulateManager(i)]:[])
+  .sort((a,b)=>Number(b.compatible)-Number(a.compatible)||Number(b.priced)-Number(a.priced)||(b.balance??b.gross)-(a.balance??a.gross))
+ const top=options.find(x=>x.compatible&&x.priced&&x.index!==3)
+ const chosen=options.find(x=>x.index===choice)
+ const focus=chosen||top||options.find(x=>x.compatible)
  if(!focus){
- result.innerHTML='<h3>Keine flexible Last für den Vergleich</h3><p>Prüfe die verschiebbaren Anteile für Wallbox und Wärmepumpe oder aktiviere eine passende Speicherfunktion.</p><a href="#hems">HEMS-Einstellungen bearbeiten →</a>'
- return null
+  result.innerHTML='<h3>Keine passende Flexibilität</h3><p>Prüfe PV, Tarif, Ladefenster und steuerbare Geräte.</p><a href="#hems">HEMS-Einstellungen bearbeiten →</a>'
+  return null
  }
- 
- const rec=!top?'Eigene Kalkulation ohne geprüfte Produktempfehlung.':top.balance>.005?'Größter Modellvorteil bei erfüllten Voraussetzungen über '+years+' Jahre: '+top.m.name+' ('+hMoney(top.balance)+').':'Über '+years+' Jahre ist keine der verglichenen Produktoptionen günstiger als der Betrieb ohne HEMS.'
- const managed=focus.r,fmtPay=x=>x.pay===null?'Keine Amortisation':x.pay===0?'Ab Betriebsbeginn':hNum(x.pay)+' Jahre'
- const rows=[['Autarkie',hAuto(base),hAuto(managed),'%'],['Eigenverbrauchsquote',hShare(base),hShare(managed),'%'],['Selbst genutzter Solarstrom',base.self,managed.self,'kWh'],['Netzbezug',base.grid,managed.grid,'kWh'],['Stromkosten',plain,bill(managed),'€'],['Kosten inkl. laufendem HEMS',plain,bill(managed)+focus.fee,'€']]
+ const rec=!top?'Keine Rangfolge ohne vollständige Produktkosten.':top.balance>.005?'Bestes vollständig bepreistes Profil über '+years+' Jahre: '+top.m.name+' ('+hMoney(top.balance)+').':'Über '+years+' Jahre ist keine der vollständig bepreisten Produktoptionen günstiger als der Betrieb ohne HEMS.'
+ const managed=focus.r,fmtPay=x=>!x.priced?'Preis offen':x.pay===null?'Keine Amortisation':x.pay===0?'Ab Betriebsbeginn':hNum(x.pay)+' Jahre'
+ const rows=[['Autarkie',hAuto(base),hAuto(managed),'%'],['Eigenverbrauchsquote',hShare(base),hShare(managed),'%'],['Selbst genutzter Solarstrom',base.self,managed.self,'kWh'],['Netzbezug',base.grid,managed.grid,'kWh'],['Stromkosten',plain,bill(managed),'€'],...(focus.fee===null?[]:[['Kosten inkl. laufendem HEMS',plain,bill(managed)+focus.fee,'€']])]
  const leaf=focus.fitCheck,canGrid=focus.available[6]
  for(const x of options){
  let cents=0
@@ -211,7 +245,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  const amount=(next-cents)/100;cents=next
  return x.compatible&&x.available[i]?amount:null
  })
- x.values.push(...[x.gross,x.fee?-x.fee:0,x.net].map(v=>x.compatible?v:null))
+ x.values.push(...[x.gross,x.fee===null?null:-x.fee,x.net].map(v=>x.compatible?v:null))
  }
  const labels=[...benefitNames,'Stromkostenvorteil','Laufende Kosten','Nettovorteil pro Jahr']
  const comparison='<h3>Jährliche Einsparungen im direkten Vergleich</h3><div class="hemTable"><table class="tb" id="featureCompare"><thead><tr><th>Funktion</th>'+options.map(x=>'<th>'+shortNames[x.index]+(x.compatible?'':'<br><small>Auswahl prüfen</small>')+'</th>').join('')+'</tr></thead><tbody>'+labels.map((l,i)=>{
@@ -220,8 +254,8 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  const v=x.values[i],best=v===max&&v>0
  return '<td style="white-space:nowrap;'+(best?'color:var(--g);font-weight:700;background:rgba(78,225,171,.08)':v<0?'color:var(--err)':'')+'">'+(v===null?'–':hMoney(v))+'</td>'
  }).join('')+'</tr>'
- }).join('')+'</tbody></table></div><p class="hint">Grün markiert den höchsten positiven Beitrag je Zeile. Ein Strich bedeutet, dass die Funktion hier im Szenario inaktiv ist. 0 € bedeutet keinen zusätzlichen Vorteil im gewählten Plan. Die Beiträge hängen von der Reihenfolge ab. Alle Spalten nutzen dieselben Lasten und Preise. Die Investition folgt im Mehrjahresvergleich.</p>'
- const notes=[amtHeat?tot.thermal?'PV-Vorwärmung im Stundenmodell':'6-Stunden-Fenster':'Kein flexibler Heizbedarf',amtEV?'Im gewählten Ladefenster':'Kein flexibler Ladebedarf',
+ }).join('')+'</tbody></table></div><p class="hint">Grün markiert den höchsten positiven Beitrag je Zeile. Ein Strich bedeutet, dass die Funktion nicht angesetzt wird oder der Preis fehlt. 0 € bedeutet keinen zusätzlichen Vorteil im gewählten Plan. Die Beiträge hängen von der Reihenfolge ab. Alle Spalten nutzen dieselben Lasten und Preise. Die Investition folgt im Mehrjahresvergleich.</p>'
+ const notes=[tot.thermal?'PV-Vorwärmung im Stundenmodell':leaf.heatPrice?'PV und Preis im 6-Stunden-Fenster':'PV im 6-Stunden-Fenster',leaf.carPrice?'PV und Preis im Ladefenster':'PV im Ladefenster',
  leaf.switchable?'1,38 statt 4,14 kW Mindestleistung':'Deaktiviert oder zu geringe Ladeleistung',
  leaf.canShift?'Prognosebasierte Ladung':'Keine aktive Regel oder kein Speicher',
  !nv('lpcDays')?'Keine Eingriffe':leaf.lpc?nv('lpcDays')+' Tage · Wärme vorziehen':canGrid?'Ladelimit im Netzladeplan enthalten':'Keine flexible Heizlast',
@@ -231,27 +265,33 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  focus.breakdown=benefitNames.map((name,i)=>{
  const next=Math.round(100*focus.parts.slice(0,i+1).reduce((a,b)=>a+b,0))
  const amount=(next-cents)/100;cents=next
- return [name,amount,notes[i]]
+ return [name,amount,focus.available[i]?notes[i]:'Im Profil oder Szenario inaktiv']
  })
  result.innerHTML=`<h3>Home Energy Management</h3><b>${rec}</b>${comparison}
  <p>Detailvergleich für ${productLink(focus.m)} · ${focus.fitCheck.status}</p>
  ${focus.fitCheck.canShift?'<p>'+(focus.plan?.delay?'Verschobene Speicherladung gewählt.':'Sofortladung bleibt im Modell vorteilhaft oder gleichwertig.')+' Abregelung: '+hNum(base.cut)+' → '+hNum(managed.cut)+' kWh. Unvergütete Einspeisung: '+hNum(base.free)+' → '+hNum(managed.free)+' kWh.</p>':''}
- <div class="decision" style="color:var(${focus.net<0?'--err':'--g'})">${hMoney(Math.abs(focus.net))} ${focus.net<0?'Mehrkosten':'Ersparnis'} pro Jahr</div>
- <p>${hMoney(focus.gross)} Stromersparnis abzüglich ${hMoney(focus.fee)} laufender Kosten. Einmalig ${hMoney(focus.start)}. Amortisation: ${fmtPay(focus)}.</p>
+ ${focus.priced&&focus.compatible?`<div class="decision" style="color:var(${focus.net<0?'--err':'--g'})">${hMoney(Math.abs(focus.net))} ${focus.net<0?'Mehrkosten':'Ersparnis'} pro Jahr</div>
+ <p>${hMoney(focus.gross)} Stromersparnis abzüglich ${hMoney(focus.fee)} laufender Kosten. Einmalig ${hMoney(focus.start)}. Amortisation · ${fmtPay(focus)}.</p>`:
+ `<p>${hMoney(focus.gross)} Stromersparnis vor Kosten. Gesamtberechnung ohne HEMS. ${focus.fitCheck.status}.</p>`}
  <h3>Was spart jede Funktion pro Jahr?</h3>
  <div class="hemTable"><table class="tb"><tr><th>Funktion</th><th>Modellannahme</th><th>Vorteil / Jahr</th></tr>
  ${focus.breakdown.map(([title,value,note])=>'<tr><td>'+title+'</td><td>'+note+'</td><td style="color:var('+(value<0?'--err':value>0?'--g':'--mut')+')">'+hMoney(value)+'</td></tr>').join('')}
  <tr><td colspan="2">Stromkostenvorteil</td><td>${hMoney(focus.gross)}</td></tr>
- <tr><td colspan="2">Laufende Kosten</td><td>${hMoney(-focus.fee)}</td></tr>
- <tr><td colspan="2"><b>Jährlicher Nettovorteil</b></td><td><b>${hMoney(focus.net)}</b></td></tr></table></div>
+ <tr><td colspan="2">Laufende Kosten</td><td>${focus.fee===null?'Offen':hMoney(-focus.fee)}</td></tr>
+ <tr><td colspan="2"><b>Jährlicher Nettovorteil</b></td><td><b>${focus.net===null?'Offen':hMoney(focus.net)}</b></td></tr></table></div>
  <p class="hint">Jede Zeile zeigt die Änderung gegenüber der vorherigen Stufe des gewählten Plans. Die Reihenfolge beeinflusst die Aufteilung. Negative Werte sind Mehrkosten. 0 € bedeutet keinen zusätzlichen Beitrag. Einmalige Kosten fließen in die Amortisation ein.</p>
- <p class="hint">${focus.compatible?'Stundenmodell mit idealer Prognose. Netzladung höchstens zwölf Stunden im Voraus bis zum nächsten PV-Überschuss, mit Speicherverlusten, ohne Wiederverkauf und ohne Alterungskosten. Ladeplanung mit 6 A Mindeststrom je Phase und 230 V. Innerhalb einer Stunde werden Energiemengen gemittelt, Schaltpausen entfallen. ':''}${nv('lpcDays')||nv('lppDays')?'Beide Vergleichsfälle enthalten die angenommenen Netzbefehle. Die übrigen Tabellen zeigen den Ausgangsfall ohne Eingriffe. LPC begrenzt auch die Netzladung im Ladeplan. Keine zusätzliche §-14a-Pauschale.':''}</p>
+ <p class="hint">${focus.compatible?'Stundenmodell mit idealer Prognose. Netzladung höchstens zwölf Stunden im Voraus bis zum nächsten PV-Überschuss, mit Speicherverlusten, ohne Wiederverkauf und ohne Alterungskosten. Ladeplanung mit 6 A Mindeststrom je Phase und 230 V. Innerhalb einer Stunde werden Energiemengen gemittelt, Schaltpausen entfallen. ':''}${nv('lpcDays')||nv('lppDays')?'Beide Vergleichsfälle enthalten die angenommenen Netzbefehle. Vorheizen und Freihalten von Speicherplatz setzen die Kenntnis der simulierten Eingriffszeiten voraus und sind keine zugesicherten Produkteigenschaften. Die übrigen Tabellen zeigen den Ausgangsfall ohne Eingriffe. LPC begrenzt auch die Netzladung im Ladeplan. Keine zusätzliche §-14a-Pauschale.':''}</p>
  <div class="hemTable"><table class="tb"><tr><th>Jahresvergleich</th><th>Ohne HEMS</th><th>Mit HEMS</th><th>Änderung</th></tr>
  ${rows.map(([l,a,b,u])=>'<tr><td>'+l+'</td><td>'+hNum(a)+' '+u+'</td><td>'+hNum(b)+' '+u+'</td><td>'+(b-a>.005?'+':'')+hNum(b-a)+' '+(u==='%'?'Prozentpunkte':u)+'</td></tr>').join('')}</table></div>
  <h3>Wirtschaftlichkeit nach ${years} Jahren</h3>
- <div class="hemTable"><table class="tb"><tr><th>System</th><th>Kauf</th><th>Pro Jahr nach Gebühren</th><th>Saldo nach Kauf</th><th>Kaufpreisgrenze</th></tr>
- ${options.map(x=>'<tr><td>'+productLink(x.m)+(x===top&&top.balance>.005?' <span class="st">Beste Bilanz</span>':'')+'</td>'+(x.compatible?'<td>'+hMoney(x.start)+'</td><td>'+hMoney(x.net)+'</td><td>'+hMoney(x.balance)+'</td><td>'+(x.net>0?hMoney(x.net*years):'Kein Überschuss')+'</td>':'<td colspan="4">'+x.fitCheck.status+'</td>')+'</tr>').join('')}</table></div>
- <p>Alle Angebote setzen dieselben Funktionen voraus. Die Kosten bestimmen die Rangfolge. Bitte prüfe die Kompatibilität beim Hersteller.</p><p>Die Kaufpreisgrenze zeigt, wie viel du inklusive Einrichtung höchstens zahlen kannst, um nach ${years} Jahren die Kosten zu decken.</p><p class="hint">Gleiche Anlage, gleicher Energiebedarf und Tarif. Wir testen zeitlich verschobene Lade- und Heizpläne gegen den Ausgangsplan und behalten den günstigsten. Die aktivierten Zusatzfunktionen werden für jedes System stufenweise getestet. Ideale Kenntnis der simulierten Stundenwerte, konstante Preise und keine Finanzierung. Ergebnisse sind Potenziale, keine Produktgarantien. Die übrigen Ergebnistabellen zeigen den Ausgangsfall ohne HEMS.</p><a href="#hems">Annahmen ändern →</a>`
+ <div class="hemTable"><table class="tb"><tr><th>System</th><th>Kauf inkl. Einbau</th><th>Gebühr/Jahr</th><th>Stromersparnis/Jahr</th><th>Netto/Jahr</th><th>Saldo nach Kauf</th><th>Kaufpreisgrenze</th></tr>
+ ${options.map(x=>{
+  const amount=v=>v===null?'Offen':hMoney(v)
+  const status=x===top&&top.balance>.005?'Beste Bilanz':!x.priced?'Angebot ergänzen':''
+  return '<tr><td>'+productLink(x.m)+(status?' <small>'+status+'</small>':'')+'</td><td>'+amount(x.start)+'</td><td>'+amount(x.fee)+'</td>'+
+   (x.compatible?'<td>'+amount(x.gross)+'</td><td>'+amount(x.net)+'</td><td>'+amount(x.balance)+'</td><td>'+(x.net===null?'Offen':x.net>0?hMoney(x.net*years):'Kein Überschuss')+'</td>':'<td colspan="4">'+x.fitCheck.status+'</td>')+'</tr>'
+ }).join('')}</table></div>
+ <p>Die Rangfolge berücksichtigt Funktionen, Einmalkosten und jährliche Gebühren vor Zuschüssen. Offene Preise bleiben außerhalb der Wertung. Bitte prüfe die Kompatibilität beim Hersteller.</p><p>Die Kaufpreisgrenze zeigt, wie viel du inklusive Einrichtung höchstens zahlen kannst, um nach ${years} Jahren die Kosten zu decken.</p><p class="hint">Gleiche Anlage, gleicher Energiebedarf und Tarif. Wir testen zeitlich verschobene Lade- und Heizpläne gegen den Ausgangsplan und behalten den günstigsten. Die aktivierten Zusatzfunktionen werden für jedes System stufenweise getestet. Ideale Kenntnis der simulierten Stundenwerte, konstante Preise und keine Finanzierung. Ergebnisse sind Potenziale, keine Produktgarantien. Die übrigen Ergebnistabellen zeigen den Ausgangsfall ohne HEMS.</p><a href="#hems">Annahmen ändern →</a>`
  return {focus,years,rec,rows,labels,fmtPay:fmtPay(focus),options}
 }
 
