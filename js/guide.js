@@ -1,0 +1,466 @@
+// Retain the original controls so imports, saved projects and expert edits share one model.
+const G=id=>document.getElementById(id)
+const addGuide=(host,html,where='beforeend')=>host.insertAdjacentHTML(where,html)
+const guideButton=(id,label)=>'<button type="button" class="btn" id="'+id+'">'+label+'</button>'
+const guideCheck=(id,label)=>'<label class="gCheck"><input data-guide type="checkbox" id="'+id+'">'+label+'</label>'
+const guideNum=(id,label,value,min=0,max=1000000)=>'<label class="fld"><span>'+label+'</span><span class="in"><input data-guide type="number" step="any" min="'+min+'" max="'+max+'" id="'+id+'" value="'+value+'"></span></label>'
+function fold(title,...nodes){
+ const d=document.createElement('details')
+ d.className='gFold'
+ d.innerHTML='<summary>'+title+'</summary>'
+ nodes[0].before(d)
+ d.append(...nodes)
+ return d
+}
+const field=id=>G(id).closest('label')
+const guideSections={pv:'PV-Zubau',speicher:'Speicher',wp:'Heizung',wb:'E-Mobilität',netz:'Netzentgelte',tarife:'Stromtarif',hems:'HEMS'}
+const visitedSteps=new Set()
+function roofArea(){
+ return $$('.roof').reduce((s,r)=>s+nv('ru'+r.dataset.roof),0)
+}
+function roofRated(){return Math.min(100,Math.floor(roofArea()*nv('eta')+1e-6)/100)}
+function roofCapacity(){
+ const existing=$('#hasPv').checked?nv('exPv'):0
+ return Math.max(existing,$('#extraRoof')?.checked?Math.max(nv('kwp')+existing,nv('maxkwp')):Math.min(roofRated(),nv('maxkwp')))
+}
+function roofFree(){return Math.max(0,Math.round((roofCapacity()-(G('hasPv').checked?nv('exPv'):0))*100)/100)}
+function checkRoof(){
+ const free=roofFree(),over=nv('kwp')>free+1e-6
+ G('roofLimit').classList.toggle('warn',over)
+ G('roofLimit').textContent=hNum(roofArea())+' m² nutzbar · '+hNum(roofRated())+' kWp Dachpotenzial · '+hNum(free)+' kWp möglicher Zubau.'+(over?' Planung über der Grenze. Begrenzung prüfen oder rund '+Math.ceil((nv('kwp')-free)*100/Math.max(1,nv('eta')))+' m² zusätzlich einplanen.':'')
+ return !over
+}
+function setupGuide(){
+ addGuide(G('form'),'<div id="guideMode" class="gRow">'+guideButton('simpleMode','Standard')+guideButton('expertMode','Experte')+'<span class="hint">Alle Kapitel bleiben erreichbar.</span></div>','beforebegin')
+ addGuide(G('standort'),'<input type="hidden" data-guide id="expertView" value="0"><input type="hidden" data-guide id="sources" value="{}"><input type="hidden" data-guide id="autoNB"><input type="hidden" data-guide id="weekPlan"><input data-guide type="checkbox" hidden id="skipPV"><input data-guide type="checkbox" hidden id="skipBat"><div id="intent"><strong>Was möchtest du planen?</strong><div class="gRow">'+Object.entries(guideSections).map(([k,v])=>guideButton('plan_'+k,v)).join('')+guideButton('everything','Alle Kapitel')+'</div><p class="hint">Die Auswahl steuert den Ablauf. Abgewählte neue Anlagen entfallen. Bestand bleibt erhalten. Tarife und HEMS aktivierst du im jeweiligen Kapitel.</p></div>','afterbegin')
+ const start=G('intent')
+ const goals=field('investLimit').closest('.dv')
+ start.append(goals)
+ fold('Budget und Optimierungsziel',goals)
+ goals.parentElement.id='budgetGoal'
+ for(const a of document.querySelectorAll('#wirt a[href="#standort"],#standort a[href="#wirt"]')){
+  a.href='#standort'
+  a.onclick=()=>{G('budgetGoal').open=true;setTimeout(()=>G('budgetGoal').scrollIntoView(),100)}
+ }
+
+ addGuide(goals.querySelector('.f'),guideCheck('noLimit','Kein festes Budget'),'afterend')
+ addGuide(G('wirt').querySelector('.ch'),'<a href="#standort">Budget und Ziel ändern →</a><div id="costBrief"></div>','afterend')
+ G('simpleMode').onclick=()=>{mode(false);save()}
+ G('expertMode').onclick=()=>{mode(true);save()}
+ for(const key of Object.keys(guideSections))G('plan_'+key).onclick=()=>selectScope(key,!included(key))
+ G('everything').onclick=()=>{for(const k of Object.keys(guideSections))if(!included(k))selectScope(k,true)}
+ for(const k of ['netz','tarife','hems'])addGuide(start,'<input type="hidden" data-guide value="1" id="scope_'+k+'">')
+ for(const id of ['kwp','cap'])addGuide(start,'<input type="hidden" data-guide id="prior_'+id+'">')
+ fold('Koordinaten manuell anpassen',field('lat').parentElement)
+ fold('Wetterstationen und Datenquellen',G('weatherSites').parentElement)
+ addGuide(field('addr'),guideCheck('geoConsent','Adressvorschläge aktivieren · Suchtext an Photon (komoot) senden')+'<div id="places" class="gRow" role="status"></div><small>Lokale Ortssuche · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small>','afterend')
+ G('geoConsent').setAttribute('data-transient','')
+ field('addr').querySelector('.hint').textContent='Ort oder Adresse eingeben und einen Treffer auswählen. Nur die Kartenmarkierung bestimmt den Standort.'
+ setupPlaces()
+ addGuide(G('pv').querySelector('.ch'),'<div id="roofLimit" role="status"></div><div class="gRow">'+guideButton('fillRoof','Dach belegen')+guideButton('bestRoof','Wirtschaftliche Größe ermitteln')+'</div>','afterend')
+ addGuide(G('pv'),guideCheck('extraRoof','Zusätzliche Fläche bestätigen · gleiche Ausrichtung wie das erfasste Dach annehmen'))
+ G('fillRoof').onclick=()=>{G('extraRoof').checked=false;setVal('maxkwp',roofRated());changeValue('kwp',roofFree())}
+ G('bestRoof').onclick=()=>{
+  G('resultShortcut').click()
+  if(location.hash==='#ergebnis')setTimeout(()=>{
+   const section=G('cO').closest('details')
+   section.open=true
+   section.scrollIntoView()
+  },300)
+ }
+ G('pv').append(G('solarLaw'))
+ fold('Einspeisegrenze und Vergütung',G('solarLaw'))
+ fold('Leistungsgrenze und Modulwirkungsgrad',field('maxkwp'),field('eta'))
+ G('speicher').append(field('dod'))
+ fold('Speichertechnik und Lebensdauer',field('bEta'),field('bP'),field('dod'))
+ addGuide(G('speicher').lastElementChild,guideNum('dischargePower','Abweichende Entladeleistung in kW (0 = wie Laden)',0,0,50)+guideNum('degrade','Kapazitätsverlust pro Jahr (%)',0,0,20)+guideNum('replaceYear','Ersatz im Jahr (0 = keiner)',0,0,50)+guideNum('replaceCost','Ersatzkosten (€)',0))
+ addGuide(G('speicher'),'<div id="cellCompare"></div>')
+ addGuide(field('preis'),guideNum('centPrice','Strompreis in ct/kWh',35,1,200),'beforebegin')
+ const importBar=G('strom').querySelector('a[href="#datenimport"]').parentElement
+ importBar.innerHTML='<div class="gRow">'+guideButton('billImport','Rechnung hochladen')+guideButton('meterImport','Messdaten importieren')+guideButton('manualImport','Manuell eingeben')+'</div>'
+ for(const [id,type] of [['billImport','power'],['meterImport','load']])G(id).onclick=()=>{changeValue('fileKind',type);location.hash='datenimport'}
+ G('manualImport').onclick=()=>G('kwh').focus()
+ addGuide(field('centPrice'),'<small id="priceNote" class="warn"></small>')
+ G('centPrice').setAttribute('data-transient','')
+ field('preis').hidden=true
+ G('centPrice').oninput=()=>{G('preis').value=G('centPrice').value===''?'':String(nv('centPrice')/100)}
+ addGuide(G('strom'),'<div id="loadGuide"></div>'+guideCheck('includesExtra','Mein Haushaltsverbrauch enthält Heizung oder Auto')+'<div id="deductBox" hidden>'+guideNum('deduct','Enthaltener Verbrauch in kWh',0,0,20000)+guideButton('subtract','Einmal vom Haushalt abziehen')+'<p class="hint">Nur bei Jahreswerten. Messreihen mit enthaltenen Lasten separat bereinigen.</p></div>')
+ G('subtract').onclick=()=>{if(nv('kwh')-nv('deduct')<500||G('manualLoads').checked)return toast('Bitte Jahreswert und Geräteaufteilung prüfen.')
+ changeValue('kwh',nv('kwh')-nv('deduct'));G('includesExtra').checked=false;G('deduct').value=0}
+ fold('Heizkurve, Warmwasser und Varianten',G('thermalSettings'))
+ fold('Leistung und Berechnungsmodell',field('hpThermal'),field('hpP'),field('heatModel'),field('jaz'))
+ fold('Vertrag, Betriebskosten und Laufzeit',field('grund').parentElement)
+ const pairs=[...G('wirt').querySelectorAll('.pricePair')]
+ fold('Material und Einbau anpassen',...pairs)
+ const own=field('grant0').parentElement
+ fold('Eigene Zuschüsse und Voraussetzungen',own.previousElementSibling.previousElementSibling,own.previousElementSibling,own)
+ const prev=field('oldHeatRate').parentElement
+ fold('Bisherige Kosten im Vergleich',prev.previousElementSibling,prev)
+ fold('Heizung · Förderannahmen prüfen',G('kfwOptions').parentElement)
+ fold('Regionale Programme prüfen',G('localInfo').parentElement)
+ fold('Netzbetreiber ändern',field('nbSearch').parentElement,field('nb'))
+ addGuide(G('wirt'),'<details class="gFold"><summary>Finanzierung prüfen</summary>'+guideCheck('loan','Finanzierung berechnen')+guideNum('equity','Eigenkapital (€)',5000)+guideNum('interest','Sollzins pro Jahr (%)',4,0,50)+guideNum('loanTerm','Laufzeit (Jahre)',10,1,50)+'<div id="loanNote"></div></details>')
+ addGuide(G('netz').querySelector('.ch'),guideCheck('separateMeter','Separater Zähler vorhanden oder eingeplant')+guideCheck('smartMeter','Intelligentes Messsystem vorhanden oder eingeplant')+'<div id="moduleGuide"></div>','afterend')
+ addGuide(G('tarife').querySelector('.ch'),'<p id="moduleState"></p><div id="rateGuide"></div>','afterend')
+ addGuide(G('hems').querySelector('.ch'),'<p id="controlsGuide"></p>','afterend')
+ addGuide(G('form'),'<details id="livePlan" class="gFold"><summary>Deine Planung</summary><div id="liveValues" aria-live="polite"></div></details>','afterend')
+ G('livePlan').open=matchMedia('(min-width:1100px)').matches
+ const bar=G('nextStep').parentElement
+ bar.classList.add('stepBar')
+ G('standort').append(G('demo'),G('reset'))
+ for(const h of G('wirt').querySelectorAll('h3'))if(['Eigene Zuschüsse','Vergleich vor der Investition'].includes(h.textContent))h.hidden=true
+ setupRoofTools()
+ setupHeat()
+ setupWeek()
+}
+function changeValue(id,value){
+ const e=G(id)
+ if(e.type==='checkbox')e.checked=value
+ else e.value=value
+ for(const type of ['input','change'])e.dispatchEvent(new Event(type,{bubbles:true}))
+}
+function mode(expert){
+ G('expertView').value=+expert
+ for(const d of G('form').querySelectorAll('details.gFold'))d.open=expert
+ for(const id of ['simpleMode','expertMode'])G(id).setAttribute('aria-pressed',String((id==='expertMode')===expert))
+}
+function included(k){
+ if(k==='pv'||k==='speicher')return !G(k==='pv'?'skipPV':'skipBat').checked
+ if(k==='wp'||k==='wb')return G(k==='wp'?'hasHp':'hasWb').checked
+ return !G('scope_'+k)||G('scope_'+k).value==='1'
+}
+function selectScope(k,on){
+ if(k==='pv'||k==='speicher'){
+  const id=k==='pv'?'kwp':'cap'
+  if(!on)G('prior_'+id).value=G(id).value
+  changeValue(id,on?G('prior_'+id).value||S[id]:0)
+  G(k==='pv'?'skipPV':'skipBat').checked=!on
+ }else if(k==='wp'||k==='wb'){
+  if(!on&&G(k==='wp'?'hpStat':'wallStatus').value==='Vorhanden')return toast('Bestand bleibt aktiv. Ändere bei Bedarf zuerst den Status.')
+  changeValue(k==='wp'?'hasHp':'hasWb',on)
+ }else{
+  G('scope_'+k).value=+on
+  if(k==='hems')changeValue('investHems',on)
+  if(!on){
+   if(k==='hems')changeValue('useHems',false)
+   if(k==='netz')changeValue('m14',G('m14').options[0].value)
+   if(k==='tarife')for(const id of ['dyn','variable'])if(G(id).checked)changeValue(id,false)
+  }
+ }
+ guideStep(false)
+}
+function nextModule(dir){
+ for(let i=step+dir;i>=0&&i<modules.length;i+=dir)if(included(modules[i].id))return modules[i]
+ return null
+}
+function advance(dir){
+ if(dir>0)visitedSteps.add(modules[step].id)
+ location.hash=nextModule(dir)?.id||'intro'
+}
+function restoreGuide(){
+ G('geoConsent').checked=false
+ G('places').replaceChildren()
+ G('aerial').value=''
+ G('aerial').dispatchEvent(new Event('projectChanged',{bubbles:true}))
+ mode(G('expertView').value==='1')
+ G('centPrice').value=+(nv('preis')*100).toFixed(6)
+ field('centPrice').classList.remove('bad');G('priceNote').textContent=''
+ visitedSteps.clear()
+ renderWeek()
+ refreshGuide()
+}
+function guideStep(result){
+ for(const id of ['guideMode','livePlan'])G(id).hidden=result
+ G('nextStep').parentElement.classList.toggle('finished',result)
+ const flow=modules.filter((m,i)=>included(m.id)||i===step)
+ const at=flow.indexOf(modules[step])+1
+ if(!result){
+  G('stepLabel').textContent='SCHRITT '+at+' VON '+flow.length
+  G('status').textContent='Schritt '+at+' von '+flow.length
+  G('progressFill').style.width=100*at/flow.length+'%'
+ }
+ G('prevStep').textContent=result?'← Eingaben bearbeiten':step?'← Zurück':'← Startseite'
+ refreshGuide()
+ if(!result)queuePreview()
+ if(!result&&step===0)G('nextStep').textContent='Weiter · Gebäude →'
+}
+function setupPlaces(){
+ let time,request
+ const address=G('addr'),box=G('places')
+ function search(){
+  clearTimeout(time);request?.abort();box.replaceChildren()
+  const q=address.value.trim()
+  if(q.length<3)return
+  const add=(name,lat,lon)=>{
+   const b=document.createElement('button')
+   b.type='button';b.className='btn';b.textContent=name
+   b.onclick=()=>{request?.abort();clearTimeout(time);address.value=name;choose(lat,lon,true);box.replaceChildren()}
+   box.append(b)
+  }
+  const matches=new Map()
+  for(const [w,s,e,n,id,name,state] of window.municipalAreas||[]){
+   if(!name.toLowerCase().startsWith(q.toLowerCase())||matches.has(id))continue
+   matches.set(id,true);add(name+' · '+state+' (ca.)',(s+n)/2,(w+e)/2)
+   if(matches.size===4)break
+  }
+  if(!G('geoConsent').checked)return
+  const {signal}=request=new AbortController()
+  time=setTimeout(async()=>{
+   try{
+    const response=await fetch('https://photon.komoot.io/api/?lang=de&limit=5&countrycode=DE&q='+encodeURIComponent(q),{signal,referrerPolicy:'no-referrer'})
+    if(!response.ok)throw Error()
+    const {features}=await response.json()
+    if(signal.aborted)return
+    for(const f of features){
+     const p=f.properties,[lon,lat]=f.geometry.coordinates
+     if(p.countrycode?.toUpperCase()==='DE')add([...new Set([p.street||p.name,p.housenumber,p.postcode,p.city].filter(Boolean))].join(' '),lat,lon)
+    }
+    if(!box.children.length)box.textContent='Kein Treffer. Bitte auf der Karte markieren.'
+   }catch{if(!signal.aborted)box.append('Adressdienst nicht erreichbar. Bitte Karte verwenden.')}
+  },700)
+ }
+ document.addEventListener('projectChanged',()=>{clearTimeout(time);request?.abort()})
+ address.addEventListener('input',search);G('geoConsent').onchange=search
+}
+function setupRoofTools(){
+ const building=field('typ')
+ addGuide(building,'<div id="buildingChoices" class="gRow">'+Array.from(G('typ').options,(o,i)=>guideButton('homeType'+i,['⌂ ','◩ ','▦ '][i]+o.value)).join('')+'</div>','beforebegin')
+ for(const [i,o] of Array.from(G('typ').options).entries())G('homeType'+i).onclick=()=>changeValue('typ',o.value)
+ building.hidden=true
+ addGuide(G('roofs'),'<p class="hint">Ausrichtung und Neigung je Fläche prüfen. Bei Doppel- und Reihenhäusern gilt die Planung für eine Wohneinheit.</p>','beforebegin')
+ const target=G('gebaeude').querySelector('.sub')
+ addGuide(target,'<div class="gRow">'+['Satteldach','Flachdach','Pultdach','Garage / Carport'].map((l,i)=>guideButton('shape'+i,['⌂ ','▭ ','◩ ','⊞ '][i]+l)).join('')+'</div><p class="hint">Vorlagen setzen Neigung und Ausrichtung. Satteldach ergänzt eine gegenüberliegende Fläche gleicher Größe.</p><details class="gFold"><summary>Dach auf dem Luftbild einzeichnen</summary><p>Norden oben. Bildbreite in Metern aus dem Maßstab bestimmen. Eckpunkte einer Dachseite antippen. Das Bild bleibt auf diesem Gerät und wird nicht gespeichert.</p><input type="file" accept="image/png,image/jpeg,image/webp" id="aerial" data-transient>'+guideNum('imageMeters','Bildbreite (m)',50,1,10000)+guideNum('blocked','Sperrflächen auf dem Dach (m²)',0,0,400)+'<canvas id="roofDraw" width="800" height="420" hidden></canvas><label>Ziel <select data-transient id="roofTarget"></select></label><p id="drawArea"></p>'+guideButton('undoPoint','Punkt entfernen')+guideButton('takeArea','Fläche übernehmen')+'</details>','beforebegin')
+ for(let i=0;i<4;i++)G('shape'+i).onclick=()=>{
+  if(i===3){if($$('.roof').length>=4)return toast('Maximal vier Flächen');G('addRoof').click();changeValue('rn'+roofN,0);G('rf'+roofN).focus();return}
+  changeValue('rn1',[35,0,15][i])
+  if(!i&&$$('.roof').length===1){
+   addRoof()
+   for(const k of ['rf','ru','rn'])changeValue(k+roofN,G(k+'1').value)
+   changeValue('rd'+roofN,DIR[(G('rd1').selectedIndex+4)%8])
+  }
+ }
+ const canvas=G('roofDraw'),ctx=canvas.getContext('2d')
+ let image,points=[],area=0
+ addGuide(G('aerial'),'<div id="aerialPanel"><p>Alternativ ein amtliches Luftbild am markierten Standort laden. Die Koordinaten gehen dabei an den ausgewählten Kartendienst.</p><select id="aerialSource" data-transient aria-label="Luftbilddienst"><option>Bayern · DOP40</option><option>NRW · DOP</option><option>Eigener WMS</option></select><div id="ownMap" hidden><label>HTTPS-Adresse <input type="url" id="wmsUrl" data-transient></label><label>Ebene EPSG 3857 <input id="wmsLayer" data-transient></label></div>'+guideButton('getImage','Luftbild laden')+'<p class="hint" id="imageCredit" role="status"></p></div><p>Eigenes Bild vom Gerät</p>','beforebegin')
+ G('aerialSource').onchange=()=>G('ownMap').hidden=G('aerialSource').selectedIndex!==2
+ let requestId=0
+ G('getImage').onclick=()=>{
+  const selected=G('aerialSource').selectedIndex
+  const [url,layer,credit]=[
+   ['https://geoservices.bayern.de/od/wms/dop/v1/dop40','by_dop40c','© Bayerische Vermessungsverwaltung · <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> · Ausschnitt mit eigener Markierung'],
+   ['https://www.wms.nrw.de/geobasis/wms_nw_dop','nw_dop_rgb','© Land NRW · Geobasis NRW · <a href="https://www.govdata.de/dl-de/zero-2-0">dl-de/zero-2-0</a>'],
+   [G('wmsUrl').value,G('wmsLayer').value,'Eigener Kartendienst']
+  ][selected]
+  let src
+  try{src=new URL(url);if(src.protocol!=='https:'||!layer||src.username||src.password)throw Error()}catch{return toast('HTTPS-Adresse und Ebene prüfen.')}
+  const rad=Math.PI/180,lat=nv('lat')*rad,R=6378137
+  const x=R*nv('lng')*rad,y=R*Math.log(Math.tan(Math.PI/4+lat/2)),half=nv('imageMeters')/2/Math.cos(lat)
+  const params={service:'WMS',request:'GetMap',version:'1.1.1',srs:'EPSG:3857',layers:layer,styles:'',width:800,height:800,format:'image/jpeg',bbox:[x-half,y-half,x+half,y+half].join(',')}
+  for(const [k,v] of Object.entries(params))src.searchParams.set(k,v)
+  const ticket=++requestId,picture=new Image()
+  picture.referrerPolicy='no-referrer'
+  G('imageCredit').textContent='Bild wird geladen …'
+  picture.onload=()=>{
+   if(ticket!==requestId)return
+   image=picture;points=[];canvas.hidden=false;canvas.height=800;draw()
+   G('imageCredit').innerHTML=credit+' · Bildbreite geändert? Bitte erneut laden.'
+  }
+  picture.onerror=()=>{if(ticket===requestId)G('imageCredit').textContent='Luftbild nicht verfügbar. Dienst und Standort prüfen oder eigenes Bild laden.'}
+  picture.src=src.href
+ }
+ G('imageMeters').addEventListener('input',()=>{
+  if(image instanceof Image){image=null;points=[];canvas.hidden=true;G('takeArea').disabled=true;G('imageCredit').textContent='Bitte Luftbild erneut laden.'}
+ })
+ G('aerial').addEventListener('projectChanged',()=>{
+  requestId++;image=null;points=[];canvas.hidden=true;G('takeArea').disabled=true;G('imageCredit').textContent=''
+ })
+ G('form').addEventListener('input',e=>{
+  if(['lat','lng'].includes(e.target.id)){
+   requestId++;image=null;points=[];canvas.hidden=true;G('takeArea').disabled=true;G('imageCredit').textContent=''
+  }
+ })
+
+ function targets(){
+  const previous=G('roofTarget').value
+  G('roofTarget').innerHTML=$$('.roof').map(r=>'<option value="'+r.dataset.roof+'">Dachfläche '+r.dataset.roof+'</option>').join('')
+  if(G('rn'+previous))G('roofTarget').value=previous
+  draw()
+ }
+ function draw(){
+  if(!image)return
+  ctx.drawImage(image,0,0,canvas.width,canvas.height)
+  let sum=0
+  ctx.beginPath()
+  points.forEach(([x,y],i)=>{
+   const [u,v]=points[(i+1)%points.length]
+   sum+=x*v-u*y
+   ctx.lineTo(x,y)
+  })
+  ctx.closePath();ctx.fillStyle='#beff6444';ctx.fill();ctx.strokeStyle='#bfff68';ctx.lineWidth=4;ctx.stroke()
+  const pitch=nv('rn'+G('roofTarget').value)
+  area=Math.abs(sum)/2*(nv('imageMeters')/canvas.width)**2/Math.cos(pitch*Math.PI/180)
+  const usable=area-nv('blocked')
+  const scale=canvas.width/nv('imageMeters')
+  let modules=0
+  if(points.length>=3&&scale>1&&Number.isFinite(scale)&&pitch<89){
+   const dx=1.1*scale,dy=1.82*scale*Math.cos(pitch*Math.PI/180)
+   const left=Math.min(...points.map(p=>p[0])),top=Math.min(...points.map(p=>p[1]))
+   ctx.fillStyle='#135489bb'
+   for(let x=left;x<canvas.width&&modules<200;x+=dx)for(let y=top;y<canvas.height&&modules<200;y+=dy){
+    if(![[x,y],[x+dx,y],[x,y+dy],[x+dx,y+dy]].every(([a,b])=>ctx.isPointInPath(a,b)))continue
+    if(modules>=Math.floor(usable/2))break
+    ctx.fillRect(x+1,y+1,dx-2,dy-2);modules++
+   }
+  }
+  G('takeArea').disabled=!(area>=10&&area<=400&&usable>=5&&usable<=area&&pitch>=0&&pitch<90&&nv('imageMeters')>0)
+  G('drawArea').textContent=G('takeArea').disabled?'Mindestens drei Punkte, 10–400 m² Dachfläche und 5 m² nutzbare Fläche erforderlich.':hNum(area)+' m² bei '+pitch+'° · '+hNum(usable)+' m² nutzbar · ca. '+modules+' Module im vereinfachten, nordorientierten Raster (keine Montageplanung).'
+ }
+ G('takeArea').disabled=true
+ G('aerial').onchange=async e=>{
+  if(!e.target.files[0])return
+  try{
+   requestId++;G('imageCredit').textContent='Eigener Bildausschnitt';image=await createImageBitmap(e.target.files[0]);points=[]
+   canvas.height=Math.round(800*image.height/image.width);canvas.hidden=false;draw()
+  }catch{toast('Bild konnte nicht geöffnet werden.')}
+ }
+ canvas.onclick=e=>{const r=canvas.getBoundingClientRect();points.push([(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*canvas.height/r.height]);draw()}
+ G('undoPoint').onclick=()=>{points.pop();draw()}
+ G('takeArea').onclick=()=>{
+  const n=G('roofTarget').value
+  changeValue('rf'+n,Math.round(area));changeValue('ru'+n,Math.floor(area-nv('blocked')))
+ }
+ G('gebaeude').addEventListener('input',draw)
+ new MutationObserver(targets).observe(G('roofs'),{childList:true})
+ targets()
+}
+function setupHeat(){
+ addGuide(field('heat'),'<details class="gFold"><summary>Wärmebedarf schätzen</summary><a href="#datenimport">Heizkostenabrechnung importieren →</a><p class="hint">Grobe Annahmen inkl. Warmwasser. Verbrauchswerte aus Abrechnung oder Energieausweis haben Vorrang.</p><label>Grundlage <select id="heatBasis" data-guide><option>Gebäude</option><option>Gas (kWh)</option><option>Öl (Liter)</option><option>Energieausweis (kWh/m²)</option></select></label>'+guideNum('fuel','Verbrauch bzw. Kennwert',0)+guideNum('util','Nutzungsgrad für Gas / Öl (%)',85,1,100)+guideButton('heatEstimate','Schätzung übernehmen')+'</details>','afterend')
+ G('heatEstimate').onclick=()=>{
+  const y=nv('baujahr'),area=nv('wohn'),fuel=nv('fuel')
+  const space=[y<1980?170:y<2000?115:y<2010?80:50,180,110,65,35][G('zustand').selectedIndex]
+  const heat=Math.round([area*space+nv('pers')*600,fuel*nv('util')/100,fuel*10*nv('util')/100,area*fuel][G('heatBasis').selectedIndex])
+  if(heat<rules.heat.min||heat>rules.heat.max)return toast('Wärmebedarf außerhalb des Eingabebereichs. Bitte Angaben prüfen.')
+  changeValue('heat',heat);markSource('heat','Schätzung')
+ }
+ addGuide(G('hpBox'),'<div id="heatOut"></div><div id="curveGuide"></div>')
+}
+function readWeek(){
+ try{return JSON.parse($('#weekPlan')?.value||'[]')}catch{return []}
+}
+function renderWeek(){
+ const week=readWeek()
+ const days=['Mo','Di','Mi','Do','Fr','Sa','So']
+ const base=[G('departure').selectedIndex,G('arrival').selectedIndex]
+ const options=hour=>driveHours.map((h,i)=>'<option '+(hour===i?'selected':'')+'>'+h+'</option>').join('')
+ G('weekGrid').innerHTML=Array.from({length:Math.min(4,nv('nev'))},(_,i)=>'<strong>Auto '+(i+1)+'</strong>'+days.map((d,j)=>{
+  const [a,b]=week[i]?.[j]||base
+  return '<div class="weekRow">'+d+[a,b].map((h,k)=>'<select aria-label="Auto '+(i+1)+' '+d+(k?' Rückkehr':' Abfahrt')+'" data-slot="'+[i,j,k].join(',')+'">'+options(h)+'</select>').join('')+'<span>'+driveHours.map((_,h)=>'<i class="'+((h-a+24)%24<(b-a+24)%24?'out':'in')+'"></i>').join('')+'</span></div>'
+ }).join('')).join('')
+}
+function setupWeek(){
+ addGuide(G('driveNote'),'<details class="gFold"><summary>Fahrprofile je Wochentag und Auto</summary><div class="gRow">'+['Pendeln','Homeoffice','Schicht','Zweitwagen','Täglich gleich'].map((v,i)=>guideButton('trip'+i,v)).join('')+'</div><p>Abfahrt und Rückkehr · Grün bedeutet zu Hause. Gleiche Zeiten stehen für ganztägige Verfügbarkeit. Kilometer und Verbrauch gelten pro Fahrzeug. Die 3D-Ansicht zeigt Auto 1. V2H vergleicht bei verschiedenen Zeiten eine gemeinsame Flotte mit dem Profil von Auto 1.</p><div id="weekGrid"></div></details>','afterend')
+ addGuide(field('carMin'),guideNum('rangeMin','Reserve alternativ in km',0,0,1500)+guideButton('rangeApply','In Ladestand umrechnen'),'afterend')
+ G('rangeApply').onclick=()=>{
+  const pct=Math.ceil(nv('rangeMin')*nv('evc')/nv('carKwh'))
+  if(pct>100||!Number.isFinite(pct))return toast('Reichweite übersteigt die Akkukapazität.')
+  changeValue('carMin',pct)
+ }
+ for(let i=0;i<5;i++)G('trip'+i).onclick=()=>{
+  const week=Array.from({length:Math.min(4,nv('nev'))},()=>Array.from({length:7},(_,d)=>[[7,18],[0,0],d%2?[14,22]:[6,14],[10,12]][i]))
+  changeValue('weekPlan',i===4?'':JSON.stringify(week));renderWeek()
+ }
+ G('weekGrid').onchange=e=>{
+  const [i,j,k]=e.target.dataset.slot.split(',').map(Number),week=readWeek()
+  week[i]??=[];week[i][j]??=[G('departure').selectedIndex,G('arrival').selectedIndex]
+  week[i][j][k]=e.target.selectedIndex;changeValue('weekPlan',JSON.stringify(week));renderWeek()
+ }
+}
+setupGuide()
+function sourceMap(){
+ try{return JSON.parse(G('sources').value)}catch{return {}}
+}
+function markSource(id,origin){
+ const map=sourceMap();map[id]=origin;G('sources').value=JSON.stringify(map)
+}
+function loanInfo(net,gain){
+ if(!G('loan').checked)return ''
+ const principal=Math.max(0,net-nv('equity')),r=nv('interest')/1200,n=Math.round(nv('loanTerm')*12)
+ if(n<=0)return 'Laufzeit prüfen'
+ const payment=principal*(r?r/(1-(1+r)**-n):1/n)
+ return '<p>Annuität ohne Gebühren · Kredit '+eur(principal)+' · Rate '+hMoney(payment)+'/Monat'+(gain==null?'':' · Ersparnis abzüglich Rate im ersten Jahr '+hMoney(gain/12-payment)+'/Monat')+'</p>'
+}
+function guideCosts(){
+ const wall=G('hasWb').checked&&G('wallStatus').selectedIndex===1,pump=G('hasHp').checked&&G('hpStat').selectedIndex===1
+ const grants=regionalFunding({k:nv('kwp'),c:nv('cap'),wall}).grants.concat(pump?pumpFunding().amount:0)
+ let gross=0,net=0
+ const rows=[['PV',nv('kwp'),'cPv','installPV'],['Speicher',nv('cap'),'cBat','installBat'],['Wallbox',+wall,'priceWall','installWall'],['Heizung',+pump,'pricePump','installPump']].map(([label,count,m,w],i)=>{
+  const hardware=count*nv(m),install=count*nv(w),total=hardware+install
+  gross+=total;net+=Math.max(0,total-(grants[i]||0))
+  return '<tr><td>'+label+'</td><td>'+eur(hardware)+'</td><td>'+eur(install)+'</td><td>'+eur(total)+'</td></tr>'
+ })
+ const note='<p>Vorläufig ohne HEMS · Zuschüsse '+eur(gross-net)+' · Eigenanteil <b>'+eur(net)+'</b>'+(G('noLimit').checked?'':' · '+(net>nv('investLimit')?'Über Budget ':'Restbudget ')+eur(Math.abs(net-nv('investLimit'))))+'</p>'
+ G('costBrief').innerHTML='<div class="tableWrap"><table class="tb"><tr><th>Neu</th><th>Material</th><th>Einbau</th><th>Gesamt</th></tr>'+rows.join('')+'</table></div>'+note
+ G('loanNote').innerHTML=loanInfo(net)
+ return note
+}
+function refreshGuide(){
+ for(const k in guideSections)G('plan_'+k).setAttribute('aria-pressed',String(included(k)))
+ for(const [i,a] of $$('#nav a').entries()){
+  const id=modules[i].id
+  const flag=G(id).querySelector('.bad')||id==='pv'&&!checkRoof()?'!':visitedSteps.has(id)?'✓':!included(id)?'–':''
+  a.dataset.mark=flag
+  a.title=flag==='!'?'Eingabe prüfen':flag==='✓'?'Geprüft':flag?'Optional':'Offen'
+ }
+ field('investLimit').hidden=G('noLimit').checked
+ G('deductBox').hidden=!G('includesExtra').checked
+ checkRoof()
+ for(const [i,o] of Array.from(G('typ').options).entries())G('homeType'+i).setAttribute('aria-pressed',String(o.selected))
+ const openLoads=G('loadGuide').querySelector('details')?.open
+ const loads=loadBreakdown()
+ G('loadGuide').innerHTML='<p>Summe Haushalt · '+n0(loads.total)+' kWh'+(loads.manual?' · Änderung zur Basis '+n0(loads.total-nv('kwh'))+' kWh':'')+'</p>'+(loads.total/Math.max(1,nv('pers'))>2500||loads.total/Math.max(1,nv('pers'))<450?'<p class="warn">Verbrauch pro Person auffällig. Sind Heizung oder Auto enthalten?</p>':'')+'<details><summary>Verteilung auf Geräte</summary>'+appliances.map(([id,label])=>'<p>'+label+' · '+n0(loads.items[id].annual)+' kWh</p><meter min="0" max="'+Math.max(1,loads.total)+'" value="'+loads.items[id].annual+'"></meter>').join('')+'</details>'
+ if(openLoads)G('loadGuide').querySelector('details').open=true
+ G('moduleState').textContent=G('m14').value+' · Variable Netzentgelte wechseln zur Kombination 1 + 3. Ausschalten stellt die vorherige Auswahl wieder her.'
+ const opts=window.G14?.opts
+ if(opts){
+  const valid=window.G14.has&&!missingSheet()
+  G('moduleGuide').textContent=!valid?'Anlagendaten und Preisblatt prüfen.':opts.slice(0,2).map((o,i)=>o.l+' '+eur(o.v)+(i&&!G('separateMeter').checked?' (Zähler prüfen)':'')).join(' · ')+' pro Jahr vorläufig. Alle Varianten nach der Berechnung.'
+ }
+ G('controlsGuide').textContent='Mögliche Steuerung nach Freigabe · '+[included('wp')?'Wärmepumpe':'',included('wb')?'Laden und Phasenwechsel':'',nv('cap')||G('hasBat').checked?'Speicherladung':'',G('dyn').checked?'Strompreis':''].filter(Boolean).join(' · ')+'. Einspeiseregeln unter Photovoltaik.'
+ G('liveValues').innerHTML='<p>'+hNum(nv('kwp'))+' kWp PV · '+hNum(nv('cap'))+' kWh Speicher neu</p><p>'+[included('wp')?'Wärmepumpe':'',included('wb')?'Wallbox':'',G('useHems').checked?'HEMS':''].filter(Boolean).join(' · ')+'</p>'+guideCosts()+'<div id="previewStats">Vorschau wird berechnet …</div>'
+ const map=sourceMap()
+ for(const label of $$('#form .fld')){
+  const id=label.querySelector('input,select')?.id
+  if(id)label.dataset.origin=map[id==='centPrice'?'preis':id]||''
+ }
+}
+function setupGuideEvents(){
+ const form=G('form')
+ form.addEventListener('input',e=>{
+  const id=e.target.dataset.r||e.target.id||''
+  if(id==='departure'||id==='arrival')G('weekPlan').value=''
+  if(['departure','arrival','nev'].includes(id))renderWeek()
+  if(/^(ru\d+|eta)$/.test(id)){setVal('maxkwp',roofRated());G('extraRoof').checked=false}
+  if((id==='kwp'||id==='cap')&&nv(id)>0)G(id==='kwp'?'skipPV':'skipBat').checked=false
+  if(id==='centPrice'){
+   field('centPrice').classList.toggle('bad',!check('preis'))
+   G('priceNote').textContent=field('preis').querySelector('.msg').textContent
+  }
+  if(id==='nb')G('autoNB').value=''
+  if(['lat','lng'].includes(id)){
+   locationTouched=true
+   if(readyForPlanning)queueMicrotask(autoOperator)
+  }
+  if(e.isTrusted&&id&&id!=='geoConsent'&&id!=='aerial')markSource(id==='centPrice'?'preis':id,'Eigene Angabe')
+ })
+ let pending
+ for(const event of ['input','change','click'])form.addEventListener(event,e=>{
+  if(e.target.closest('#places')||event==='click'&&!e.target.closest('button'))return
+  clearTimeout(pending)
+  pending=setTimeout(()=>{
+   if(G('form').hidden)return
+   if(e.target.dataset.del)setVal('maxkwp',roofRated())
+   refreshGuide();queuePreview()
+  },100)
+ })
+ G('addRoof').addEventListener('click',()=>setVal('maxkwp',roofRated()))
+}

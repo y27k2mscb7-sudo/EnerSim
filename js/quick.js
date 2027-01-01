@@ -34,14 +34,19 @@
   update()
  }
  const towns=new Map()
+ let entries
+ const normalize=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+ window.rebuildCities=()=>{
+ towns.clear()
  for(const area of window.municipalAreas||[]){
   const [w,s,e,n,id,name,state]=area
   const key=name+' · '+state+' · '+id
   const prior=towns.get(key)
   if(!prior||(e-w)*(n-s)>(prior[2]-prior[0])*(prior[3]-prior[1]))towns.set(key,area)
  }
- const normalize=s=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- const entries=[...towns].map(([key,area])=>({key,area,search:normalize(area[5])}))
+ entries=[...towns].map(([key,area])=>({key,area,search:normalize(area[5])}))
+ }
+ rebuildCities()
  city.oninput=()=>{
   city.setCustomValidity('')
   const q=normalize(city.value)

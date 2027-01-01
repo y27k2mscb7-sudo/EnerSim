@@ -215,10 +215,11 @@
 <div class='card cc'><h3>PV und Speicher · Vergleich ohne Budgetgrenze</h3><div id='cO'></div></div><section class="card cc" id="projectResult"></section><div class="cta"><a id="openPDF" hidden target="_blank" rel="noopener" style="color:var(--g)">PDF öffnen</a><button type="button" class="btn p" id="pdf">PDF-Bericht herunterladen</button></div>
 </section>
 </main>
-<footer>@LINKS@<p>Energy Simulation Tool · Orientierungsrechnung mit regionalem Wetterprofil · Kein Angebot und keine Energieberatung. Alle Eingaben bleiben lokal in deinem Browser.</p></footer>
+<footer>@LINKS@<p>Energy Simulation Tool · Orientierungsrechnung mit regionalem Wetterprofil · Kein Angebot und keine Energieberatung. Berechnung im Browser. Externe Adresssuche nur mit deiner Zustimmung.</p></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <div id="report"></div>
+<script src="js/first-step.js"></script>
 <script src="js/scene-loader.js"></script>
 <script src="data/germany.js"></script>
 <script src="data/prices-2025.js"></script>
@@ -227,7 +228,7 @@
 <script src="js/form.js?v=bidi-1"></script>
 <script src="js/inputs.js"></script>
 <script src="data/weather-2025.js"></script>
-<script src="data/conditions-2025.js"></script>
+
 <script src="js/conditions.js"></script>
 <script src="js/weather.js"></script>
 <script src="js/location.js"></script>
@@ -245,9 +246,12 @@
 <script src="js/advisor.js?v=transfer-1"></script>
 <script src="js/charge-chart.js?v=tariff-axis-1"></script>
 <script src="js/results.js?v=charge-1"></script>
+<link rel="stylesheet" href="css/guide.css">
+<script src="js/guide.js"></script>
 <script src="js/storage.js?v=pages-1"></script>
 <script src="js/house.js?v=pages-1"></script>
 <script src="js/report.js?v=bidi-1"></script>
+<script src="js/planner.js"></script>
 <script src="js/app.js?v=pages-1"></script>
 <script src="js/quick.js?v=transfer-1"></script>
 <script src="js/offers.js?v=pages-1"></script>

@@ -175,6 +175,7 @@
    if(old&&!confirm('„'+name+'“ aktualisieren? '+(old.series?(saved?'Die gespeicherten Messreihen werden ersetzt. ':'Die gespeicherten Messreihen werden entfernt. '):'')+'Für eine Variante einen neuen Namen eingeben.')){status.textContent='';return}
    if(invalidFields($('#form'))){dialog.close();return}
    run()
+   if(location.hash==='#ergebnis'){showInsights(snapshot);renderScene(snapshot)}
    const p={name,time:Date.now(),inputs:captureInputs(),values:metrics()}
    if(saved){
     p.seriesLabel=window.projectMeasurements.label()

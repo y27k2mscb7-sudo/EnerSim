@@ -26,7 +26,9 @@ function operatorMatches(lat,lng){
 ;(()=>{
  const field=$('#nb'),suggestions=$('#nbSuggestions'),search=$('#nbSearch'),list=$('#nbList')
  const normalize=s=>s.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
- const entries=(window.gridOperators?.names||[]).map(([name,place])=>({name,key:normalize(name+' '+place)})).sort((a,b)=>a.name.localeCompare(b.name,'de'))
+ const readEntries=()=>(window.gridOperators?.names||[]).map(([name,place])=>({name,key:normalize(name+' '+place)})).sort((a,b)=>a.name.localeCompare(b.name,'de'))
+ let entries=readEntries()
+ window.refreshOperators=()=>{entries=readEntries();filter();refresh()}
  function filter(){
   const parts=normalize(search.value).split(/\s+/)
   const rows=entries.filter(row=>parts.every(word=>row.key.includes(word)))

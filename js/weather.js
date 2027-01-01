@@ -32,7 +32,7 @@ function applyWeather(roofs,area,annual){
  }
  tot.weather=measured?'DWD · Messdaten 2025':'Synthetisches Wetter'
  $('#weatherBadge').textContent=tot.weather
- $('#weatherInfo').textContent=measured?describeWeather(sites)+'. Temperatur und Strahlung sind räumlich gewichtet. Die Wärmepumpe folgt der Außentemperatur bei festem Jahresbedarf und vorgegebener JAZ.':'Keine nutzbaren Messdaten. Ersatzweise wird mit synthetischem Wetter gerechnet.'
+ $('#weatherInfo').textContent=measured?describeWeather(sites)+'. Temperatur und Strahlung sind räumlich gewichtet. Das gewählte Heizmodell bestimmt das Lastprofil der Wärmepumpe.':'Keine nutzbaren Messdaten. Ersatzweise wird mit synthetischem Wetter gerechnet.'
 }
 function stationProfiles(sites,roofs,area,annual){
  const temperatures=new Float32Array(H),ghi=new Float32Array(H),dhi=new Float32Array(H)

@@ -1,6 +1,6 @@
 $('#dayS').addEventListener('input',drawDay);
 /* Speichern, Demo, Zurücksetzen */
-const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]').filter(e=>!['nbSearch','nbList'].includes(e.id));
+const SK='enersim.v1',FE=()=>$$('#form input[id],#form select[id]').filter(e=>!e.hasAttribute('data-transient')&&!['nbSearch','nbList'].includes(e.id));
 let signedIn=false
 function captureInputs(){const o={priceVersion:3,chargeChoice:$('#chg .chip[aria-pressed=true]')?.textContent};FE().forEach(e=>o[e.id]=e.type=='checkbox'?e.checked:e.value);return o}
 function save(){if(signedIn||demoScene)return;try{localStorage.setItem(SK,JSON.stringify(captureInputs()))}catch(e){}}
@@ -21,6 +21,7 @@ function load(){try{const draft=localStorage.getItem(SK);if(draft)restoreInputs(
 function restoreInputs(input){
 window.clearMeasurements?.()
 const o={...input}
+for(const field of $$('#form [data-guide]'))if(!(field.id in o))o[field.id]=blankProject[field.id]
 const roofs=Object.keys(o).filter(k=>/^rf[1-9]\d*$/.test(k)).map(k=>Number(k.slice(2)))
 if(roofs.length){
  $$('.roof').slice(1).forEach(el=>el.remove())
@@ -55,10 +56,10 @@ previousModule=$('#m14').selectedIndex===3?1:$('#m14').selectedIndex
 $$('#chg .chip').find(b=>b.textContent===o.chargeChoice)?.click()
 $$('[data-r]').forEach(r=>{const e=$('#'+r.dataset.r);if(e)r.value=e.value})
 $('#cap').dispatchEvent(new Event('input',{bubbles:true}))
- refreshFunding();syncThermal();syncBidi();syncHems();displayLoads();pin();calc14a()
+ restoreGuide();refreshFunding();syncThermal();syncBidi();syncHems();displayLoads();pin();calc14a()
 }
-const DEMO={lat:49.0134,lng:12.1016,wohn:160,rf1:100,ru1:75,kwh:4500,preis:0.32,kwp:12,cap:10,heat:14000,jaz:3.5,hpP:6,nev:1,km:15000,evc:20};
-$('#demo').onclick=()=>{window.clearMeasurements?.();$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
+const DEMO={lat:49.0134,lng:12.1016,wohn:160,rf1:100,ru1:75,maxkwp:15.75,kwh:4500,preis:0.32,kwp:12,cap:10,heat:14000,jaz:3.5,hpP:6,nev:1,km:15000,evc:20};
+$('#demo').onclick=()=>{restoreInputs(blankProject);$('#useHems').checked=false;syncHems();$('#manualLoads').checked=false;Object.entries(DEMO).forEach(([k,v])=>setVal(k,v));['hasHp','hasWb'].forEach(i=>{$('#'+i).checked=true;$('#'+i).dispatchEvent(new Event('change',{bubbles:true}))});$('#cap').dispatchEvent(new Event('input',{bubbles:true}));displayLoads();setVal('maxkwp',roofRated());restoreGuide();pin();calc14a();save();toast('Demoprojekt geladen (Beispieldaten, bearbeitbar).')};
 initSheets()
 $('#heatModel').addEventListener('change',syncThermal)
 $('#emitter').addEventListener('change',()=>{
@@ -69,6 +70,7 @@ $('#emitter').addEventListener('change',()=>{
 })
 for(const id of ['bidi','futureGrid'])$('#'+id).addEventListener('change',syncBidi)
 const blankProject=captureInputs()
+setupGuideEvents()
 $('#reset').onclick=()=>{if(signedIn){if(confirm('Aktuelle Eingaben zurücksetzen? Gespeicherte Projekte bleiben erhalten.'))restoreInputs(blankProject);return}try{localStorage.removeItem(SK)}catch(e){}location.reload()};
 let tm;const sched=e=>{if(!e.target.closest('#form'))return;clearTimeout(tm);tm=setTimeout(()=>{save()},250)};
 document.addEventListener('input',sched);document.addEventListener('change',sched);document.addEventListener('click',sched);

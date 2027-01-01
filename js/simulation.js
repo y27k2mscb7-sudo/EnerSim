@@ -7,7 +7,7 @@ function wantsReserve(){
 }
 // Stored energy required for upcoming surplus before local midnight.
 // Grid purchases are never used to charge the battery.
-function forecastRoom(o,limit,cp,P,E,zero){
+function forecastRoom(o,limit,cp,P,E,zero,D=P){
  const reserve=new Float64Array(H)
  let room=0
  for(let i=H-1;i>=0;i--){
@@ -17,7 +17,7 @@ function forecastRoom(o,limit,cp,P,E,zero){
  const excess=o.kwp*pk[i]-load
  const priority=Math.min(P,Math.max(0,excess-(zero&&spot2025[i]<0?0:Math.min(limit,o.plan?.reserveExport?o.plan.limits[i]:Infinity))))
  reserve[i]=room
- room=Math.max(0,Math.min(cp,room+priority*E-Math.min(P,Math.max(0,-excess))/E))
+ room=Math.max(0,Math.min(cp,room+priority*E-Math.min(D,Math.max(0,-excess))/E))
  }
  return reserve
 }
@@ -54,10 +54,10 @@ function showSolar(sys,before,bill,fit,ser){
 }
 
 function importsLimit(plan,i,power){return plan.imports[i]?plan.cellLpc?Math.min(power,plan.maxIn):0:power}
-function sim(o,s){const E=Math.sqrt(nv('bEta')/100),cp=o.cap*nv('dod')/100,P=nv('bP');let so=0,mains=0;const r={gridCharge:0,gridDis:0,pv:0,L:0,dir:0,dis:0,charge:0,feed:0,paid:0,free:0,cut:0,grid:0,spot:0,network:0};
+function sim(o,s){const E=Math.sqrt(nv('bEta')/100),cp=o.cap*nv('dod')/100,P=nv('bP'),D=nv('dischargePower')||P;let so=0,mains=0;const r={gridCharge:0,gridDis:0,pv:0,L:0,dir:0,dis:0,charge:0,feed:0,paid:0,free:0,cut:0,grid:0,spot:0,network:0};
  const rules=solarSettings(),fixedLimit=rules.limit ? .6*o.kwp : Infinity
  const plan=o.plan,buy=plan?.buy,delay=plan?.delay||o.delay
- const room=(delay||plan?.reserveExport)?forecastRoom(o,delay?fixedLimit:Infinity,cp,P,E,delay&&rules.zero):null
+ const room=(delay||plan?.reserveExport)?forecastRoom(o,delay?fixedLimit:Infinity,cp,P,E,delay&&rules.zero,D):null
  const pending=buy?new Float64Array(H):null
  for(let i=0;i<H;i++){const j=i+(i>=2114&&i<7154?1:0),p=o.kwp*pk[i],l=householdAt(i)+(o.plan?o.plan.heat[i]+o.plan.car[i]:(o.wp?wp[i]:0)+(o.ev?ev[j]:0)),d=Math.min(l,p);let sp=p-d,df=l-d,u=0,c=0;
   const noPay=rules.zero&&spot2025[i]<0,limit=Math.min(fixedLimit,plan?.limits?.[i]??Infinity)
@@ -65,10 +65,10 @@ function sim(o,s){const E=Math.sqrt(nv('bEta')/100),cp=o.cap*nv('dod')/100,P=nv(
   if(cp>0){
   const space=Math.max(0,(cp-so-mains)/E),mustStore=noPay?sp:Math.max(0,sp-limit)
   const permitted=room?Math.max(mustStore,space-room[i]/E):space
-  c=Math.min(sp,P,space,permitted);so+=c*E;sp-=c;u=Math.min(df,P,so*E);so-=u/E;df-=u
+  c=Math.min(sp,P,space,permitted);so+=c*E;sp-=c;u=Math.min(df,D,so*E);so-=u/E;df-=u
   if(buy){
    // Buy only for identified demand before the next PV surplus. No resale.
-   fromGrid=Math.max(0,Math.min(df,P-u,mains*E,pending[i]))
+   fromGrid=Math.max(0,Math.min(df,D-u,mains*E,pending[i]))
    df-=fromGrid;mains=Math.max(0,mains-fromGrid/E)
    if(!u&&!c&&!fromGrid&&!sp&&so<1e-8&&mains<1e-8){
     let budget=Math.min(space,importsLimit(plan,i,P))
@@ -77,7 +77,7 @@ function sim(o,s){const E=Math.sqrt(nv('bEta')/100),cp=o.cap*nv('dod')/100,P=nv(
      const demand=householdAt(k)+plan.heat[k]+plan.car[k]-o.kwp*pk[k]
      if(demand<0)break
      if(buy[k]>Math.max(0,buy[i]/(E*E))+.00001){
-      const delivered=Math.min(budget*E*E,demand,P)
+      const delivered=Math.min(budget*E*E,demand,D)
       pending[k]=delivered;budget-=delivered/(E*E);purchased+=delivered/(E*E)
      }
     }

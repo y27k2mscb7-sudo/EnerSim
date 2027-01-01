@@ -116,5 +116,10 @@ for slug,(entry,title,desc) in {**tools,'legacy':('intro','Energierechner','Plan
     content=re.sub(r'((?:src|href)=")((?:css|js|data|vendor)/)',lambda m:m[1]+root+m[2],content)
     content=re.sub(r'data-tool id="(\w+)"',lambda m:m[0]+(' hidden' if m[1]!=entry else ''),content)
     if slug=='legacy':content=content.replace('</head>','<script src="js/legacy-app.js"></script></head>')
+    if slug=='rechner':
+        content=content.replace('data/germany.js','data/overview.js')
+        for name in ['operators','municipalities','price-sheets','weather-2025']:
+            content=content.replace(f'<script src="../data/{name}.js"></script>','')
+    content=re.sub(r'((?:src|href)="(?:\.\.?/)(?:js|css)/[\w.-]+)(?:\?[^"]*)?"',r'\1?v=guided-1"',content)
     emit(slug,content)
 Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+url+'</loc></url>\n' for url in urls)+'</urlset>\n')

@@ -41,7 +41,7 @@ function syncBidi(){
 }
 // One model day per local date. Use the first 02:00 in October and 03:00
 // for a missing 02:00 in March. Rotate the year to start at a departure.
-function carSchedule(hours,departure,arrival,windowHours){
+function carSchedule(hours,departure,arrival,windowHours,week){
  const days=[]
  hours.forEach((h,i)=>{if(!h)days.push(i)})
  const at=(d,h)=>{
@@ -49,11 +49,12 @@ function carSchedule(hours,departure,arrival,windowHours){
   for(let i=days[d];i<end;i++)if(hours[i]>=h)return i
   return end
  }
- const stops=days.map((_,d)=>at(d,departure))
+ const stops=days.map((_,d)=>at(d,week?.[d]?.[0]??departure))
  const entries=[]
  for(let d=0;d<days.length;d++){
   const next=stops[d+1]??hours.length+stops[0]
-  const back=arrival>=departure?at(d,arrival):d+1<days.length?at(d+1,arrival):hours.length+at(0,arrival)
+  const [out,backHour]=week?.[d]||[departure,arrival]
+  const back=backHour>=out?at(d,backHour):d+1<days.length?at(d+1,backHour):hours.length+at(0,backHour)
   let later=0
   for(let k=next-1;k>=stops[d];k--){
    const i=k%hours.length,home=k>=back,canCharge=home&&windowHours.includes(hours[i])
@@ -87,7 +88,7 @@ function carYear(p,size,bidi,grid,trace=false){
   }
   // Serve demand and store surplus locally before making a grid sale.
   const fill=Math.min(p.cellPower,surplus,Math.max(0,size-station)/cellEff)
-  const draw=Math.min(p.cellPower,need,station*cellEff)
+  const draw=Math.min(p.cellOut||p.cellPower,need,station*cellEff)
   station+=fill*cellEff-draw/cellEff
   surplus-=fill;need-=draw
   if(home&&bidi&&charge<1e-9){
@@ -157,7 +158,7 @@ function showBidi(sys,bill,rate,life){
  const solar=solarSettings(),series=fn=>Float64Array.from({length:H},(_,i)=>fn(i))
  const p={trip,capacity,minimum:nv('carMin')/100,inPower:nv('wbP'),outPower:nv('carOut'),
   inEff:nv('carInEff')/100,outEff:nv('carOutEff')/100,wear:nv('carWear')/100,
-  efficiency:nv('bEta')/100,cellPower:nv('bP'),schedule:carSchedule(civilHour,depart,arrive,evWin()),
+  efficiency:nv('bEta')/100,cellPower:nv('bP'),cellOut:nv('dischargePower'),schedule:carSchedule(civilHour,depart,arrive,evWin(),tot.trip.schedule),
   solar:series(i=>sys.kwp*pk[i]),net:series(i=>sys.kwp*pk[i]-householdAt(i)-(sys.wp?wp[i]:0)),rate:series(rate),
   spot:series(i=>spot2025[i]*1.19/1000),network:gridRates,fit:nv('fit')/100,
   feedLimit:solar.limit ? .6*sys.kwp : Infinity,feedRate:series(i=>!(solar.zero&&spot2025[i]<0)),

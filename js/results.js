@@ -27,7 +27,7 @@ function run(){
  $('#cV').innerHTML=`<table class='tb'><tr><th>Variante</th><th>Verbrauch kWh</th><th>Netzbezug kWh</th><th>Eigenverbrauch kWh</th><th>Jahreskosten</th><th>Einsparung*</th></tr>${vr}</table><p class='hint'>*gegenüber derselben Last ohne PV und Speicher. Der Umstieg von Gas, Öl oder Verbrenner ist nicht gegengerechnet.</p>`;
  // Optimierung
  let g=0;const gs=nv('steig')/100;for(let t=0;t<life;t++)g+=Math.pow(1+gs,t);g/=life;const all=[];
- for(const k of [6,8,10,12,14,16,18,20].filter(x=>x<=Math.max(6,$$('.roof').reduce((s,r)=>s+nv('ru'+r.dataset.roof),0)*nv('eta')/100)))for(const c of [0,5,10,15,20]){const q=sim({kwp:k,cap:c,wp:hp,ev:wb}),inv=k*(nv('cPv')+nv('installPV'))+c*(nv('cBat')+nv('installBat')),ben=(c0-cost(q))*g+benefit(q),net=ben-inv/life-inv*nv('wart')/100,rest=ben-inv*nv('wart')/100;all.push({k,c,inv,aut:q.self/(q.L||1),net,pay:rest>0?inv/rest:0})}
+ for(const k of [...new Set([2,4,6,8,10,12,14,16,18,20,roofCapacity()])].filter(x=>x<=roofCapacity()))for(const c of [0,5,10,15,20]){const q=sim({kwp:k,cap:c,wp:hp,ev:wb}),inv=k*(nv('cPv')+nv('installPV'))+c*(nv('cBat')+nv('installBat')),ben=(c0-cost(q))*g+benefit(q),net=ben-inv/life-inv*nv('wart')/100,rest=ben-inv*nv('wart')/100;all.push({k,c,inv,aut:q.self/(q.L||1),net,pay:rest>0?inv/rest:0})}
  const eco=all.reduce((a,b)=>b.net>a.net?b:a),aut=all.reduce((a,b)=>b.aut>a.aut+1e-9||(Math.abs(b.aut-a.aut)<1e-9&&b.inv<a.inv)?b:a),pos=all.filter(x=>x.net>0),pool=pos.length?pos:all,chp=pool.reduce((a,b)=>b.inv<a.inv?b:a);
  const sys={kwp,cap,wp:hp,ev:wb}
  const useNetwork=$('#variable').checked&&window.G14.has
@@ -38,14 +38,14 @@ function run(){
  $('#showPlan').hidden=!hems?.focus.compatible
  $('#housePlan').checked=!!hems?.focus.compatible
  const budget=projectCosts(hp,wb,S,cost,ct,hems?.focus,life,r)
- const advice=investmentAdvice({cost,life,fit,price,dynamic,extra})
+ const advice=investmentAdvice({cost,life,fit,price,dynamic,extra,prepared:takePrepared()})
  const thermal=showThermal(sys,q=>cost(q)-benefit(q),life)
  window.renderReplay?.()
  const bidi=showBidi(sys,q=>cost(q)-benefit(q),i=>(dynamic?spot2025[i]*1.19/1000+extra:price)-(useNetwork?gridRates[i]:0),life)
  snapshot={bidi,thermal,advice,budget,solar,r,c0,cp,cb,ct,sav,kwp,cap,hp,wb,g14,pm,lm,eco,aut,chp,life,hems,alt};$('#openPDF').hidden=true;
  const oc=(t,o,why)=>`<div class='kpi'><div class='l'>${t}</div><div class='v' style='font-size:20px'>${o.k} kWp + ${o.c} kWh</div><div class='l' style='margin-top:6px'>Investition ${n0(o.inv)} € · Autarkie ${n0(o.aut*100)} % · Nutzen ${n0(o.net)} €/Jahr${o.pay>0?' · Amortisation ca. '+o.pay.toFixed(1).replace('.',',')+' Jahre':''}</div><div class='hint'>${why}</div></div>`;
  const maxk=$$('.roof').reduce((s,x)=>s+nv('ru'+x.dataset.roof),0)*nv('eta')/100;
- $('#cO').innerHTML=`<div class='kpis' style='grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:0'>${oc('Wirtschaftlichste Lösung',eco,'Höchster jährlicher Nutzen nach Abzug der auf '+life+' Jahre verteilten Investition und der Wartung.')}${oc('Höchste Autarkie',aut,'Größter Anteil des Verbrauchs aus eigener Erzeugung, unabhängig von den Kosten.')}${oc('Geringste Investitionskosten',chp,pos.length?'Günstigste Kombination, die sich noch rechnet.':'Keine Kombination rechnet sich, daher die günstigste.')}</div><p class='hint'>Verglichen werden PV von 6 kWp bis zur Dachgrenze (maximal 20 kWp) und Speicher 0 bis 20 kWh für dein Verbrauchsprofil. Bestandsanlagen sind nicht eingerechnet. Auf deiner nutzbaren Dachfläche passen etwa ${maxk.toFixed(1).replace('.',',')} kWp. Netzentgeltvorteil und Strompreissteigerung sind enthalten.</p>`}
+ $('#cO').innerHTML=`<div class='kpis' style='grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:0'>${oc('Wirtschaftlichste Lösung',eco,'Höchster jährlicher Nutzen nach Abzug der auf '+life+' Jahre verteilten Investition und der Wartung.')}${oc('Höchste Autarkie',aut,'Größter Anteil des Verbrauchs aus eigener Erzeugung, unabhängig von den Kosten.')}${oc('Geringste Investitionskosten',chp,pos.length?'Günstigste Kombination, die sich noch rechnet.':'Keine Kombination rechnet sich, daher die günstigste.')}</div><p class='hint'>Verglichen werden PV-Stufen bis zur Dachgrenze und Speicher 0 bis 20 kWh für dein Verbrauchsprofil. Bestandsanlagen sind nicht eingerechnet. Auf deiner nutzbaren Dachfläche passen etwa ${maxk.toFixed(1).replace('.',',')} kWp. Netzentgeltvorteil und Strompreissteigerung sind enthalten.</p>`}
 function drawDay(){if(!SER)return;const d=+$('#dayS').value-1,a=chargeDays[d],hours=chargeDays[d+1]-a,W=600,Hh=190,cp=(nv('cap')+($('#hasBat').checked?nv('exBat'):0))*nv('dod')/100;
  $('#dayL').textContent='Tag: '+new Date(2025,0,d+1).toLocaleDateString('de-DE',{day:'numeric',month:'long'});
  let mx=.5;for(let h=0;h<hours;h++)mx=Math.max(mx,SER.pv[a+h],SER.l[a+h],SER.g[a+h]);

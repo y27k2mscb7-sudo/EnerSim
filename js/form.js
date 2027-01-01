@@ -76,16 +76,16 @@ const modules=[
  <label class="fld" style="margin-top:14px"><span>Adresse (optional)</span><span class="in"><input type="text" id="addr" placeholder="Straße, Hausnummer, Ort"></span><span class="hint">Nur für den Bericht. Die Position legst du auf der Karte fest.</span></label>
  <div class="geoBar"><button class="btn" type="button" id="locate">◎ Mein Standort</button><button type="button" class="btn" id="geoHome">Deutschland</button></div>
 <div class="geoFrame">
-${germanyMap}
+${typeof overviewMap==='string'?overviewMap:germanyMap}
 <div class="geoTools"><button type="button" class="btn" id="zoomIn" aria-label="Vergrößern">+</button><span id="zoomLevel"></span><button type="button" class="btn" id="zoomOut" aria-label="Verkleinern">−</button></div></div>
 <div id="geoInfo" role="status"></div><p class="hint" id="grantLocation"></p><p><a href="#wirt">Investitionsberater · Budget und Ziel festlegen →</a></p>
 <div class="hint">Tippen setzt die Markierung. Mit + / − oder Mausrad zoomen und durch Ziehen verschieben. Die Ortung benötigt deine Freigabe. Koordinaten werden lokal gespeichert.</div>
 <div class="sub"><strong>Wetterprofil 2025</strong><p id="weatherSites" aria-live="polite"></p><p class="hint">Quelle: <a href="https://opendata.dwd.de/climate_environment/CDC/observations_germany/climate/hourly/" target="_blank" rel="noopener">Deutscher Wetterdienst, Climate Data Center</a>. Die Simulation gewichtet stündliche Temperatur, Global- und Diffusstrahlung nach Entfernung. Fehlende Stunden werden über weitere Stationen ergänzt. Die Messwerte stammen aus der Region, nicht direkt von deinem Dach.</p></div>
 <div class="hint">Grenzen (VG250, projiziert) © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2026) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> · <a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a></div>`)},
-{id:'gebaeude',nav:'Gebäude',render:()=>sect('gebaeude','home','Gebäude und Dach','Hausdaten und Dachflächen für die Ertragsberechnung',
- `<div class="f">${sel('typ','Gebäudetyp',['Einfamilienhaus'],'Einfamilienhaus')}${num('baujahr','Baujahr','',1850,2026,1,1995)}${num('wohn','Wohnfläche','m²',30,600,5,140)}${sel('zustand','Energetischer Zustand (optional)',['Unbekannt','Unsaniert','Teilsaniert','Vollsaniert','Neubau / KfW-Standard'],'Unbekannt')}</div>
+{id:'gebaeude',nav:'Gebäude & Dach',render:()=>sect('gebaeude','home','Gebäude und Dach','Hausdaten und Dachflächen für die Ertragsberechnung',
+ `<div class="f">${sel('typ','Gebäudetyp',['Einfamilienhaus','Doppelhaushälfte','Reihenhaus'],'Einfamilienhaus')}${num('baujahr','Baujahr','',1850,2026,1,1995)}${num('wohn','Wohnfläche','m²',30,600,5,140)}${sel('zustand','Energetischer Zustand (optional)',['Unbekannt','Unsaniert','Teilsaniert','Vollsaniert','Neubau / KfW-Standard'],'Unbekannt')}</div>
  <div class="sub"><div class="ch" style="margin-bottom:12px"><div><h2 style="font-size:15px">Dachflächen</h2><p>Mehrere Flächen mit unterschiedlicher Ausrichtung möglich.</p></div><button type="button" class="btn" id="addRoof" style="margin-left:auto">+ Dachfläche</button></div><div id="roofs"></div></div>`,true)},
-{id:'strom',nav:'Strom',render:()=>sect('strom','bolt','Stromverbrauch','Haushalt und bestehende Anlagen',
+{id:'strom',nav:'Verbrauch',render:()=>sect('strom','bolt','Stromverbrauch','Haushalt und bestehende Anlagen',
  `<p><a href="#datenimport">Rechnungen und Messdaten importieren →</a></p><p id="measurementHint" role="status"></p><div class="f">${num('kwh','Jahresverbrauch Haushalt','kWh',500,20000,100,3500,{slider:1})}${num('pers','Personen im Haushalt','',1,12,1,3)}${num('preis','Aktueller Strompreis','€/kWh',0.01,2,'any',0.35)}</div>
  <div class="sub">
  ${tog('manualLoads','Jahresverbrauch einzelner Geräte eingeben',0)}
@@ -98,21 +98,21 @@ ${germanyMap}
  </div></div>
  <div class="sub">${tog('hasPv','Bestehende Photovoltaikanlage vorhanden',0)}<div id="pvEx" class="f hide">${num('exPv','Bestehende PV-Leistung','kWp',0.5,50,0.1,5)}</div>${tog('hasBat','Bestehender Batteriespeicher vorhanden',0)}<div id="batEx" class="f hide">${num('exBat','Bestehende Speicherkapazität','kWh',1,50,0.5,5)}</div></div>`)},
 {id:'pv',nav:'Photovoltaik',render:()=>sect('pv','pv','Photovoltaikanlage','Gewünschte Größe und Modultechnik',
- `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',0,100,0.01,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',1,50,0.1,12,{hint:'Wird aus der nutzbaren Dachfläche geschätzt.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
+ `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',0,100,0.01,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',0,100,0.01,11.55,{hint:'Gesamte Fläche einschließlich Bestand. Bei Bedarf manuell begrenzen.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
  <p class="hint" style="margin:12px 0 0">Ausrichtung und Neigung der Module übernimmt Energy Simulation Tool aus den Dachflächen. Die wirtschaftlich beste Größe schlägt die Simulation später vor.</p>`)},
 {id:'speicher',nav:'Speicher',render:()=>sect('speicher','bat','Batteriespeicher','Kapazität und technische Eckwerte',
  `<div class="hint" style="font-weight:600;color:var(--ink);font-size:13px">Speichergröße</div><div class="sel" id="batSizes"></div>
  <div class="f" style="margin-top:14px">${num('cap','Kapazität','kWh',0,100,0.01,8,{slider:1})}${num('bEta','Wirkungsgrad','%',70,100,1,92)}${num('bP','Lade-/Entladeleistung','kW',0.5,20,0.5,4)}</div>`)},
-{id:'wp',nav:'Wärmepumpe',render:()=>sect('wp','hp','Wärmepumpe','Zusätzlicher Stromverbraucher im System',
+{id:'wp',nav:'Heizung',render:()=>sect('wp','hp','Wärmepumpe','Zusätzlicher Stromverbraucher im System',
  `${tog('hasHp','Wärmepumpe vorhanden oder geplant',1)}<div id="hpBox"><div class="f">${sel('hpStat','Status',['Vorhanden','Geplant'],'Geplant')}${num('hpThermal','Heizleistung laut Angebot','kW Wärme',0,60,'any',0,{hint:'0 = automatische Auslegung im Stundenmodell.'})}${num('hpP','Elektrische Leistungsaufnahme','kW',0.5,15,0.1,3)}${num('heat','Jährlicher Wärmebedarf','kWh',2000,60000,500,18000,{slider:1})}${sel('alt','Bisheriger Energieträger',['Gas','Öl','Strom','Fernwärme'],'Gas')}${thermalFields()}</div></div>`)},
-{id:'wb',nav:'Wallbox',render:()=>sect('wb','ev','Wallbox und Elektromobilität','Ladeverhalten für die Eigenverbrauchsberechnung',
+{id:'wb',nav:'E-Mobilität',render:()=>sect('wb','ev','Wallbox und Elektromobilität','Ladeverhalten für die Eigenverbrauchsberechnung',
  `${tog('hasWb','Wallbox vorhanden oder geplant',1)}<div id="wbBox"><div class="f">${sel('wallStatus','Status der Wallbox',['Vorhanden','Geplant'],'Geplant')}${num('wbP','Ladeleistung','kW',0.01,50,'any',11)}${num('nev','Anzahl Elektrofahrzeuge','',1,4,1,1)}${num('km','Jahresfahrleistung','km',1000,60000,500,12000,{slider:1})}${num('evc','Verbrauch Fahrzeug','kWh/100 km',10,35,0.5,18)}</div>
  <div class="sub"><strong>Tägliche Fahrzeiten</strong>
  <div class="f">${sel('departure','Abfahrt',driveHours,'07:00')}${sel('arrival','Rückkehr',driveHours,'18:00')}</div>
- <p class="hint">Gilt täglich für alle Fahrzeuge. Gleiche Zeiten bedeuten ganztägig zu Hause. Geladen wird nur während der Standzeit im gewählten Ladefenster.</p>
+ <p class="hint">Ohne Wochenprofil gelten die Zeiten täglich für alle Fahrzeuge. Änderungen oben setzen den Wochenplan zurück. Gleiche Zeiten bedeuten ganztägig zu Hause. Geladen wird nur während der Standzeit im gewählten Ladefenster.</p>
  <div id="driveNote" aria-live="polite"></div></div>
  <div class="sub"><div style="font-weight:600;font-size:13px">Bevorzugter Ladezeitraum</div><div class="sel" id="chg"></div><div class="f" id="chgT" style="margin-top:12px"><label class="fld"><span>Von</span><span class="in"><input type="time" id="t1" value="18:00"></span></label><label class="fld"><span>Bis</span><span class="in"><input type="time" id="t2" value="07:00"></span></label></div></div>${bidiFields()}</div>`)}
-,{id:'netz',nav:'§ 14a',render:()=>sect('netz','bolt','Steuerbare Verbraucher und reduzierte Netzentgelte (§ 14a EnWG)','Netzentgeltvorteile für Wärmepumpe und Wallbox',
+,{id:'netz',nav:'Netzentgelte',render:()=>sect('netz','bolt','Steuerbare Verbraucher und reduzierte Netzentgelte (§ 14a EnWG)','Netzentgeltvorteile für Wärmepumpe und Wallbox',
  `${sel('m14','Auswahl',['§ 14a EnWG nicht genutzt','Modul 1 – Pauschale Netzentgeltreduzierung','Modul 2 – Prozentuale Netzentgeltreduzierung (reduzierter Arbeitspreis)','Modul 3 – Zeitvariables Netzentgelt (nur in Kombination mit Modul 1)'],'§ 14a EnWG nicht genutzt')}
  <div class="hint">Modul 3 schließt die Pauschale aus Modul 1 automatisch ein. Modul 2 und Modul 3 lassen sich nicht kombinieren.</div>
  <div class="sub operatorPicker">
@@ -145,7 +145,7 @@ ${germanyMap}
  ${num('gp','Netzentgelt-Grundpreis Zusatzzähler','€/Jahr',0,300,.01,65,{hint:'Brutto pro Jahr.'})}
  </div>${tog('gpEr','Grundpreis des Zusatzzählers entfällt bzw. wird erstattet (Modul 2)',1)}</div>
 <p class="hint">Zeitfenster für Modul 3 im nächsten Schritt ansehen.</p>
- </div>`,true)},{id:'tarife',nav:'Dynamischer Strompreis & variable Netzentgelte',render:()=>sect('tarife','bolt','Dynamischer Strompreis & variable Netzentgelte','Beide Optionen lassen sich einzeln oder zusammen vergleichen.',
+ </div>`,true)},{id:'tarife',nav:'Stromtarif',render:()=>sect('tarife','bolt','Dynamischer Strompreis & variable Netzentgelte','Beide Optionen lassen sich einzeln oder zusammen vergleichen.',
 `<div class="tarGrid"><div class="dv">
 ${tog('dyn','Dynamischen Strompreis hinzufügen',0)}
 <p>8.760 Stundenpreise aus dem deutschen Marktgebiet DE-LU, Januar bis Dezember 2025. Durchschnitt an der Börse <b>8,93 ct/kWh netto</b>.</p>
@@ -161,10 +161,10 @@ ${num('dynBase','Dynamischer Grundpreis brutto','€/Jahr',0,2000,1,144,{hint:'G
 ${[['hiFrom','Hochtarif ab','17:15'],['hiTo','Hochtarif bis','20:15'],['loFrom','Niedertarif ab','22:15'],['loTo','Niedertarif bis','06:30']].map(([id,l,t])=>'<label class="fld">'+l+'<span class="in"><input type="time" required id="'+id+'" value="'+t+'"></span></label>').join('')}
 </div><p class="hint">Täglich, ganzjährig. In der übrigen Zeit gilt der Standardtarif. Der stündliche Netzbezug wird innerhalb der Stunde gleichmäßig verteilt. Messkosten nur einmal ansetzen.</p></div>${num('meterExtra','Zusatzkosten nur für Modul 3','€/Jahr',0,1000,1,0)}
 </div></div></div>`,true)}
-,{id:'wirt',nav:'Wirtschaft',render:()=>sect('wirt','bolt','Wirtschaftliche Annahmen','Beispielannahmen, bitte mit eigenen Angeboten ersetzen',
+,{id:'wirt',nav:'Kosten & Förderung',render:()=>sect('wirt','bolt','Wirtschaftliche Annahmen','Beispielannahmen, bitte mit eigenen Angeboten ersetzen',
  `<div class="dv"><h3>Investitionsberater</h3>
 <div class="f">${num('investLimit','Verfügbares Budget','€',0,1000000,1,25000)}
-${sel('investGoal','Optimierungsziel',['Größter Überschuss','Schnellste Amortisation','Höchste Autarkie','Größte jährliche Ersparnis'],'Größter Überschuss')}</div>
+${sel('investGoal','Optimierungsziel',['Größter Überschuss','Schnellste Amortisation','Höchste Autarkie','Größte jährliche Ersparnis','Geringste Investition'],'Größter Überschuss')}</div>
 <p>Das Budget gilt für den Eigenanteil inklusive Einbau nach Zuschüssen. Vorhandene Geräte bleiben erhalten. Geplante Wärmepumpe und Wallbox werden jeweils mit und ohne Kauf verglichen.</p>
 ${tog('investHems','HEMS als mögliche Investition prüfen',1)}
 <p class="hint">Auch wenn dein aktuelles Projekt ohne HEMS rechnet, kann der Berater die hinterlegten Angebote vergleichen. Die Empfehlung ändert deine Eingaben erst beim Übernehmen.</p></div>
@@ -226,7 +226,7 @@ ${num('oldCarRate','Bisheriger Ladepreis','ct/kWh',0,200,0.1,50)}
 ${num('priorRelief','Bisherige Entlastung § 14a','€/Jahr',0,10000,1,0)}
 </div></div>
 `,true)}
-,{id:'hems',nav:'HEMS',render:hemsForm}
+,{id:'hems',nav:'Energiemanagement',render:hemsForm}
 ];
 
 const demo=[['Empfohlene PV-Anlage','9,8','kWp',1],['Empfohlener Speicher','8','kWh',1],['PV-Ertrag pro Jahr','9.400','kWh'],['Jahresverbrauch gesamt','11.600','kWh'],

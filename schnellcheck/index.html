@@ -7,13 +7,13 @@
 <meta name="description" content="Finde mit wenigen Angaben eine erste Kombination aus Solaranlage, Speicher, Wärmepumpe und Wallbox.">
 <link rel="canonical" href="https://y27k2mscb7-sudo.github.io/EnerSim/schnellcheck/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="../css/enersim.css?v=tariff-axis-1">
-<link rel="stylesheet" href="../css/projects.css?v=sticky-1">
-<link rel="stylesheet" href="../css/menu.css">
-<link rel="stylesheet" href="../css/quick.css">
-<link rel="stylesheet" href="../css/offers.css?v=transfer-1">
-<link rel="stylesheet" href="../css/import.css?v=1">
-<link rel="stylesheet" href="../css/site.css?v=1">
+<link rel="stylesheet" href="../css/enersim.css?v=guided-1">
+<link rel="stylesheet" href="../css/projects.css?v=guided-1">
+<link rel="stylesheet" href="../css/menu.css?v=guided-1">
+<link rel="stylesheet" href="../css/quick.css?v=guided-1">
+<link rel="stylesheet" href="../css/offers.css?v=guided-1">
+<link rel="stylesheet" href="../css/import.css?v=guided-1">
+<link rel="stylesheet" href="../css/site.css?v=guided-1">
 </head>
 <body data-root="../" data-entry="schnellcheck">
 <div id="intro">
@@ -266,42 +266,46 @@
 <a href="../kontakt/">Kontakt</a>
 <a href="../impressum/">Impressum</a>
 <a href="../datenschutz/">Datenschutz</a>
-<a href="../haftung/">Modellgrenzen</a></div><p>Energy Simulation Tool · Orientierungsrechnung mit regionalem Wetterprofil · Kein Angebot und keine Energieberatung. Alle Eingaben bleiben lokal in deinem Browser.</p></footer>
+<a href="../haftung/">Modellgrenzen</a></div><p>Energy Simulation Tool · Orientierungsrechnung mit regionalem Wetterprofil · Kein Angebot und keine Energieberatung. Berechnung im Browser. Externe Adresssuche nur mit deiner Zustimmung.</p></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <div id="report"></div>
-<script src="../js/scene-loader.js"></script>
+<script src="../js/first-step.js?v=guided-1"></script>
+<script src="../js/scene-loader.js?v=guided-1"></script>
 <script src="../data/germany.js"></script>
 <script src="../data/prices-2025.js"></script>
-<script src="../js/thermal.js?v=meter-1"></script>
-<script src="../js/bidirectional.js?v=charge-1"></script>
-<script src="../js/form.js?v=bidi-1"></script>
-<script src="../js/inputs.js"></script>
+<script src="../js/thermal.js?v=guided-1"></script>
+<script src="../js/bidirectional.js?v=guided-1"></script>
+<script src="../js/form.js?v=guided-1"></script>
+<script src="../js/inputs.js?v=guided-1"></script>
 <script src="../data/weather-2025.js"></script>
-<script src="../data/conditions-2025.js"></script>
-<script src="../js/conditions.js"></script>
-<script src="../js/weather.js"></script>
-<script src="../js/location.js"></script>
+
+<script src="../js/conditions.js?v=guided-1"></script>
+<script src="../js/weather.js?v=guided-1"></script>
+<script src="../js/location.js?v=guided-1"></script>
 <script src="../data/price-sheets.js"></script>
-<script src="../js/tariffs.js?v=thermal-1"></script>
+<script src="../js/tariffs.js?v=guided-1"></script>
 <script src="../data/operators.js"></script>
-<script src="../js/operators.js"></script>
-<script src="../js/price-sheets.js"></script>
-<script src="../js/profiles.js?v=meter-1"></script>
-<script src="../js/hems.js?v=meter-1"></script>
-<script src="../js/simulation.js?v=meter-1"></script>
+<script src="../js/operators.js?v=guided-1"></script>
+<script src="../js/price-sheets.js?v=guided-1"></script>
+<script src="../js/profiles.js?v=guided-1"></script>
+<script src="../js/hems.js?v=guided-1"></script>
+<script src="../js/simulation.js?v=guided-1"></script>
 <script src="../data/municipalities.js"></script>
-<script src="../js/regional.js?v=advisor-1"></script>
-<script src="../js/costs.js?v=transfer-1"></script>
-<script src="../js/advisor.js?v=transfer-1"></script>
-<script src="../js/charge-chart.js?v=tariff-axis-1"></script>
-<script src="../js/results.js?v=charge-1"></script>
-<script src="../js/storage.js?v=pages-1"></script>
-<script src="../js/house.js?v=pages-1"></script>
-<script src="../js/report.js?v=bidi-1"></script>
-<script src="../js/app.js?v=pages-1"></script>
-<script src="../js/quick.js?v=transfer-1"></script>
-<script src="../js/offers.js?v=pages-1"></script>
+<script src="../js/regional.js?v=guided-1"></script>
+<script src="../js/costs.js?v=guided-1"></script>
+<script src="../js/advisor.js?v=guided-1"></script>
+<script src="../js/charge-chart.js?v=guided-1"></script>
+<script src="../js/results.js?v=guided-1"></script>
+<link rel="stylesheet" href="../css/guide.css?v=guided-1">
+<script src="../js/guide.js?v=guided-1"></script>
+<script src="../js/storage.js?v=guided-1"></script>
+<script src="../js/house.js?v=guided-1"></script>
+<script src="../js/report.js?v=guided-1"></script>
+<script src="../js/planner.js?v=guided-1"></script>
+<script src="../js/app.js?v=guided-1"></script>
+<script src="../js/quick.js?v=guided-1"></script>
+<script src="../js/offers.js?v=guided-1"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <div class="vrow"><small>Energy Simulation Tool · LOKALES KONTO</small><button id="vClose" aria-label="Schließen">×</button></div>
 <h2 id="vaultTitle">Meine Projekte</h2>
@@ -324,7 +328,7 @@
 </div>
 <p role="status" id="vStatus"></p>
 </dialog>
-<script src="../js/projects.js?v=series-1"></script>
+<script src="../js/projects.js?v=guided-1"></script>
 <dialog id="siteMenu" aria-labelledby="menuTitle">
 <div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
 <nav aria-label="Hauptmenü"><a href="../">Startseite</a><a href="#schnellcheck">Schnellcheck</a>
@@ -352,7 +356,7 @@
 <a href="../impressum/">Impressum</a>
 <a href="../datenschutz/">Datenschutz</a>
 <a href="../haftung/">Modellgrenzen</a></nav></dialog>
-<script src="../js/meter.js?v=1"></script>
-<script src="../js/import.js?v=series-1"></script>
-<script src="../js/menu.js?v=pages-1"></script>
+<script src="../js/meter.js?v=guided-1"></script>
+<script src="../js/import.js?v=guided-1"></script>
+<script src="../js/menu.js?v=guided-1"></script>
 </body></html>
