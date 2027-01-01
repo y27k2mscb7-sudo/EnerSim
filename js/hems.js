@@ -294,7 +294,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
  const amount=(next-cents)/100;cents=next
  return [name,amount,focus.available[i]?notes[i]:'Im Profil oder Szenario inaktiv']
  })
- result.innerHTML=`<h3>Home Energy Management</h3><b>${rec}</b>${comparison}
+ result.innerHTML=`<h3>Home Energy Management</h3><div class="hemHorizon"></div><b>${rec}</b>${comparison}
  <p>Detailvergleich für ${productLink(focus.m)} · ${focus.fitCheck.status}</p>
  ${focus.fitCheck.canShift?'<p>'+(focus.plan?.delay?'Verschobene Speicherladung gewählt.':'Sofortladung bleibt im Modell vorteilhaft oder gleichwertig.')+' Abregelung: '+hNum(base.cut)+' → '+hNum(managed.cut)+' kWh. Unvergütete Einspeisung: '+hNum(base.free)+' → '+hNum(managed.free)+' kWh.</p>':''}
  ${focus.priced&&focus.compatible?`<div class="decision" style="color:var(${focus.net<0?'--err':'--g'})">${hMoney(Math.abs(focus.net))} ${focus.net<0?'Mehrkosten':'Ersparnis'} pro Jahr</div>
@@ -319,6 +319,105 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
    (x.compatible?'<td>'+amount(x.gross)+'</td><td>'+amount(x.net)+'</td><td>'+amount(x.balance)+'</td><td>'+(x.net===null?'Offen':x.net>0?hMoney(x.net*years):'Kein Überschuss')+'</td>':'<td colspan="4">'+x.fitCheck.status+'</td>')+'</tr>'
  }).join('')}</table></div>
  <p>Richtwerte oder eigene Angaben. Enpal und RailX+ verwenden ohne eigenes Angebot geschätzte Paket- bzw. Vergleichspreise. Die Rangfolge berücksichtigt Funktionen, Einmalkosten und jährliche Gebühren vor Zuschüssen. Offene Preise bleiben außerhalb der Wertung. Bitte prüfe die Kompatibilität beim Hersteller.</p><p>Die Kaufpreisgrenze zeigt, wie viel du inklusive Einrichtung höchstens zahlen kannst, um nach ${years} Jahren die Kosten zu decken.</p><p class="hint">Gleiche Anlage, gleicher Energiebedarf und Tarif. Wir testen zeitlich verschobene Lade- und Heizpläne gegen den Ausgangsplan und behalten den günstigsten. Die aktivierten Zusatzfunktionen werden für jedes System stufenweise getestet. Ideale Kenntnis der simulierten Stundenwerte, konstante Preise und keine Finanzierung. Ergebnisse sind Potenziale, keine Produktgarantien. Die übrigen Ergebnistabellen zeigen den Ausgangsfall ohne HEMS.</p><a href="#hems">Annahmen ändern →</a>`
+ drawHemsHorizon(result.querySelector(".hemHorizon"),options)
  return {focus,years,rec,rows,labels,fmtPay:fmtPay(focus),options}
 }
 
+
+// Same constant annual net benefit and upfront costs as the product comparison.
+function hemsHorizon(options){
+ const ranked=options.filter(x=>x.compatible&&x.priced).map(x=>{
+  const series=Array.from({length:21},(_,year)=>x.net*year-x.start)
+  return {...x,series,end:Math.round(series[20]*100)}
+ }).sort((a,b)=>b.end-a.end||a.index-b.index)
+ const winners=ranked.filter(x=>x.end>0&&x.end===ranked[0].end)
+ return {ranked,winners}
+}
+function drawHemsHorizon(host,options){
+ const {ranked,winners}=hemsHorizon(options)
+ if(!ranked.length){
+  host.textContent='Für den 20-Jahres-Vergleich fehlen passende flexible Verbraucher oder vollständige Kosten.'
+  return
+ }
+ const colors=['#baff69','#60dcff','#ffbf69','#d5a5ff','#ff8597','#49e6b4','#8d9aff','#f8e456','#f088da','#57a7ff','#f4f9ff']
+ const visible=new Set(ranked.map(x=>x.index))
+ const excluded=options.filter(x=>!x.compatible||!x.priced)
+ const name=x=>x.m.name
+ const term=x=>x.pay===null?'Keine':x.pay>20?'Über 20 J.':x.pay===0?'Sofort':hNum(Math.ceil(x.pay*10)/10)+' J.'
+ const leader=winners.length?winners.map(name).join(' · '):'Ohne HEMS'
+ host.innerHTML=`
+ <div class="hhTop"><div><span>Höchste Nettoersparnis nach 20 Jahren</span><strong>${leader}</strong></div><b>${hMoney(winners.length?winners[0].series[20]:0)}</b></div>
+ <p class="hint">${winners.length?'':'Kein verglichenes System erzielt einen positiven Saldo. '}Die Linien starten mit den Kosten für Kauf und Einbau. Der Schnittpunkt mit 0 € zeigt die Amortisation. Grundlage sind konstante jährliche Einsparungen nach Gebühren, vor Zuschüssen.</p>
+ <div class="hhPlot"><svg role="img" aria-label="Kumulierter Saldo je HEMS in Euro von Jahr 0 bis 20. Einzelwerte stehen unter dem Regler."></svg></div>
+ <label class="hhSlider">Jahr <output>20</output><input type="range" min="0" max="20" value="20" step="1" aria-label="Vergleichsjahr"></label>
+ <div class="hhActions"><button type="button" class="btn">Alle zeigen</button><button type="button" class="btn">Beste drei</button></div>
+ <div class="hhRow hhHead"><span>System</span><span>Amortisation</span><span>Jahr 20</span></div>
+ ${ranked.map(x=>`<label class="hhRow" style="--line:${colors[x.index]}"><span><input type="checkbox" checked aria-label="${name(x)} im Diagramm"> ${name(x)}</span><span>${term(x)}</span><b></b></label>`).join('')}
+ <p class="hint">Systeme antippen, um Linien ein- oder auszublenden. Die Rangfolge gilt für Jahr 20, unabhängig vom kürzeren oder längeren Zeitraum der Detailrechnung. Gleiche Verläufe können sich überdecken. Ein negatives Ergebnis bedeutet Mehrkosten gegenüber dem Betrieb ohne HEMS.</p>
+ ${excluded.length?'<p class="hint">Ohne Kurve · '+excluded.map(x=>name(x)+' ('+x.fitCheck.status+')').join(', ')+'</p>':''}`
+ const svg=host.querySelector('svg'),slider=host.querySelector('input[type=range]')
+ const rows=Array.from(host.querySelectorAll('label.hhRow'))
+ let highlight=null
+ function render(){
+  const year=Number(slider.value)
+  host.querySelector('output').textContent=year
+  host.querySelector('.hhHead span:last-child').textContent='Jahr '+year
+  const shown=ranked.filter(x=>visible.has(x.index))
+  const bounds=shown.flatMap(x=>[x.series[0],x.series[20]])
+  const low=Math.min(0,...bounds),high=Math.max(0,...bounds)
+  const raw=Math.max(1,(high-low)/5),base=10**Math.floor(Math.log10(raw))
+  const step=[1,2,2.5,5,10].find(n=>n*base>=raw)*base
+  const min=Math.floor(low/step),max=Math.max(min+1,Math.ceil(high/step))
+  const y=v=>16+220*(max-v/step)/(max-min)
+  const line=(x1,y1,x2,y2,stroke,attrs='')=>`<line x1="${x1}%" y1="${y1}" x2="${x2}%" y2="${y2}" stroke="${stroke}" ${attrs}/>`
+  let plot=''
+  for(let i=min;i<=max;i++){
+   const pos=y(i*step)
+   plot+=line(0,pos,100,pos,i?'#ffffff20':'#d0e7e5',i?'':'stroke-dasharray="5 3"')
+   plot+='<text x="-8" y="'+(pos+4)+'" text-anchor="end">'+hNum(i*step)+' €</text>'
+  }
+  for(let t=0;t<=20;t+=5)plot+='<text x="'+5*t+'%" y="258" text-anchor="middle">'+t+'</text>'
+  plot+=line(year*5,10,year*5,242,'#ffffff88')
+  for(const x of shown.reverse().sort((a,b)=>Number(a.index===highlight)-Number(b.index===highlight))){
+   const color=colors[x.index],active=x.index===highlight
+   plot+='<g opacity="'+(highlight===null||active?1:.22)+'">'
+   plot+=line(0,y(-x.start),100,y(x.series[20]),color,'stroke-width="'+(active?4:2)+'"')
+   if(x.pay!==null&&x.pay<=20)plot+='<circle cx="'+5*x.pay+'%" cy="'+y(0)+'" r="4" fill="#10232a" stroke="'+color+'" stroke-width="2"/>'
+   plot+='<circle cx="'+year*5+'%" cy="'+y(x.series[year])+'" r="4" fill="'+color+'"/></g>'
+  }
+  svg.innerHTML=plot
+  rows.forEach((row,i)=>{
+   const x=ranked[i],on=visible.has(x.index)
+   const check=row.querySelector('input')
+   check.checked=on
+   check.disabled=on&&visible.size===1
+   row.querySelector('b').textContent=hMoney(x.series[year])
+  })
+ }
+ function selectYear(e){
+  const box=svg.getBoundingClientRect()
+  slider.value=Math.round(20*(e.clientX-box.left)/box.width)
+  render()
+ }
+ svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);selectYear(e)}
+ svg.onpointermove=e=>{if(e.buttons)selectYear(e)}
+ slider.oninput=render
+ rows.forEach((row,i)=>{
+  const id=ranked[i].index
+  row.onchange=()=>{
+   if(visible.has(id))visible.delete(id)
+   else visible.add(id)
+   highlight=null;render()
+  }
+  row.onpointerenter=e=>{if(e.pointerType==='mouse'&&visible.has(id)){highlight=id;render()}}
+  row.onpointerleave=()=>{highlight=null;render()}
+ })
+ host.querySelectorAll('button').forEach((btn,i)=>{
+  btn.onclick=()=>{
+   visible.clear()
+   ranked.slice(0,i?3:ranked.length).forEach(x=>visible.add(x.index))
+   render()
+  }
+ })
+ render()
+}
