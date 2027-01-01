@@ -3,28 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Energy Simulation Tool – Energiesimulation für dein Zuhause</title>
-<meta name="description" content="Energy Simulation Tool simuliert PV-Anlage, Batteriespeicher, Wärmepumpe, Wallbox und § 14a EnWG für Einfamilienhäuser.">
+<title>Energierechner · Energy Simulation Tool</title>
+<meta name="description" content="Plane die Energieversorgung deines Hauses.">
+<meta name="robots" content="noindex,follow">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/enersim.css?v=tariff-axis-1">
-<link rel="stylesheet" href="css/projects.css?v=sticky-1">
-<link rel="stylesheet" href="css/menu.css">
-<link rel="stylesheet" href="css/quick.css">
-<link rel="stylesheet" href="css/offers.css?v=transfer-1">
-<link rel="stylesheet" href="css/import.css?v=1">
-</head>
-<body>
+<link rel="stylesheet" href="./css/enersim.css?v=tariff-axis-1">
+<link rel="stylesheet" href="./css/projects.css?v=sticky-1">
+<link rel="stylesheet" href="./css/menu.css">
+<link rel="stylesheet" href="./css/quick.css">
+<link rel="stylesheet" href="./css/offers.css?v=transfer-1">
+<link rel="stylesheet" href="./css/import.css?v=1">
+<link rel="stylesheet" href="./css/site.css?v=1">
+<script src="js/legacy-app.js"></script></head>
+<body data-root="./" data-entry="intro">
 <div id="intro">
 <div class="wrap">
-<div class="top"><div class="logo"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg><span>Energy Simulation Tool</span></div><a href="#ablauf">So funktioniert’s</a><a class="pill" href="#planen">Zum Rechner ↗</a><button type="button" class="menuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12"/></svg></button></div>
-<div class="hero">
-<div class="copy">
-<div class="eyebrow">ENERGIESIMULATION FÜR DEIN ZUHAUSE</div>
-<h1>Strom, Wärme<br>und Mobilität.<br><span>Ein System.</span></h1>
-<p>Wie viel kostet es, dein Haus zu heizen und dein Auto zu laden? Vergleiche Wärmepumpe und Wallbox im Zusammenspiel mit Photovoltaik und Speicher.</p>
-<div class="actions"><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#schnellcheck">2-Minuten-Schnellcheck <span>→</span></a><a href="#datenimport">Verbrauch importieren →</a><a href="#angebote">Angebote prüfen →</a><a href="#planen">Detailplanung →</a><a href="#vorteile">Förderung entdecken ↓</a></div>
-</div>
-<div class="visual">
+<div class="top"><a class="logo" href="#intro"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg><span>Energy Simulation Tool</span></a><button type="button" class="vaultOpen">Meine Projekte</button><a class="pill" href="#planen">Zum Rechner ↗</a><button type="button" class="menuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12"/></svg></button></div>
+
+<div hidden><div class="visual">
 <svg class="scene" viewBox="0 0 600 490" role="img" aria-label="Vernetztes Haus mit Wärmepumpe, Wallbox, Photovoltaik und Batteriespeicher">
 <defs>
 <pattern id="dotsGrid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#6ba6ae" opacity=".32"/></pattern>
@@ -62,35 +58,35 @@
 <g stroke="#acfa68" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="-17" y="-19" width="25" height="34" rx="5"/><path d="M8 3Q13 3 13 12C13 20 22 20 22 12V-8L16-14M-3-11L-9-1H0L-6 8"/></g><text y="65" text-anchor="middle" fill="#ecffff" font-size="19" font-weight="600">Wallbox</text></g>
 </svg></div>
 </div></div>
-<section class="wrap" id="schnellcheck" aria-labelledby="quickTitle">
+<section class="wrap" data-tool id="schnellcheck" hidden aria-labelledby="quickTitle">
 <div class="quickCopy"><div class="eyebrow">SCHNELLCHECK · CA. 2 MINUTEN</div>
-<h2 id="quickTitle">Was lohnt sich für dein Haus?</h2>
-<p>Vergleiche erste Investitionen für ein Einfamilienhaus ohne bestehende Solaranlage. Passe die Beispielwerte an und sieh, wie weit dein Budget reicht.</p>
+<h2 id="quickTitle">Welche Investition passt zu deinem Budget?</h2>
+<p>Für Einfamilienhäuser ohne bestehende Solaranlage. Passe die Beispielwerte an, um Kosten, Ersparnis und Amortisation zu vergleichen.</p>
 <details><summary>Wie wird gerechnet?</summary><p>Ein Süddach mit 35° Neigung, 21 % Modulwirkungsgrad, 35 ct/kWh Strompreis und 20 Jahre Nutzung. Ohne Ort gilt ein Beispielstandort in Mitteldeutschland. Mit Ort nutzen wir einen Punkt innerhalb der Gemeinde für Wetter und regionale Förderungen.</p>
-<p>Material, Einbau, Wartung und HEMS werden mit den Standardwerten der Detailplanung geschätzt. Die Wärmepumpe setzt einen förderfähigen Heizungstausch im Bestand voraus. Zuschüsse sind unverbindlich. Prüfe Dach, Standort, Tarife und Angebote in der Detailplanung.</p></details></div>
+<p>Material, Einbau, Wartung und Energiemanagement (HEMS) werden mit den Standardwerten der Detailplanung geschätzt. Die Wärmepumpe setzt einen förderfähigen Heizungstausch im Bestand voraus. Zuschüsse sind unverbindlich. Prüfe Dach, Standort, Tarife und Angebote in der Detailplanung.</p></details></div>
 <div class="quickPanel">
 <form id="quickForm">
 <div class="quickGrid">
-<label>Haushaltsstrom pro Jahr <span>kWh</span><input id="quickKwh" type="number" inputmode="numeric" min="500" max="20000" required value="3500"></label>
+<label>Jährlicher Haushaltsstromverbrauch <span>kWh</span><input id="quickKwh" type="number" inputmode="numeric" min="500" max="20000" required value="3500"></label>
 <label>Nutzbare Dachfläche <span>m²</span><input id="quickRoof" type="number" inputmode="numeric" min="5" max="400" required value="55"></label>
-<label>Budget nach Zuschüssen <span>€</span><input id="quickBudget" type="number" inputmode="numeric" min="0" max="1000000" required value="25000"></label>
-<label>Dein Ziel<select id="quickGoal"></select></label>
+<label>Eigenbudget nach Zuschüssen <span>€</span><input id="quickBudget" type="number" inputmode="numeric" min="0" max="1000000" required value="25000"></label>
+<label>Was möchtest du optimieren?<select id="quickGoal"></select></label>
 </div>
-<label>Gemeinde <span>optional</span><input id="quickCity" type="text" list="quickCities" placeholder="Ortsnamen eingeben" autocomplete="off"></label>
+<label>Wohnort <span>optional</span><input id="quickCity" type="text" list="quickCities" placeholder="Ortsnamen eingeben" autocomplete="off"></label>
 <datalist id="quickCities"></datalist>
 <label class="quickToggle"><input type="checkbox" id="quickHp"> Heizungstausch mit Wärmepumpe prüfen</label>
 <label id="quickHeatBox" hidden>Wärmebedarf pro Jahr <span>kWh</span><input id="quickHeat" type="number" min="2000" max="60000" value="18000" required disabled></label>
 <label class="quickToggle"><input type="checkbox" id="quickEv"> Wallbox für ein E-Auto prüfen</label>
 <label id="quickKmBox" hidden>Fahrleistung pro Jahr <span>km</span><input id="quickKm" type="number" min="1000" max="60000" value="12000" required disabled></label>
-<button class="pill" type="submit">Empfehlung berechnen →</button><span id="quickError" role="alert"></span>
+<button class="pill" type="submit">Meine Empfehlung anzeigen →</button><span id="quickError" role="alert"></span>
 </form>
 <div id="quickAnswer" hidden tabindex="-1" aria-live="polite"></div>
 </div>
 </section>
 
-<section class="wrap" id="datenimport" aria-labelledby="fileTitle">
+<section class="wrap" data-tool id="datenimport" hidden aria-labelledby="fileTitle">
  <div><div class="eyebrow">DEINE VERBRAUCHSDATEN</div>
- <h2 id="fileTitle">Was hätte dein Strom 2025 gekostet?</h2>
+ <h2 id="fileTitle">Was hätte ein Tarifwechsel 2025 gebracht?</h2>
  <p>Vergleiche Festpreis, dynamischen Tarif und Speicher mit deinen eigenen Viertelstundenwerten. Oder übernimm Werte aus deinen Rechnungen in die Planung.</p>
  <p class="privacy">Die Dateien bleiben im Browser. Bestätigte Eingabewerte werden wie andere Projekteingaben gespeichert. Speichere dein Projekt unter „Meine Projekte“, um bestätigte Messreihen in diesem Browserprofil verschlüsselt zu behalten. Die Originaldateien werden nicht gespeichert.</p>
  <a href="#angebote">Installateursangebote vergleichen →</a></div>
@@ -113,9 +109,9 @@
  </div>
  <div id="replayPanel" class="quickPanel" hidden></div>
 </section>
-<section class="wrap" id="angebote" aria-labelledby="offerTitle">
+<section class="wrap" data-tool id="angebote" hidden aria-labelledby="offerTitle">
  <div class="eyebrow">ANGEBOTSPRÜFUNG</div>
- <h2 id="offerTitle">Welches Angebot lohnt sich?</h2>
+ <h2 id="offerTitle">Ist dein Angebot wirtschaftlich sinnvoll?</h2>
  <p>Vergleiche Preis, Anlagengröße und erwarteten Überschuss für dein Haus. Deine PDFs werden ausschließlich hier im Browser gelesen.</p>
  <div id="offerDrop">
   <label class="pill" for="offerFiles">Angebote als PDF auswählen ↑</label>
@@ -131,7 +127,7 @@
    <label>Haushaltsstrom (kWh/Jahr)<input id="ofLoad" type="number" min="500" max="20000" required value="3500"></label>
    <label>Nutzbares Dach (m²)<input id="ofRoof" type="number" min="5" max="400" required value="55"></label>
    <label>Strompreis (ct/kWh)<input id="ofPrice" type="number" min="1" max="200" step="any" required value="35"></label>
-   <label>Einspeisung (ct/kWh)<input id="ofFit" type="number" min="0" max="100" step="any" required value="8"></label>
+   <label>Einspeisevergütung (ct/kWh)<input id="ofFit" type="number" min="0" max="100" step="any" required value="8"></label>
   </div>
   <details><summary>Standort, Dach und Betriebskosten anpassen</summary>
    <p id="ofPlace"></p><button class="btn" type="button" id="ofCopy">Hausdaten aus Detailplanung übernehmen</button>
@@ -139,7 +135,7 @@
     <label>Ausrichtung<select id="ofDir"></select></label>
     <label>Dachneigung (°)<input id="ofTilt" type="number" min="0" max="90" value="35" required></label>
     <label>Wärmebedarf (kWh/Jahr)<input id="ofHeat" type="number" min="2000" max="60000" value="18000" required></label>
-    <label>Bisherige Wärme (ct/kWh)<input id="ofHeatRate" type="number" min="0" max="200" step="any" value="12" required></label>
+    <label>Bisherige Heizkosten (ct/kWh Nutzwärme)<input id="ofHeatRate" type="number" min="0" max="200" step="any" value="12" required></label>
     <label>E-Auto (km/Jahr)<input id="ofKm" type="number" min="1000" max="60000" value="12000" required></label>
     <label>Bisheriges Laden (ct/kWh)<input id="ofCarRate" type="number" min="0" max="200" step="any" value="50" required></label>
     <label>Wartung (% vom Preis/Jahr)<input id="ofMaint" type="number" min="0" max="10" step="any" value="1" required></label>
@@ -153,74 +149,18 @@
  </form>
  <div id="offerResult" hidden tabindex="-1" aria-live="polite"></div>
 </section>
-<section class="wrap benefits" id="vorteile">
-<div class="eyebrow">FÖRDERUNG & NETZENTGELTE</div>
-<h2>Wie schnell rechnet sich der Umstieg?</h2>
-<div class="columns">
-<article><b>01 / HEIZUNGSTAUSCH</b><h3>30 % Grundförderung</h3><p>Beim Umstieg auf eine förderfähige Wärmepumpe im Bestandsgebäude kann die KfW 30 % der förderfähigen Kosten übernehmen. Je nach Voraussetzungen kommen Boni hinzu.</p><a href="https://www.kfw.de/458" target="_blank" rel="noopener">KfW 458 prüfen ↗</a></article>
-<article><b>02 / HEIZUNGSOPTIMIERUNG</b><h3>15 % BAFA-Zuschuss</h3><p>Für geeignete Maßnahmen an deiner bestehenden Heizung, etwa einen hydraulischen Abgleich, sind 15 % möglich. Ein förderfähiger individueller Sanierungsfahrplan kann weitere 5 Prozentpunkte bringen.</p><a href="https://www.bafa.de/DE/Energie/Effiziente_Gebaeude/Sanierung_Wohngebaeude/Heizungsoptimierung/heizungsoptimierung_node.html" target="_blank" rel="noopener">BAFA-Heizungsoptimierung ↗</a></article>
-<article><b>03 / § 14a EnWG</b><h3>Weniger Netzentgelt</h3><p>Für neue private Wallboxen und Wärmepumpen mit mehr als 4,2 kW elektrischer Anschlussleistung in der Niederspannung gilt seit 2024 grundsätzlich die Steuerung bei Netzengpässen. Dafür sinkt das Netzentgelt, auch ohne tatsächlichen Eingriff. Die Pauschale in Modul 1 gibt es einmal je Marktlokation.</p><a href="https://www.bundesnetzagentur.de/DE/Vportal/Energie/SteuerbareVBE/artikel.html" target="_blank" rel="noopener">Regeln der Bundesnetzagentur ↗</a></article>
-</div>
-<div class="example">
-<h3>Wann lohnt sich die Wärmepumpe?</h3>
-<p>Beispiel für ein Einfamilienhaus mit 25.000 € Gesamtkosten, davon 20.000 € förderfähig. Bei 30 % Zuschuss bleiben 19.000 € Eigenanteil. Vergleiche ihn mit den Kosten einer alternativen Heizung.</p>
-<div class="columns">
-<label>Alternative <output id="altVal"></output><input type="range" min="0" max="18000" step="500" value="12000" id="altPrice"></label>
-<label>Ersparnis im Betrieb <output id="saveVal"></output><input type="range" min="0" max="2500" step="50" value="900" id="yearSave"></label>
-<label>Plus § 14a pro Jahr <output id="netVal"></output><input type="range" min="0" max="300" step="10" value="150" id="netPart"></label>
-</div>
-<output id="payback" aria-live="polite"></output>
-<p id="fundDetail"></p>
-<small>Frei gewählte Beispielwerte, unabhängig von der Simulation. Alle Regler zeigen Eurobeträge. Die jährliche Ersparnis umfasst den Unterschied bei Energie und Wartung sowie das reduzierte Netzentgelt. Einfache Amortisation bei konstanten Preisen ohne Finanzierung. Die BAFA-Förderung ist hier nicht eingerechnet. Prüfe Förderbedingungen und Antragsfristen vor Vorhabenbeginn.</small>
-</div></section>
-<div class="steps" id="ablauf"><div class="wrap">
-<h2>In drei Schritten zu deinem Energiekonzept</h2>
-<div class="columns">
-<article><b>01</b><h3>Dein Haus beschreiben</h3><p>Trage Standort, Dachflächen und Stromverbrauch ein. Zum Ausprobieren kannst du das Demoprojekt laden.</p></article>
-<article><b>02</b><h3>Varianten vergleichen</h3><p>Wähle die Größe deiner Solaranlage und ergänze weitere Geräte. Vergleiche, wie sich Eigenverbrauch und Stromkosten verändern.</p></article>
-<article><b>03</b><h3>Ergebnisse mitnehmen</h3><p>Sieh dir den Stromverbrauch im Tagesverlauf an und speichere deine Ergebnisse als PDF für das nächste Beratungsgespräch.</p></article>
-</div><a class="pill" href="#planen">Zum Energierechner →</a>
-</div></div>
-<section class="wrap sectors" id="sektorenkopplung" aria-labelledby="sectorTitle">
-<div class="eyebrow">SEKTORENKOPPLUNG</div>
-<h2 id="sectorTitle">Wie Solarstrom dein Haus heizt und dein Auto lädt</h2>
-<p>Sektorenkopplung verbindet Strom, Wärme und Mobilität. Wie das zu Hause funktioniert, zeigt ein sonniger Tag mit einer Photovoltaikanlage auf dem Dach.</p>
-<div id="energyDay" role="group" aria-label="Beispiel für die Stromflüsse an einem sonnigen Tag">
-<svg viewBox="0 0 480 396" aria-hidden="true" id="dayMap">
-<defs>
-<radialGradient id="dayGlow"><stop stop-color="#90ffd8" stop-opacity=".16"/><stop offset="1" stop-color="#90ffd8" stop-opacity="0"/></radialGradient>
-<marker id="dayArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path fill="#effffd" d="M0 0 10 5 0 10 3 5Z"/></marker>
-</defs>
-<circle cx="240" cy="188" r="189" fill="url(#dayGlow)"/>
-<g id="dayLines" fill="none" stroke-linecap="round" stroke-width="3"></g>
-<g id="dayNodes" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="650"></g>
-</svg>
-<div class="dayPanel">
-<div class="eyebrow">BEISPIELTAG · 10 kWp PHOTOVOLTAIK</div>
-<div class="dayTop"><time id="dayTime" datetime="08:00">08 Uhr</time><button type="button" id="dayToggle">Pause</button></div>
-<input type="range" min="0" max="1439" step="1" value="480" aria-label="Uhrzeit im Tagesverlauf" id="daySlider">
-<div class="dayTicks" aria-hidden="true"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
-<h3 id="dayTitle"></h3><p id="dayStory"></p>
-<small>Die Pfeile zeigen die Stromrichtung. Die PV-Anlage hat 10 kWp Spitzenleistung, die Batterie 10 kWh nutzbare Kapazität. Die Werte zeigen elektrische Leistungen ohne Speicherverluste. Ziehe den Regler, um eine Uhrzeit zu wählen.</small>
-</div></div>
-<div class="columns">
-<article><b>VORMITTAGS · STROM</b><h3>Die Sonne liefert Strom</h3><p>Deine Solaranlage versorgt Kühlschrank, Waschmaschine und andere Geräte. Sobald sie mehr Strom erzeugt, als dein Haushalt gerade braucht, entsteht ein Überschuss.</p></article>
-<article><b>MITTAGS · WÄRME</b><h3>Warmwasser für später</h3><p>Die Wärmepumpe nutzt einen Teil des Überschusses, um Wasser zu erwärmen. Im gedämmten Warmwasserspeicher bleibt es bis zur Dusche am Abend warm.</p></article>
-<article><b>NACHMITTAGS · MOBILITÄT</b><h3>Sonnenstrom fürs Auto</h3><p>Steht dein E-Auto an der Wallbox, kann sie die Ladeleistung an den verfügbaren Solarstrom anpassen. Ist das Auto unterwegs, kann ein Batteriespeicher Strom für den Abend aufnehmen.</p></article>
-</div>
-<p>Ein <strong>Energiemanagementsystem (HEMS)</strong> kann die Geräte aufeinander abstimmen. Brauchst du das Auto zum Beispiel schon um 15 Uhr, kann es die Ladung vorziehen. Wie viel Netzstrom und Geld du dabei sparst, hängt unter anderem von deinem Tagesablauf und deinem Stromtarif ab.</p>
-</section>
-<section id="faq" class="wrap">
- <h2>Häufige Fragen</h2>
- <details><summary>Welche Angaben brauche ich für den Start?</summary><p>Halte deinen Stromverbrauch aus der letzten Jahresabrechnung und deinen Strompreis bereit. Für die Solaranlage helfen dir Dachfläche, Ausrichtung und Neigung. Fehlende Angaben kannst du zunächst mit den Beispielwerten durchspielen.</p></details>
- <details><summary>Wie vergleiche ich zwei Anlagen?</summary><p>Öffne im Rechner „Meine Projekte“ und melde dich an. Speichere die erste Variante, ändere zum Beispiel die Speichergröße und speichere die zweite Variante unter einem anderen Namen. Markiere beide Projekte für den Vergleich.</p></details>
- <details><summary>Wo finde ich meine gespeicherten Projekte?</summary><p>Öffne „Meine Projekte“ im selben Browserprofil, in dem du dein Konto angelegt hast. Die Projekte sind lokal verschlüsselt. Wenn du die Websitedaten löschst, gehen sie verloren.</p></details>
- <details><summary>Kann ich einen Beratungstermin buchen?</summary><p>Die Online-Buchung ist in Vorbereitung.</p></details>
-</section>
+<section class="wrap" data-tool id="projekte" hidden><div class="eyebrow">LOKALES KONTO</div><h2>Meine Projekte</h2><p>Öffne gespeicherte Varianten oder vergleiche Kosten und Ersparnis. Verwende dafür dasselbe Browserprofil wie beim Speichern.</p><button class="pill vaultOpen" type="button">Meine Projekte</button> <a href="#planen">Neue Planung starten →</a></section>
+<footer class="wrap bottom"><div class="links"><a href="./methodik/">Methodik und Quellen</a>
+<a href="./ueber-uns/">Über uns</a>
+<a href="./beratung/">Beratung</a>
+<a href="./kontakt/">Kontakt</a>
+<a href="./impressum/">Impressum</a>
+<a href="./datenschutz/">Datenschutz</a>
+<a href="./haftung/">Modellgrenzen</a></div><p>Energy Simulation Tool · Modellrechnung für Einfamilienhäuser in Deutschland</p></footer>
 <p class="wrap note">Deine Eingaben bleiben in deinem Browser. Die Simulation nutzt nach Verfügbarkeit regionale DWD-Messdaten aus 2025 und dient zur Orientierung.</p>
 </div>
 
-<script src="js/landing.js"></script>
+
 <header><div class="bar">
 <a class="brand" href="#intro" aria-label="Zur Startseite">
 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg>
@@ -320,42 +260,48 @@
 <div class='card cc'><h3>PV und Speicher · Vergleich ohne Budgetgrenze</h3><div id='cO'></div></div><section class="card cc" id="projectResult"></section><div class="cta"><a id="openPDF" hidden target="_blank" rel="noopener" style="color:var(--g)">PDF öffnen</a><button type="button" class="btn p" id="pdf">PDF-Bericht herunterladen</button></div>
 </section>
 </main>
-<footer>Energy Simulation Tool · Orientierungsrechnung mit regionalem Wetterprofil · Kein Angebot und keine Energieberatung. Alle Eingaben bleiben lokal in deinem Browser.</footer>
+<footer><div class="links"><a href="./methodik/">Methodik und Quellen</a>
+<a href="./ueber-uns/">Über uns</a>
+<a href="./beratung/">Beratung</a>
+<a href="./kontakt/">Kontakt</a>
+<a href="./impressum/">Impressum</a>
+<a href="./datenschutz/">Datenschutz</a>
+<a href="./haftung/">Modellgrenzen</a></div><p>Energy Simulation Tool · Orientierungsrechnung mit regionalem Wetterprofil · Kein Angebot und keine Energieberatung. Alle Eingaben bleiben lokal in deinem Browser.</p></footer>
 <div class="toast" id="toast" role="status"></div>
 
 <div id="report"></div>
-<script src="vendor/three.min.js"></script>
-<script src="data/germany.js"></script>
-<script src="data/prices-2025.js"></script>
-<script src="js/thermal.js?v=meter-1"></script>
-<script src="js/bidirectional.js?v=charge-1"></script>
-<script src="js/form.js?v=bidi-1"></script>
-<script src="js/inputs.js"></script>
-<script src="data/weather-2025.js"></script>
-<script src="data/conditions-2025.js"></script>
-<script src="js/conditions.js"></script>
-<script src="js/weather.js"></script>
-<script src="js/location.js"></script>
-<script src="data/price-sheets.js"></script>
-<script src="js/tariffs.js?v=thermal-1"></script>
-<script src="data/operators.js"></script>
-<script src="js/operators.js"></script>
-<script src="js/price-sheets.js"></script>
-<script src="js/profiles.js?v=meter-1"></script>
-<script src="js/hems.js?v=meter-1"></script>
-<script src="js/simulation.js?v=meter-1"></script>
-<script src="data/municipalities.js"></script>
-<script src="js/regional.js?v=advisor-1"></script>
-<script src="js/costs.js?v=transfer-1"></script>
-<script src="js/advisor.js?v=transfer-1"></script>
-<script src="js/charge-chart.js?v=tariff-axis-1"></script>
-<script src="js/results.js?v=charge-1"></script>
-<script src="js/storage.js?v=bidi-1"></script>
-<script src="js/house.js?v=charge-1"></script>
-<script src="js/report.js?v=bidi-1"></script>
-<script src="js/app.js?v=meter-1"></script>
-<script src="js/quick.js?v=transfer-1"></script>
-<script src="js/offers.js?v=meter-1"></script>
+<script src="./js/scene-loader.js"></script>
+<script src="./data/germany.js"></script>
+<script src="./data/prices-2025.js"></script>
+<script src="./js/thermal.js?v=meter-1"></script>
+<script src="./js/bidirectional.js?v=charge-1"></script>
+<script src="./js/form.js?v=bidi-1"></script>
+<script src="./js/inputs.js"></script>
+<script src="./data/weather-2025.js"></script>
+<script src="./data/conditions-2025.js"></script>
+<script src="./js/conditions.js"></script>
+<script src="./js/weather.js"></script>
+<script src="./js/location.js"></script>
+<script src="./data/price-sheets.js"></script>
+<script src="./js/tariffs.js?v=thermal-1"></script>
+<script src="./data/operators.js"></script>
+<script src="./js/operators.js"></script>
+<script src="./js/price-sheets.js"></script>
+<script src="./js/profiles.js?v=meter-1"></script>
+<script src="./js/hems.js?v=meter-1"></script>
+<script src="./js/simulation.js?v=meter-1"></script>
+<script src="./data/municipalities.js"></script>
+<script src="./js/regional.js?v=advisor-1"></script>
+<script src="./js/costs.js?v=transfer-1"></script>
+<script src="./js/advisor.js?v=transfer-1"></script>
+<script src="./js/charge-chart.js?v=tariff-axis-1"></script>
+<script src="./js/results.js?v=charge-1"></script>
+<script src="./js/storage.js?v=pages-1"></script>
+<script src="./js/house.js?v=pages-1"></script>
+<script src="./js/report.js?v=bidi-1"></script>
+<script src="./js/app.js?v=pages-1"></script>
+<script src="./js/quick.js?v=transfer-1"></script>
+<script src="./js/offers.js?v=pages-1"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <div class="vrow"><small>Energy Simulation Tool · LOKALES KONTO</small><button id="vClose" aria-label="Schließen">×</button></div>
 <h2 id="vaultTitle">Meine Projekte</h2>
@@ -378,33 +324,35 @@
 </div>
 <p role="status" id="vStatus"></p>
 </dialog>
-<script src="js/projects.js?v=series-1"></script>
+<script src="./js/projects.js?v=series-1"></script>
 <dialog id="siteMenu" aria-labelledby="menuTitle">
- <div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
- <nav aria-label="Hauptmenü">
-  <a href="#intro">Startseite</a>
-  <a href="#datenimport">Verbrauchsdaten importieren</a>
-  <a href="#angebote">Angebotsprüfung</a>
-  <a href="#schnellcheck">Schnellcheck</a>
-  <a href="#planen">Energierechner</a>
-  <button type="button" id="menuProjects">Meine Projekte</button>
-  <small>Wissen &amp; Planung</small>
-  <a href="#ablauf">So funktioniert’s</a>
-  <a href="#vorteile">Kosten &amp; Förderung</a>
-  <a href="#sektorenkopplung">Sektorenkopplung</a>
-  <a href="#faq">Häufige Fragen</a>
-  <small>Informationen</small>
-  <div class="menuPreview">Über uns <span>Coming soon</span></div>
-  <div class="menuPreview">Kontakt <span>Coming soon</span></div>
-  <div class="menuPreview">Impressum <span>Coming soon</span></div>
-  <div class="menuPreview">Datenschutz <span>Coming soon</span></div>
- </nav>
- <div class="bookingPreview">
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3m3 0h2"/></svg>
-  <strong>Beratung buchen</strong><span>Coming soon</span>
- </div>
-</dialog>
-<script src="js/meter.js?v=1"></script>
-<script src="js/import.js?v=series-1"></script>
-<script src="js/menu.js"></script>
+<div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
+<nav aria-label="Hauptmenü"><a href="./">Startseite</a><a href="#schnellcheck">Schnellcheck</a>
+<a href="#datenimport">Verbrauch analysieren</a>
+<a href="#angebote">Angebote prüfen</a>
+<a href="#planen">Detailplanung</a>
+<button type="button" id="menuProjects">Meine Projekte</button>
+<small>Wissen und Planung</small>
+<a href="./#ablauf">So funktioniert’s</a><a href="./demo/">3D-Beispiel</a>
+<a href="./foerderungen/">Förderungen</a>
+<a href="./wissen/">Energiewissen</a>
+<a href="./photovoltaik-rechner/">Photovoltaik</a>
+<a href="./batteriespeicher-rechner/">Batteriespeicher</a>
+<a href="./waermepumpen-rechner/">Wärmepumpe</a>
+<a href="./v2h-rechner/">Elektroauto und V2H</a>
+<a href="./dynamischer-stromtarif/">Dynamischer Strompreis</a>
+<a href="./14a-enwg-rechner/">§ 14a und Netzentgelte</a>
+<a href="./hems-rechner/">Energiemanagement</a>
+<a href="./pv-angebot-pruefen/">PV-Angebote prüfen</a>
+<a href="./smart-meter-analyse/">Smart-Meter-Analyse</a>
+<small>Service</small><a href="./#faq">Häufige Fragen</a><a href="./methodik/">Methodik und Quellen</a>
+<a href="./ueber-uns/">Über uns</a>
+<a href="./beratung/">Beratung</a>
+<a href="./kontakt/">Kontakt</a>
+<a href="./impressum/">Impressum</a>
+<a href="./datenschutz/">Datenschutz</a>
+<a href="./haftung/">Modellgrenzen</a></nav></dialog>
+<script src="./js/meter.js?v=1"></script>
+<script src="./js/import.js?v=series-1"></script>
+<script src="./js/menu.js?v=pages-1"></script>
 </body></html>

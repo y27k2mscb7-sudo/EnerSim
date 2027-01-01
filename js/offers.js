@@ -5,13 +5,13 @@ let library,busy=false,serial=0
 function loadScript(path){
  return new Promise((resolve,reject)=>{
   const script=document.createElement('script')
-  script.src=path;script.onload=resolve;script.onerror=reject;document.head.append(script)
+  script.src=document.body.dataset.root+path;script.onload=resolve;script.onerror=reject;document.head.append(script)
  })
 }
 async function pdfLines(file){
  library??=loadScript('vendor/pdf.js').then(async()=>{
   if(location.protocol==='file:')await loadScript('vendor/pdf.worker.js')
-  else pdfjsLib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf.worker.js',document.baseURI).href
+  else pdfjsLib.GlobalWorkerOptions.workerSrc=new URL(document.body.dataset.root+'vendor/pdf.worker.js',document.baseURI).href
  })
  await library
  const task=pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useWorkerFetch:false,stopAtErrors:true})
