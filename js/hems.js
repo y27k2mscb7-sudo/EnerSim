@@ -1,4 +1,4 @@
-const shortNames=['evcc','clever-PV','SMA','Eigenes Angebot','Consolinno']
+const shortNames=['evcc','clever-PV','SMA','Eigenes Angebot','Consolinno','FEMS','Solar Mgr.','Loxone','Heartbeat','Enpal','Kiwigrid']
 function syncHems(){
  const active=$('#useHems').checked
  $('#hemBox').classList.toggle('hide',!active)

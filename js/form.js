@@ -29,7 +29,13 @@ const managers=[
  {name:'clever-PV',url:'https://clever-pv.com/de/dynamische-preissteuerung/',start:0,fee:90,desc:'Cloud-Steuerung für Wallboxen, Wärmepumpen und freigegebene Speicher. Beispiel für ein Abo bei vorhandenen Schnittstellen.'},
  {name:'SMA Sunny Home Manager 2.0',url:'https://www.sma.de/produkte/energiemanagement/sunny-home-manager',start:800,fee:0,desc:'Hardware für kompatible SMA-Anlagen. Beispielbetrag einschließlich Montage. Wechselrichter und Geräte vorab prüfen.'},
  {name:'Eigenes Angebot',start:500,fee:0,desc:'Trage hier dein Angebot inklusive Installation und notwendiger Zusatzgeräte ein.'},
- {name:'Consolinno Leaflet HEMS',url:'https://consolinno.de/produkte/hems/',start:750,fee:0,desc:'Lokales Energiemanagement. Beispielkosten inklusive Einbau, kein Herstellerpreis. Solarspitzenfunktion nur bei dokumentierter Speichersteuerung.'}
+ {name:'Consolinno Leaflet HEMS',url:'https://consolinno.de/produkte/hems/',start:750,fee:0,desc:'Lokales Energiemanagement. Beispielkosten inklusive Einbau, kein Herstellerpreis. Solarspitzenfunktion nur bei dokumentierter Speichersteuerung.'},
+ {name:'FENECON FEMS',url:'https://www.fenecon.de/fems-netzdienliche-beladung-hc',start:500,fee:0,desc:'Speicherbasierte Steuerung. Beim Angebot enthaltene Apps und zusätzliche Lizenzen prüfen.'},
+ {name:'Solar Manager Connect 2',url:'https://www.solarmanager.ch/produkt/gateways/',start:800,fee:60,desc:'Gateway zur herstellerübergreifenden Vernetzung. Geräteschnittstellen und Abonnement prüfen.'},
+ {name:'Loxone Miniserver',url:'https://www.loxone.com/dede/produkte/energiemanagement/',start:1200,fee:0,desc:'Gebäudeautomation mit Energiemanagement. Aufwand für Programmierung und Erweiterungen einplanen.'},
+ {name:'1KOMMA5° Heartbeat AI',url:'https://1komma5.com/de/heartbeat/',start:500,fee:120,desc:'Optimierung im Systemverbund. Tarifbedingungen und Paketkosten getrennt prüfen.'},
+ {name:'Enpal.One+',url:'https://www.enpal.de/enpal-one',start:600,fee:120,desc:'Energiemanager im Enpal-System. Nur die Mehrkosten im Paket eintragen.'},
+ {name:'Kiwigrid Energy Manager RailX+',url:'https://kiwigrid.com/en/products/energy-manager-railxplus',start:700,fee:60,desc:'Gateway über Systemanbieter. Verfügbare Software und Servicekosten beim Anbieter erfragen.'}
 ]
 function productLink(m){return m.url?'<a target="_blank" rel="noopener" href="'+m.url+'">'+m.name+' ↗</a>':m.name}
 function hemsForm(){
@@ -61,7 +67,7 @@ function hemsForm(){
  <div class="f">${num('lpcDays','Bezugsbegrenzung (LPC)','Tage/Jahr',0,365,1,0)}${num('lpcHour','Beginn LPC','Uhr',0,23,1,18)}${num('lpcMax','Leistungsgrenze je Gerät','kW',0,100,.1,4.2)}
  ${num('lppDays','Einspeisebegrenzung (LPP)','Tage/Jahr',0,365,1,0)}${num('lppHour','Beginn LPP','Uhr',0,23,1,12)}${num('lppMax','Restliche Einspeiseleistung','% der PV-Leistung',0,100,1,0)}</div>
  <p class="hint">Vereinfachter Stresstest ohne Ausgleichszahlungen. LPC begrenzt die elektrische Leistung der Wärmepumpe und die Netzladung des Speichers separat. LPP begrenzt die Einspeisung am Haus. Ohne HEMS wird Wärme nachgeholt, mit HEMS kann sie vorgezogen und Speicherplatz für die Mittagsspitze reserviert werden. Die §-14a-Entlastung bleibt separat.</p></details>
- <h3>Kostenvergleich</h3>
+ <h3>10 HEMS im Kostenvergleich</h3><p>Auswahl nach Einsatzbereich von lokaler Steuerung bis zum Komplettsystem, keine Marktanteilsrangliste. Alle Beträge sind veränderbare Rechenbeispiele, keine Anbieterpreise. Ersetze sie durch deine Angebote.</p>
  <p>Für alle Systeme gelten dieselben angenommenen Funktionen. Unterschiede ergeben sich aus Kaufpreis und laufenden Kosten. Prüfe vor dem Kauf, ob das System die Funktionen deiner Anlage unterstützt.</p>
  <div class="tarGrid">${managers.map((m,i)=>`<div class="dv">
  <h3>${productLink(m)}</h3><p>${m.desc}</p>
@@ -86,7 +92,7 @@ ${typeof overviewMap==='string'?overviewMap:germanyMap}
  `<div class="f">${sel('typ','Gebäudetyp',['Einfamilienhaus','Doppelhaushälfte','Reihenhaus'],'Einfamilienhaus')}${num('baujahr','Baujahr','',1850,2026,1,1995)}${num('wohn','Wohnfläche','m²',30,600,5,140)}${sel('zustand','Energetischer Zustand (optional)',['Unbekannt','Unsaniert','Teilsaniert','Vollsaniert','Neubau / KfW-Standard'],'Unbekannt')}</div>
  <div class="sub"><div class="ch" style="margin-bottom:12px"><div><h2 style="font-size:15px">Dachflächen</h2><p>Mehrere Flächen mit unterschiedlicher Ausrichtung möglich.</p></div><button type="button" class="btn" id="addRoof" style="margin-left:auto">+ Dachfläche</button></div><div id="roofs"></div></div>`,true)},
 {id:'strom',nav:'Verbrauch',render:()=>sect('strom','bolt','Stromverbrauch','Haushalt und bestehende Anlagen',
- `<p><a href="#datenimport">Rechnungen und Messdaten importieren →</a></p><p id="measurementHint" role="status"></p><div class="f">${num('kwh','Jahresverbrauch Haushalt','kWh',500,20000,100,3500,{slider:1})}${num('pers','Personen im Haushalt','',1,12,1,3)}${num('preis','Aktueller Strompreis','€/kWh',0.01,2,'any',0.35)}</div>
+ `<p><a href="#datenimport">Rechnungen und Messdaten importieren →</a></p><p id="measurementHint" role="status"></p><div class="f">${num('pers','Personen im Haushalt','',1,12,1,3)}${num('kwh','Jahresverbrauch Haushalt','kWh',500,20000,100,3500,{slider:1})}${num('preis','Aktueller Strompreis','€/kWh',0.01,2,'any',0.35)}</div>
  <div class="sub">
  ${tog('manualLoads','Jahresverbrauch einzelner Geräte eingeben',0)}
  <div class="dv hide" id="loadFields">
@@ -112,8 +118,16 @@ ${typeof overviewMap==='string'?overviewMap:germanyMap}
  <p class="hint">Ohne Wochenprofil gelten die Zeiten täglich für alle Fahrzeuge. Änderungen oben setzen den Wochenplan zurück. Gleiche Zeiten bedeuten ganztägig zu Hause. Geladen wird nur während der Standzeit im gewählten Ladefenster.</p>
  <div id="driveNote" aria-live="polite"></div></div>
  <div class="sub"><div style="font-weight:600;font-size:13px">Bevorzugter Ladezeitraum</div><div class="sel" id="chg"></div><div class="f" id="chgT" style="margin-top:12px"><label class="fld"><span>Von</span><span class="in"><input type="time" id="t1" value="18:00"></span></label><label class="fld"><span>Bis</span><span class="in"><input type="time" id="t2" value="07:00"></span></label></div></div>${bidiFields()}</div>`)}
-,{id:'netz',nav:'Netzentgelte',render:()=>sect('netz','bolt','Steuerbare Verbraucher und reduzierte Netzentgelte (§ 14a EnWG)','Netzentgeltvorteile für Wärmepumpe und Wallbox',
- `${sel('m14','Auswahl',['§ 14a EnWG nicht genutzt','Modul 1 – Pauschale Netzentgeltreduzierung','Modul 2 – Prozentuale Netzentgeltreduzierung (reduzierter Arbeitspreis)','Modul 3 – Zeitvariables Netzentgelt (nur in Kombination mit Modul 1)'],'§ 14a EnWG nicht genutzt')}
+,{id:'netz',nav:'Netzdienlichkeit',render:()=>sect('netz','bolt','Netzdienlichkeit','Messsystem und steuerbare Geräte am Netzanschluss (§ 14a EnWG)',
+ `<p>Bei einem lokalen Engpass kann der Netzbetreiber die Bezugsleistung steuerbarer Geräte vorübergehend begrenzen. Ein HEMS kann die verfügbare Leistung im Haus verteilen. <a href="${document.body.dataset.root||'../'}netzdienlichkeit/" target="_blank" rel="noopener">Zählerschrank und Steuerung verstehen ↗</a></p>
+ <div class="sub"><div class="f">
+ <div class="dv"><h3><span>Wärmepumpe</span><span class="st" id="hpSt"></span></h3><div class="hint" id="hpInfo" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wärmepumpe.</div>${tog('hp14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="hpD"></span></label></div>
+ <div class="dv"><h3><span>Wallbox</span><span class="st" id="wbSt"></span></h3><div class="hint" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wallbox.</div>${tog('wb14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="wbD"></span></label></div>
+ </div><p class="hint">Mehrere steuerbare Verbraucher hinter demselben Netzanschluss werden gemeinsam betrachtet. Die Pauschale wird deshalb nur einmal angesetzt.</p></div>
+ <p>Netzbetreiber, Preisblatt und Netzentgeltmodul wählst du unter <a href="#tarife">Stromtarif →</a></p>`,true)},
+{id:'tarife',nav:'Stromtarif',render:()=>sect('tarife','bolt','Stromtarif und Netzentgelte','Strompreis und Netzentgelt lassen sich getrennt vergleichen.',
+`<h3>Netzentgelte nach § 14a EnWG</h3>
+${sel('m14','Netzentgeltmodul',['§ 14a EnWG nicht genutzt','Modul 1 – Pauschale Netzentgeltreduzierung','Modul 2 – Prozentuale Netzentgeltreduzierung (reduzierter Arbeitspreis)','Modul 3 – Zeitvariables Netzentgelt (nur in Kombination mit Modul 1)'],'§ 14a EnWG nicht genutzt')}
  <div class="hint">Modul 3 schließt die Pauschale aus Modul 1 automatisch ein. Modul 2 und Modul 3 lassen sich nicht kombinieren.</div>
  <div class="sub operatorPicker">
  <h3>Stromnetzbetreiber</h3>
@@ -134,19 +148,15 @@ ${typeof overviewMap==='string'?overviewMap:germanyMap}
  </div>
  <div id="n14Box" class="hide">
  <div class="sub"><div class="f">
- <div class="dv"><h3><span>Wärmepumpe</span><span class="st" id="hpSt"></span></h3><div class="hint" id="hpInfo" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wärmepumpe.</div>${tog('hp14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="hpD"></span></label></div>
- <div class="dv"><h3><span>Wallbox</span><span class="st" id="wbSt"></span></h3><div class="hint" style="margin:0 0 10px">Leistung und Verbrauch kommen aus dem Abschnitt Wallbox.</div>${tog('wb14','Als steuerbare Verbrauchseinrichtung angemeldet',1)}<label class="fld"><span>Inbetriebnahme bzw. Anmeldedatum</span><span class="in"><input type="date" id="wbD"></span></label></div>
- </div><p class="hint">Mehrere steuerbare Verbraucher hinter demselben Netzanschluss werden gemeinsam betrachtet. Die Pauschale wird deshalb nur einmal angesetzt.</p></div>
- <div class="sub"><div class="f">
  ${num('pausch','Jährliche Pauschale (Modul 1)','€',0,300,.01,146.58,{hint:'Brutto pro Anschluss.'})}
  ${num('ap','Netzentgelt-Arbeitspreis','ct/kWh',1,50,.01,8.88,{hint:'Brutto. Im Stromtarif bereits enthalten.'})}
  ${num('red','Reduzierung Arbeitspreis (Modul 2)','%',0,100,1,60)}
  <label class="fld"><span>Verbrauch der steuerbaren Verbraucher</span><span class="in"><input type="number" id="v2kwh" min="0" step="100" placeholder="automatisch"><span class="u">kWh</span></span><span class="hint" id="v2auto"></span></label>
  ${num('gp','Netzentgelt-Grundpreis Zusatzzähler','€/Jahr',0,300,.01,65,{hint:'Brutto pro Jahr.'})}
  </div>${tog('gpEr','Grundpreis des Zusatzzählers entfällt bzw. wird erstattet (Modul 2)',1)}</div>
-<p class="hint">Zeitfenster für Modul 3 im nächsten Schritt ansehen.</p>
- </div>`,true)},{id:'tarife',nav:'Stromtarif',render:()=>sect('tarife','bolt','Dynamischer Strompreis & variable Netzentgelte','Beide Optionen lassen sich einzeln oder zusammen vergleichen.',
-`<div class="tarGrid"><div class="dv">
+ </div>
+ <h3>Strompreis und Zeitfenster</h3>
+<div class="tarGrid"><div class="dv">
 ${tog('dyn','Dynamischen Strompreis hinzufügen',0)}
 <p>8.760 Stundenpreise aus dem deutschen Marktgebiet DE-LU, Januar bis Dezember 2025. Durchschnitt an der Börse <b>8,93 ct/kWh netto</b>.</p>
 <div id="dynBox" class="hide"><div class="f">

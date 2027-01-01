@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Netzdienlichkeit und § 14a EnWG · Energy Simulation Tool</title>
+<meta name="description" content="Was bedeutet Netzsteuerung für dein Haus? Vorteile, Kosten, Smart Meter und Steuerbox im Überblick.">
+<link rel="canonical" href="https://y27k2mscb7-sudo.github.io/EnerSim/netzdienlichkeit/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/enersim.css?v=tariff-axis-1">
+
+<link rel="stylesheet" href="../css/menu.css">
+
+
+
+<link rel="stylesheet" href="../css/site.css?v=1">
+</head>
+<body data-root="../">
+<div id="intro"><div class="wrap"><div class="top"><a class="logo" href="../"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg><span>Energy Simulation Tool</span></a><a class="account" href="../projekte/">Meine Projekte</a><a class="pill" href="../rechner/">Zum Rechner ↗</a><button type="button" class="menuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12"/></svg></button></div>
+</div>
+<div class="wrap read"><div class="eyebrow">ENERGY SIMULATION TOOL</div><h1>Netzdienlichkeit im Alltag</h1><p>Dein Auto steht bis morgen früh in der Garage. Wenn es erst nach der abendlichen Lastspitze lädt, bleibt im Ortsnetz mehr Leistung für andere Haushalte frei. Das ist netzdienlich. Ein niedriger Börsenpreis allein sagt dagegen wenig darüber aus, wie stark dein örtliches Netz ausgelastet ist.</p>
+<h2>Was darf der Netzbetreiber?</h2>
+<p>Bei drohender Überlastung darf er nach § 14a EnWG den Netzbezug bestimmter Geräte zeitweise begrenzen. Der normale Haushaltsstrom bleibt verfügbar. Selbst erzeugter Solarstrom kann zusätzlich genutzt werden.</p>
+<p>Die Regeln betreffen im Niederspannungsnetz grundsätzlich seit dem 1. Januar 2024 neu in Betrieb genommene private Ladepunkte, Wärmepumpen, Klimaanlagen und netzladende Speicher mit mehr als 4,2 kW Anschlussleistung. Bei direkter Steuerung bleiben einem einzelnen Gerät im Regelfall mindestens 4,2 kW. Für größere Anlagen, Gerätegruppen, Altanlagen und die Steuerung über ein Energiemanagement gelten Besonderheiten. <a href="https://www.bundesnetzagentur.de/DE/Vportal/Energie/SteuerbareVBE/BetroffeneAnlagen_table.html?nn=859060">Anwendungsfälle bei der Bundesnetzagentur ↗</a></p>
+<h2>Was bringt dir das?</h2>
+<p><strong>Vorteile</strong> · Du erhältst reduzierte Netzentgelte. Ein lokaler Engpass allein darf den Anschluss der erfassten Geräte nicht verhindern. Ein Energiemanager kann bei einer Begrenzung etwa der Heizung Vorrang vor dem Auto geben.</p>
+<p><strong>Nachteile</strong> · Das Laden kann länger dauern. Zählerumbau, Messstellenbetrieb, Steuertechnik oder ein zusätzlicher Zähler können Kosten verursachen. Wer viel Strom in teuren Zeitfenstern bezieht, kann bei Modul 3 mehr zahlen als mit Modul 1 allein.</p>
+<h2>Welches Netzentgelt passt?</h2>
+<p><strong>Modul 1</strong> · Jährliche Pauschale, kein separater Verbrauchszähler nötig.<br>
+<strong>Modul 2</strong> · 60 % weniger beim Netzentgelt-Arbeitspreis für separat gemessenen steuerbaren Verbrauch. Der Rabatt betrifft nur diesen Preisbestandteil.<br>
+<strong>Modul 1 + 3</strong> · Pauschale plus zeitabhängige Netzentgelte mit intelligentem Messsystem. Prüfe die Zeitfenster deines Netzbetreibers.</p>
+<p><a href="https://www.bundesnetzagentur.de/DE/Vportal/Energie/SteuerbareVBE/Netzentgelt_table.html">Module im Detail ↗</a> · <a href="../rechner/#tarife">Kosten im Stromtarif vergleichen →</a></p>
+<h2>So kann der Zählerschrank aussehen</h2>
+<figure style="margin:22px auto;max-width:510px">
+<svg role="img" aria-labelledby="cabTitle cabDesc" viewBox="0 0 430 390" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<title id="cabTitle">Zählerschrank mit digitalem Zähler, Smart-Meter-Gateway, Steuerbox und HEMS</title>
+<desc id="cabDesc">Links sitzen Gateway und Steuerbox im Raum für Zusatzanwendungen über dem Zähler. Rechts im Kundenfeld sitzt der Energiemanager. Die gestrichelte Linie zeigt den logischen Signalweg.</desc>
+<defs>
+<linearGradient id="steel" x2="0.2" y2="1"><stop stop-color="#f0f7fa"/><stop offset="1" stop-color="#abbec7"/></linearGradient>
+<pattern id="slots" width="18" height="38" patternUnits="userSpaceOnUse"><path fill="#ccd9de" stroke="#99acb3" d="M0 0h18v38H0z"/></pattern>
+<g id="unit"><rect width="79" height="65" rx="4" fill="url(#steel)" stroke="#738e96"/><rect x="7" y="6" width="65" height="14" rx="2" fill="#243f49"/><circle cx="15" cy="13" r="3" fill="#adfa68"/><circle cx="26" cy="13" r="3" fill="#69e2fa"/><path stroke="#647b86" stroke-width="4" stroke-dasharray="4 4" d="M9 55h60"/></g>
+</defs>
+<rect x="2" y="2" width="426" height="386" rx="12" fill="url(#steel)"/>
+<g fill="#203841"><rect x="13" y="14" width="198" height="362" rx="5"/><rect x="219" y="14" width="198" height="362" rx="5"/></g>
+<g fill="#f1fafc" font-size="13" text-anchor="middle" font-weight="600"><text x="112" y="36">Zählerfeld</text><text x="318" y="36">Kundenverteilung</text><text x="112" y="110">Zusatzanwendungen</text><text x="318" y="110">Energiemanagement</text></g>
+<g fill="url(#slots)"><rect x="23" y="49" width="178" height="36"/><rect x="229" y="49" width="178" height="36"/><rect x="229" y="220" width="178" height="36"/><rect x="229" y="269" width="178" height="36"/></g>
+<path d="M22 150H405" stroke="#91a2ae" stroke-width="11"/>
+<path d="M65 225V197H66V158H318V200H393" fill="none" stroke="#baff70" stroke-width="3" stroke-dasharray="5 3"/>
+<path d="M391 195l9 5-9 5" fill="#baff70"/>
+<use href="#unit" x="26" y="119"/><use href="#unit" x="118" y="119"/><use href="#unit" x="278" y="119"/>
+<rect x="47" y="211" width="130" height="96" rx="7" fill="url(#steel)"/><rect x="61" y="226" width="102" height="26" rx="3" fill="#a2bbad" stroke="#4c6970"/>
+<g fill="#112d37" text-anchor="middle" font-size="12" font-weight="700"><text x="66" y="160">SMGW</text><text x="157" y="160">Steuerbox</text><text x="318" y="160">HEMS</text><text x="112" y="244" font-family="monospace">03482 kWh</text><text x="112" y="275">Digitaler Zähler</text></g>
+<circle cx="110" cy="292" r="6" fill="#374c57"/>
+<g fill="#adcad2"><rect x="23" y="319" width="178" height="46" rx="3"/><rect x="229" y="319" width="178" height="46" rx="3"/></g>
+<g text-anchor="middle" fill="#163643" font-size="12"><text x="112" y="346">Netzseitiger Anschluss</text><text x="318" y="346">Kommunikation · APZ</text></g>
+</svg>
+<figcaption>Beispiel mit gemeinsamem Zähler. Grün zeigt den Signalweg zu den Geräten. Das Schema ist kein Verdrahtungsplan. Belegung und Platzbedarf richten sich nach dem Messkonzept und den örtlichen Anschlussbedingungen.</figcaption></figure>
+<h2>Wer übernimmt den Einbau?</h2>
+<p><strong>1 · Prüfen und anmelden.</strong> Ein eingetragener Elektrofachbetrieb klärt mit Netz- und Messstellenbetreiber das Messkonzept, meldet die Geräte an und prüft Zählerplatz, Kommunikation und Platzreserven. Im Bestand kann ein Zusatzfeld oder ein Umbau nötig sein.</p>
+<p><strong>2 · Messen und steuern.</strong> Der Messstellenbetreiber organisiert den Einbau. Der digitale Zähler und das Smart-Meter-Gateway (SMGW) bilden gemeinsam das intelligente Messsystem. Das Gateway sorgt für geschützte Kommunikation. Eine Steuerbox kann die Vorgabe über eine vereinbarte Schnittstelle an das Gerät oder das HEMS weitergeben.</p>
+<p><strong>3 · Geräte einbinden.</strong> Bei direkter Steuerung ist kein HEMS nötig. Alternativ richtet der Fachbetrieb das Home Energy Management System im Kundenbereich ein. Dieses verteilt die zulässige Bezugsleistung. Lass die Signalübertragung und Reaktion der Geräte prüfen und dokumentieren. Arbeiten im Schrank gehören in Fachhände.</p>
+<h2>Technische Regeln und weitere Informationen</h2>
+<div class="linkList">
+<a href="https://www.vde.com/de/fnn/themen/tar/tar-niederspannung/tar-niederspannung-vde-ar-n-4100">VDE-AR-N 4100 · Anschluss und Zählerplätze ↗</a>
+<a href="https://www.vde.com/de/fnn/themen/tar/tar-niederspannung/tar-niederspannung-vde-ar-n-4100/messsysteme-in-bestandsanlagen">VDE FNN · Messsysteme im Bestand ↗</a>
+<a href="https://www.vde.com/de/fnn/themen/tar/tar-niederspannung/erzeugungsanlagen-am-niederspannungsnetz-vde-ar-n-4105-2018">VDE-AR-N 4105 · Bei PV und Erzeugungsanlagen ↗</a>
+<a href="https://www.vde.com/resource/blob/2380710/0220c532a4ecec2b29c25c52858290dc/vde-fnn-hinweis-schnittstellen-steuerungseinrichtung-data.pdf">VDE FNN · Schnittstellen der Steuerungseinrichtung (PDF) ↗</a>
+<a href="https://www.bundesnetzagentur.de/SmartMeter">Bundesnetzagentur · Smart Meter und Kosten ↗</a>
+</div>
+<a class="pill" href="../rechner/#netz">Geräte im Rechner prüfen →</a></div>
+<footer class="wrap bottom"><div class="links"><a href="../methodik/">Methodik und Quellen</a>
+<a href="../ueber-uns/">Über uns</a>
+<a href="../beratung/">Beratung</a>
+<a href="../kontakt/">Kontakt</a>
+<a href="../impressum/">Impressum</a>
+<a href="../datenschutz/">Datenschutz</a>
+<a href="../haftung/">Modellgrenzen</a></div><p>Energy Simulation Tool · Modellrechnung für Einfamilienhäuser in Deutschland</p></footer></div><dialog id="siteMenu" aria-labelledby="menuTitle">
+<div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
+<nav aria-label="Hauptmenü"><a href="../">Startseite</a><a href="../schnellcheck/">Schnellcheck</a>
+<a href="../verbrauchsanalyse/">Verbrauch analysieren</a>
+<a href="../angebotspruefung/">Angebote prüfen</a>
+<a href="../rechner/">Detailplanung</a>
+<a href="../projekte/">Meine Projekte</a>
+<small>Wissen und Planung</small>
+<a href="../#ablauf">So funktioniert’s</a><a href="../demo/">3D-Beispiel</a>
+<a href="../foerderungen/">Förderungen</a>
+<a href="../wissen/">Energiewissen</a>
+<a href="../netzdienlichkeit/">Netzdienlichkeit</a>
+<a href="../photovoltaik-rechner/">Photovoltaik</a>
+<a href="../batteriespeicher-rechner/">Batteriespeicher</a>
+<a href="../waermepumpen-rechner/">Wärmepumpe</a>
+<a href="../v2h-rechner/">Elektroauto und V2H</a>
+<a href="../dynamischer-stromtarif/">Dynamischer Strompreis</a>
+<a href="../14a-enwg-rechner/">§ 14a und Netzentgelte</a>
+<a href="../hems-rechner/">Energiemanagement</a>
+<a href="../pv-angebot-pruefen/">PV-Angebote prüfen</a>
+<a href="../smart-meter-analyse/">Smart-Meter-Analyse</a>
+<small>Service</small><a href="../#faq">Häufige Fragen</a><a href="../methodik/">Methodik und Quellen</a>
+<a href="../ueber-uns/">Über uns</a>
+<a href="../beratung/">Beratung</a>
+<a href="../kontakt/">Kontakt</a>
+<a href="../impressum/">Impressum</a>
+<a href="../datenschutz/">Datenschutz</a>
+<a href="../haftung/">Modellgrenzen</a></nav></dialog>
+<script src="../js/menu.js?v=pages-1"></script><script src="../js/site.js"></script>
+</body></html>
