@@ -479,6 +479,9 @@ body:not(.planning)>:is(header,main,footer),.planning #intro{display:none}
 .chargeKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0;gap:8px}
 #chargePV{--line-color:#acfa68}
 #chargeLoad{--line-color:#ffd36c}
+#chargeHeat{--line-color:#ff8ad2}
+#chargeWall{--line-color:#ffab57}
+#chargeHouse{--line-color:#53e5b0}
 #chargeGrid{--line-color:#ff8b79}
 #chargeFeed{--line-color:#68aaff}
 #chargePlot [data-curve="chargeGrid"],#chargePlot [data-curve="chargeFeed"]{stroke-dasharray:6 3}

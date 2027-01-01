@@ -19,10 +19,18 @@ function estimatedCarCharge(capacity,plan){
  }
  return soc
 }
+// Household and regular EV demand use local time. HEMS and V2H use chronological hours.
+function chartLoads(data,series,plan){
+ const household=Float32Array.from({length:H},(_,i)=>householdAt(i))
+ const heat=data.hp?(plan?.heat??wp):null
+ const wall=data.wb?(series.inCar??plan?.car??Float32Array.from({length:H},(_,i)=>ev[i+(i>=2114&&i<7154?1:0)])):null
+ return {household,heat,wall}
+}
 function createChargeChart(clock){
  const panel=$('#chargeDay'),plot=$('#chargePlot'),svg=plot.querySelector('svg')
  const keys=[$('#chargeEV'),$('#chargeCell')]
- const power=[['chargePV','pv'],['chargeLoad','l'],['chargeGrid','g'],['chargeFeed','feed']].map(([id,key])=>({button:$('#'+id),key}))
+ const power=[['chargePV','pv'],['chargeLoad','l'],['chargeGrid','g'],['chargeFeed','feed'],
+  ['chargeHeat','heat'],['chargeWall','wall'],['chargeHouse','household']].map(([id,key])=>({button:$('#'+id),key}))
  let previous,car,cell,tracks=[],start,count,current,width
  const left=40,right=64,top=14,height=202
  const x=h=>left+h*(width-left-right)/(count-1)
@@ -92,7 +100,8 @@ function createChargeChart(clock){
    previous=series
    car=data.wb?(series.soc||estimatedCarCharge(capacity,plan)):null
    cell=usable>0?series.s:null
-   for(const t of power)t.values=series[t.key]
+   const values={...series,...chartLoads(data,series,plan)}
+   for(const t of power)t.values=values[t.key]
    tracks=[{button:keys[0],values:car,cap:capacity},{button:keys[1],values:cell,cap:usable},...power]
    keys[0].querySelector('span').textContent=(nv('nev')>1?'Fuhrpark':'Elektroauto')+(car&&!v?' · geschätzt':'')
    for(const t of tracks){
