@@ -19,7 +19,7 @@ function makeReport(){
  function tile(x,y,l,v,dark=false){rect(x,y,248,81,dark?ink:light);text(x+15,y+25,l,11,true,dark?'1 1 1':mut);text(x+15,y+60,v,22,true,dark?lime:ink)}
  const variable=$('#variable').checked, dynamic=$('#dyn').checked,net=variable&&window.G14.has?r.network-nv('meterExtra'):0
  const base=r.grid*nv('preis')+nv('grund')-r.paid*nv('fit')/100,market=base-cb
- page('Dein Energiejahr auf einen Blick','Deine Auswahl   /   '+dec(kwp)+' kWp Photovoltaik   /   '+dec(cap)+' kWh Speicher   /   '+(dynamic?'Dynamischer Tarif':'Festpreis'))
+ page('Dein Energiejahr auf einen Blick',(newConstruction()?'Neubau '+nv('completion'):'Deine Auswahl')+'   /   '+dec(kwp)+' kWp Photovoltaik   /   '+dec(cap)+' kWh Speicher   /   '+(dynamic?'Dynamischer Tarif':'Festpreis'))
  tile(42,173,'Stromkosten pro Jahr',money(ct),true);tile(305,173,sav<0?'Mehrkosten pro Jahr':'Ersparnis pro Jahr',money(Math.abs(sav)))
  tile(42,266,'Autarkiegrad',pct(r.self/(r.L||1)));tile(305,266,'Strom aus Photovoltaik',energy(r.pv))
  heading(392,'Was bedeutet das für dich?')

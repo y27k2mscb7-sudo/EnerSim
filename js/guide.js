@@ -111,6 +111,7 @@ function setupGuide(){
  for(const h of G('wirt').querySelectorAll('h3'))if(['Eigene Zuschüsse','Vergleich vor der Investition'].includes(h.textContent))h.hidden=true
  setupRoofTools()
  setupHeat()
+ setupConstruction()
  setupWeek()
 }
 function changeValue(id,value){
@@ -158,6 +159,7 @@ function advance(dir){
  location.hash=nextModule(dir)?.id||'intro'
 }
 function restoreGuide(){
+ syncBuilding()
  G('geoConsent').checked=false
  G('places').replaceChildren()
  G('aerial').value=''
@@ -267,6 +269,121 @@ function aerialCredit(service){
  const [label,link]=licenses[service.license]||['Dienstinformationen',service.url+'?SERVICE=WMS&REQUEST=GetCapabilities']
  return '© '+service.attribution+' ('+new Date().getFullYear()+') · <a target="_blank" rel="noopener noreferrer" href="'+link+'">'+label+'</a> · Ausschnitt mit eigener Markierung'
 }
+function setupConstruction(){
+ addGuide(G('intent'),'<div id="construction"><strong>Was planst du?</strong><div class="gRow">'+guideButton('retrofit','Bestandsgebäude')+guideButton('buildHouse','Neubau')+'</div><input data-guide type="hidden" id="constructionMode" value="existing"><input data-guide type="hidden" id="previousBuilding"><p id="buildHint" class="hint" hidden>Plane mit erwarteten Verbräuchen. Als Vergleich dient dasselbe Haus mit gleicher Heizung und Mobilität ohne PV, Speicher und HEMS. Das Budget umfasst alle Anschaffungen.</p></div>','beforebegin')
+ addGuide(field('baujahr'),'<div id="buildInputs" hidden>'+guideNum('completion','Geplantes Bezugsjahr',new Date().getFullYear()+1,2025,2100)+guideNum('specificHeat','Raumwärme laut Planung (kWh/m² im Jahr)',35,0,500)+guideNum('hotPerson','Warmwasser pro Person (kWh/Jahr)',600,0,3000)+guideCheck('estimateNewHeat','Wärmebedarf aus Wohnfläche und Personen berechnen')+'<p class="hint" id="buildHeat"></p></div>','beforebegin')
+ addGuide(G('roofs'),'<p id="newRoof" class="hint" hidden>Haus noch nicht gebaut? Lade einen maßstäblichen Dachplan als Bild oder trage die geplanten Flächen direkt ein.</p>','beforebegin')
+ G('retrofit').onclick=()=>switchBuilding(false)
+ G('buildHouse').onclick=()=>switchBuilding(true)
+ G('form').addEventListener('input',e=>{
+  if(!newConstruction())return
+  const id=e.target.dataset.r||e.target.id
+  if(id==='heat'&&e.isTrusted)G('estimateNewHeat').checked=false
+  if(['wohn','pers','specificHeat','hotPerson','estimateNewHeat','heat'].includes(id))updateDesignHeat()
+ },true)
+}
+function updateDesignHeat(){
+ const heat=Math.round(nv('wohn')*nv('specificHeat')+nv('pers')*nv('hotPerson'))
+ if(G('estimateNewHeat').checked){
+  setVal('heat',heat)
+  if(heat) setVal('hotShare',Math.min(rules.hotShare.max,Math.max(rules.hotShare.min,Math.round(100*nv('pers')*nv('hotPerson')/heat))))
+  markSource('heat','Neubauplanung')
+ }
+ G('buildHeat').textContent='Schätzung inkl. Warmwasser · '+n0(heat)+' kWh/Jahr. Richtwerte durch Planungsdaten ersetzen. Eine direkte Angabe im Heizkapitel hat Vorrang.'
+}
+function syncBuilding(){
+ const build=newConstruction()
+ for(const id of ['buildHint','buildInputs','newRoof'])G(id).hidden=!build
+ G('retrofit').setAttribute('aria-pressed',String(!build))
+ G('buildHouse').setAttribute('aria-pressed',String(build))
+ for(const id of ['baujahr','alt','hpStat','wallStatus','hasPv','hasBat'])field(id).hidden=build
+ field('oldHeatRate').closest('details').hidden=build
+ G('kfwOptions').hidden=build
+ G('fundMode').options[0].disabled=build
+ G('localAuto').closest('label').hidden=build
+ G('zustand').disabled=build
+ G('heatBasis').closest('details').hidden=build
+ rules.heat.min=build?1:2000
+ G('heat').min=rules.heat.min
+ const slider=document.querySelector('[data-r="heat"]')
+ slider.min=rules.heat.min
+ slider.step=G('heat').step=build?1:500
+ slider.value=G('heat').value
+ check('heat')
+ if(build)updateDesignHeat()
+}
+function switchBuilding(build){
+ if(newConstruction()===build)return
+ const keys=['zustand','hpStat','wallStatus','hasPv','hasBat','heat','hotShare','fundMode','grant3','localAuto','estimateNewHeat','sources']
+ if(build){
+  const values=captureInputs()
+  G('previousBuilding').value=JSON.stringify(Object.fromEntries(keys.map(k=>[k,values[k]])))
+  G('zustand').selectedIndex=4
+  G('hpStat').value=G('wallStatus').value='Geplant'
+  G('hasPv').checked=G('hasBat').checked=G('localAuto').checked=false
+  G('fundMode').selectedIndex=2
+  G('grant3').value=0
+  G('estimateNewHeat').checked=true
+ }else{
+  const saved=JSON.parse(G('previousBuilding').value||'{}')
+  for(const key of keys){
+   const el=G(key)
+   if(el.type==='checkbox')el.checked=saved[key]??blankProject[key]
+   else el.value=saved[key]??blankProject[key]
+  }
+  G('previousBuilding').value=''
+ }
+ G('constructionMode').value=build?'new':'existing'
+ syncBuilding()
+ for(const id of ['hasPv','hasBat','fundMode'])G(id).dispatchEvent(new Event('change',{bubbles:true}))
+ refreshFunding();calc14a();refreshGuide();queuePreview();save()
+}
+// North-up image coordinates. The longest drawn edge sets the row direction.
+function moduleLayout(points,scale,pitch,usable,manual,landscape){
+ const rows=[]
+ let angle=0,longest=0
+ points.forEach(([x,y],i)=>{
+  const [u,v]=points[(i+1)%points.length],len=(u-x)**2+(v-y)**2
+  if(len>longest){angle=Math.atan2(v-y,u-x);longest=len}
+ })
+ const degrees=manual==null?((angle*180/Math.PI+270)%180)-90:manual
+ angle=degrees*Math.PI/180
+ const cos=Math.cos(angle),sin=Math.sin(angle)
+ const local=points.map(([x,y])=>[x*cos+y*sin,-x*sin+y*cos])
+ const dx=(landscape?1.82:1.1)*scale,dy=(landscape?1.1:1.82)*scale*Math.cos(pitch*Math.PI/180)
+ const layout={angle,degrees,dx,dy,rows}
+ if(points.length<3||!(scale>1)||!Number.isFinite(scale)||pitch>=89||pitch<0||usable<2)return layout
+ const xs=local.map(p=>p[0]),ys=local.map(p=>p[1])
+ const left=Math.min(...xs),top=Math.min(...ys)
+ const nx=Math.floor((Math.max(...xs)-left)/dx+1e-8),ny=Math.floor((Math.max(...ys)-top)/dy+1e-8)
+ const x0=left+(Math.max(...xs)-left-nx*dx)/2,y0=top+(Math.max(...ys)-top-ny*dy)/2
+ const limit=Math.min(200,Math.floor(usable/2))
+ function inside(x,y){
+  let hit=false
+  for(let i=0,j=local.length-1;i<local.length;j=i++){
+   const [a,b]=local[i],[c,d]=local[j]
+   if((b>y)!==(d>y)&&x<a+(y-b)*(c-a)/(d-b))hit=!hit
+  }
+  return hit
+ }
+ // Check the whole rectangle, including recesses between the four corners.
+ function fits(x,y){
+  const l=x+1e-5,r=x+dx-1e-5,t=y+1e-5,b=y+dy-1e-5
+  if(!inside(l,t)||!inside(r,t)||!inside(l,b)||!inside(r,b))return false
+  return !local.some(([u,v],i)=>{
+   const [a,c]=local[(i+1)%local.length]
+   if(Math.max(u,a)<=l||Math.min(u,a)>=r||Math.max(v,c)<=t||Math.min(v,c)>=b)return false
+   if(a===u||c===v)return true
+   const x1=(l-u)/(a-u),x2=(r-u)/(a-u),y1=(t-v)/(c-v),y2=(b-v)/(c-v)
+   return Math.max(0,Math.min(x1,x2),Math.min(y1,y2))<Math.min(1,Math.max(x1,x2),Math.max(y1,y2))
+  })
+ }
+ for(let j=0;j<ny&&rows.length<limit;j++)for(let i=0;i<nx&&rows.length<limit;i++){
+  const x=x0+i*dx,y=y0+j*dy
+  if(fits(x,y))rows.push([x,y])
+ }
+ return layout
+}
 function setupRoofTools(){
  const building=field('typ')
  addGuide(building,'<div id="buildingChoices" class="gRow">'+Array.from(G('typ').options,(o,i)=>guideButton('homeType'+i,['⌂ ','◩ ','▦ '][i]+o.value)).join('')+'</div>','beforebegin')
@@ -285,6 +402,15 @@ function setupRoofTools(){
   }
  }
  const canvas=G('roofDraw'),ctx=canvas.getContext('2d')
+ addGuide(canvas,`<div id="rowControls" hidden>
+ <label class="gCheck"><input id="rowAuto" type="checkbox" checked data-transient>Reihen an längster Dachkante ausrichten</label>
+ <label>Drehwinkel <output id="rowValue">0°</output><input type="range" id="rowAngle" data-transient min="-90" max="90" value="0" step="0.5"></label>
+ <label class="gCheck"><input type="checkbox" data-transient id="rowLandscape">Module quer legen</label>
+ <p class="hint">Der Regler dreht die Belegung im Bild. Himmelsrichtung und Neigung je Dachfläche unten wählen.</p></div>`,'afterend')
+ G('rowAngle').oninput=()=>{G('rowAuto').checked=false;draw()}
+ G('rowAuto').onchange=G('rowLandscape').onchange=draw
+ G('roofTarget').addEventListener('change',()=>{G('rowAuto').checked=true;draw()})
+
  let image,points=[],area=0
  addGuide(G('aerial'),'<div id="aerialPanel"><p id="imageLocation"></p><a href="#standort">Standort ändern →</a><p class="hint">Bei Eingabe eines Orts bitte die Dachposition prüfen. Für ein bestimmtes Gebäude die vollständige Adresse auswählen.</p><select id="aerialSource" data-transient aria-label="Luftbilddienst"><option value="">Bundesland wählen</option></select><p class="hint" id="imageHost"></p><div id="ownMap" hidden><label>HTTPS-Adresse <input type="url" id="wmsUrl" data-transient></label><label>Ebene EPSG 3857 <input id="wmsLayer" data-transient></label></div>'+guideButton('getImage','Luftbild laden')+'<p class="hint" id="imageCredit" role="status"></p></div><p>Eigenes Bild vom Gerät</p>','beforebegin')
  addGuide(G('geoInfo'),'<p><a id="openRoofMap" href="#gebaeude">Dach am Standort auf dem Luftbild planen →</a></p>','afterend')
@@ -298,6 +424,8 @@ function setupRoofTools(){
  source.add(new Option('Eigener WMS','custom'))
  let requestId=0,previousPoint='',timer
  function clearRoofImage(){
+  G('rowControls').hidden=G('rowAuto').checked=true
+  G('rowLandscape').checked=false
   requestId++
   clearTimeout(timer)
   image=null;points=[];area=0
@@ -395,19 +523,19 @@ function setupRoofTools(){
   area=Math.abs(sum)/2*(nv('imageMeters')/canvas.width)**2/Math.cos(pitch*Math.PI/180)
   const usable=area-nv('blocked')
   const scale=canvas.width/nv('imageMeters')
-  let modules=0
-  if(points.length>=3&&scale>1&&Number.isFinite(scale)&&pitch<89){
-   const dx=1.1*scale,dy=1.82*scale*Math.cos(pitch*Math.PI/180)
-   const left=Math.min(...points.map(p=>p[0])),top=Math.min(...points.map(p=>p[1]))
-   ctx.fillStyle='#135489bb'
-   for(let x=left;x<canvas.width&&modules<200;x+=dx)for(let y=top;y<canvas.height&&modules<200;y+=dy){
-    if(![[x,y],[x+dx,y],[x,y+dy],[x+dx,y+dy]].every(([a,b])=>ctx.isPointInPath(a,b)))continue
-    if(modules>=Math.floor(usable/2))break
-    ctx.fillRect(x+1,y+1,dx-2,dy-2);modules++
-   }
-  }
+  G('rowControls').hidden=false
+  const layout=moduleLayout(points,scale,pitch,usable,G('rowAuto').checked?null:Number(G('rowAngle').value),G('rowLandscape').checked)
+  const modules=layout.rows.length
+  if(G('rowAuto').checked)G('rowAngle').value=layout.degrees
+  G('rowValue').textContent=hNum(layout.degrees)+'°'
+  ctx.save()
+  ctx.rotate(layout.angle)
+  ctx.fillStyle='#135489bb'
+  const gap=Math.min(1,layout.dx*.07,layout.dy*.07)
+  for(const [x,y] of layout.rows)ctx.fillRect(x+gap,y+gap,layout.dx-2*gap,layout.dy-2*gap)
+  ctx.restore()
   G('takeArea').disabled=!(area>=10&&area<=400&&usable>=5&&usable<=area&&pitch>=0&&pitch<90&&nv('imageMeters')>0)
-  G('drawArea').textContent=G('takeArea').disabled?'Mindestens drei Punkte, 10–400 m² Dachfläche und 5 m² nutzbare Fläche erforderlich.':hNum(area)+' m² bei '+pitch+'° · '+hNum(usable)+' m² nutzbar · ca. '+modules+' Module im vereinfachten, nordorientierten Raster (keine Montageplanung).'
+  G('drawArea').textContent=G('takeArea').disabled?'Mindestens drei Punkte, 10–400 m² Dachfläche und 5 m² nutzbare Fläche erforderlich.':hNum(area)+' m² bei '+pitch+'° · '+hNum(usable)+' m² nutzbar · ca. '+modules+' Module im vereinfachten Raster (keine Montageplanung).'
  }
  G('takeArea').disabled=true
  G('aerial').onchange=async e=>{

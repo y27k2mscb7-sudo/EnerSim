@@ -18,10 +18,11 @@ function advisorRelief(sys){
 function variantKey(o){return [o.kwp,o.cap,+o.wp,+o.ev].join('/')}
 function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},preview=false){
  const limit=$('#noLimit')?.checked?Infinity:nv('investLimit'),goal=$('#investGoal').selectedIndex
+ const build=newConstruction()
  const existing={kwp:$('#hasPv').checked?nv('exPv'):0,cap:$('#hasBat').checked?nv('exBat'):0,
   wp:$('#hasHp').checked&&$('#hpStat').value==='Vorhanden',ev:$('#hasWb').checked&&$('#wallStatus').value==='Vorhanden'}
  const canHeat=$('#hasHp').checked&&!existing.wp,canCar=$('#hasWb').checked&&!existing.ev
- const old=sim(existing),prior=cost(old)-nv('priorRelief')
+ const old=sim(build?{...existing,wp:canHeat,ev:canCar}:existing),prior=cost(old)-(build?0:nv('priorRelief'))
  const roof=roofCapacity()
  const max=Math.max(0,Math.round((roof-existing.kwp)*100)/100)
  const sizes=[...new Set([0,2,4,6,8,10,12,14,16,18,20,25,30,nv('kwp'),Math.min(max,30)])].filter(v=>v<=max)
@@ -40,7 +41,8 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
   if(net>limit+1e-7)return
   const gain=prior+controlAdjustment+p.avoided-cost(q)+p.relief.value(q)-p.gross*maintenance-nv('offerFee')-(offer?.fee||0)
   const powerDiff=cost(old)-cost(q)+(old.paid-q.paid)*fit
-  let balance=-net,pay=net===0?0:Infinity
+  const incremental=net-p.reference
+  let balance=-incremental,pay=incremental<=1e-7?0:Infinity
   for(let y=0;y<life;y++){
    const income=gain+powerDiff*((1+change)**y-1)
    if(balance<0&&balance+income>=0&&pay===Infinity)pay=y-balance/income
@@ -53,7 +55,8 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
   return row
  }
  for(const pump of canHeat?[false,true]:[false])for(const wall of canCar?[false,true]:[false]){
-  const avoided=(pump?nv('heat')*nv('oldHeatRate')/100:0)+(wall?tot.ev*nv('oldCarRate')/100:0)
+  if(build&&(pump!==canHeat||wall!==canCar))continue
+  const avoided=build?(Number(pump)*pumpCost+Number(wall)*wallCost)*maintenance:(pump?nv('heat')*nv('oldHeatRate')/100:0)+(wall?tot.ev*nv('oldCarRate')/100:0)
   const devices={wp:existing.wp||pump,ev:existing.ev||wall}
   const relief=advisorRelief(devices)
   for(const k of sizes)for(const c of stores){
@@ -67,7 +70,8 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
    if(invest>limit+1e-7)continue
    if(collect){collect.push(sys);continue}
    const base=prepared?.get(variantKey(sys))??sim(sys)
-   const row=assess({k,c,wall,pump,sys,gross,invest,avoided,relief},base)
+   const reference=build?Math.max(0,amounts[2]-grants[2])+Math.max(0,amounts[3]-pumpGrant):0
+   const row=assess({k,c,wall,pump,sys,gross,invest,avoided,relief,reference},base)
    if(!offers.some(o=>invest+Math.max(0,o.start-nv('grant4'))<=limit))continue
    if(!sys.wp&&!sys.ev&&!sys.cap)continue
    const key=[pump,wall,!!sys.cap].join()

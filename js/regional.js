@@ -64,7 +64,7 @@ function regionalFunding(candidate){
   verify=true;break
  }
  const possible=rates.map((v,i)=>Math.max(0,Math.round(100*Math.min(cost[i],v))/100))
- const enabled=$('#localAuto').checked&&(!verify||$('#localApproved').checked&&grantArea===id)
+ const enabled=$('#constructionMode')?.value!=='new'&&$('#localAuto').checked&&(!verify||$('#localApproved').checked&&grantArea===id)
  const applied=possible.map((v,i)=>enabled&&!nv('grant'+i)?v:0)
  const grants=applied.map((v,i)=>nv('grant'+i)||v)
  const total=applied.reduce((a,b)=>a+b,0)
