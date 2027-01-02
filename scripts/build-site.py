@@ -100,10 +100,17 @@ def page(slug,title,desc,content,js=''):
     head=head.replace('href="css/',f'href="{root}css/')
     if slug in examples:
         head=head.replace('</head>','<link rel="stylesheet" href="../css/wissen.css?v=2"><script defer src="../js/wissen.js?v=1"></script></head>')
+    mast=top(root,False)
+    if not slug:
+        head=head.replace('</head>','<link rel="stylesheet" href="./css/night.css"><link rel="preload" as="image" href="./assets/haus-abend.jpg"></head>')
+        mark='<svg width="48" height="34" viewBox="0 0 48 34" fill="#e1f9b9" aria-hidden="true"><path d="M12 1H34L21 22H0ZM30 12H48L35 33H17Z"/></svg>'
+        mast=re.sub(r'<svg.*?</svg>',mark,mast,count=1)
+        content=content.replace('@MAST@',mast)
+    else:
+        content=f'<div class="wrap">{mast}</div>\n'+content
     legacy='<script src="js/legacy-links.js"></script>' if not slug else ''
     emit(slug,head.replace('</head>',legacy+'</head>')+f"""<body data-root="{root}">
-<div id="intro"><div class="wrap">{top(root,False)}</div>
-{content.replace('@ROOT@',root)}
+<div id="intro">{content.replace('@ROOT@',root)}
 {footer}</div>{menu}
 <script src="{root}js/menu.js?v=pages-1"></script><script src="{root}js/site.js"></script>{js}
 </body></html>""")
@@ -114,14 +121,14 @@ def read(title,body,cta='',label='Zur Detailplanung'):
 def listlinks(items):
     return '<div class="linkList">'+''.join(link('../'+k+'/',v[0]) for k,v in items.items())+'</div>'
 
-icons=['M13 2 4 14h7l-1 8 10-13h-8z','M3 19V9m6 10V4m6 15v-7m6 7V6','M5 3h10l4 4v14H5z M9 10h6m-6 4h6m-6 4h4','M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7']
+icons=['M13 2 4 14h7l-1 8 10-13h-8z','M2 21V14H6V21ZM10 21V9H14V21ZM18 21V3H22V21Z','M14 21H4V2H15L19 6V10M14 2V7H19M7 10H12M7 14H10M20 16A4 4 0 1 1 12 16A4 4 0 1 1 20 16M19 19L23 23','M12 1V3M14 5A2 2 0 1 1 10 5A2 2 0 1 1 14 5M11 7L4 23M13 7L20 23M4 13Q12 20 20 13']
 cards=''
 for (slug,title),icon,desc,cta in zip(paths.items(),icons,[
  'Finde in etwa zwei Minuten eine erste Empfehlung für dein Budget.',
  'Nutze Rechnungen oder Smart-Meter-Daten für deinen Kostenvergleich.',
  'Vergleiche Preise und Anlagengrößen aus bis zu acht PDFs.',
  'Plane dein System mit Dach, Fahrzeiten, Heizung und Tarif.'],['Check starten','Daten einlesen','Angebote vergleichen','Haus planen']):
-    cards+=f'<a href="{slug}/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{icon}"/></svg><h3>{title}</h3><p>{desc}</p><b>{cta} →</b></a>'
+    cards+=f'<a href="{slug}/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{icon}"/></svg><h3>{title}</h3><p>{desc}</p><b>{cta} →</b></a>'
 questions=link('netzdienlichkeit/','Was bedeutet Netzdienlichkeit für mein Haus?')+''.join(link(k+'/',topics[k][0]) for k in ['batteriespeicher-rechner','v2h-rechner','waermepumpen-rechner','dynamischer-stromtarif','hems-rechner'])
 home=template('home').replace('@VISUAL@',template('visual')).replace('@PATHS@',cards).replace('@SAMPLE@',template('sample')).replace('@QUESTIONS@',questions).replace('@STEPS@',template('steps').replace('#planen','rechner/')).replace('@FAQ@',template('faq'))
 page('','Energierechner für PV, Speicher, Wärmepumpe und E-Auto','Simuliere dein Energiesystem und vergleiche Investitionskosten, mögliche Zuschüsse und Ersparnisse für dein Haus.',home)
