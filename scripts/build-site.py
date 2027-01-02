@@ -103,10 +103,9 @@ def page(slug,title,desc,content,js=''):
     mast=top(root,False)
     if not slug:
         head=head.replace('</head>','<link rel="stylesheet" href="./css/night.css"><link rel="preload" as="image" href="./assets/haus-abend.jpg"></head>')
-        mark='<svg width="48" height="34" viewBox="0 0 48 34" fill="#e1f9b9" aria-hidden="true"><path d="M12 1H34L21 22H0ZM30 12H48L35 33H17Z"/></svg>'
-        mast=re.sub(r'<svg.*?</svg>',mark,mast,count=1)
         content=content.replace('@MAST@',mast)
     else:
+        head=head.replace('</head>','<link rel="stylesheet" href="../css/interior.css?v=night-1"></head>')
         content=f'<div class="wrap">{mast}</div>\n'+content
     legacy='<script src="js/legacy-links.js"></script>' if not slug else ''
     emit(slug,head.replace('</head>',legacy+'</head>')+f"""<body data-root="{root}">
@@ -179,5 +178,6 @@ for slug,(entry,title,desc) in {**tools,'legacy':('intro','Energierechner','Plan
     content=re.sub(r'(js/(?:form|advisor|consultation|guide|storage|results|quick|hems|planner)\.js\?v=)[\w-]+',r'\1phase3-1',content)
     content=re.sub(r'((?:js/(?:analysis|guide|costs|planner|report)\.js|css/guide\.css)\?v=)[\w-]+',r'\1quality-1',content)
     content=re.sub(r'((?:js/(?:analysis|costs)\.js|css/guide\.css)\?v=)quality-1',r'\1curves-1',content)
+    content=content.replace('css/interior.css?v=retail-1','css/interior.css?v=night-1')
     emit(slug,content)
 Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+url+'</loc></url>\n' for url in urls)+'</urlset>\n')
