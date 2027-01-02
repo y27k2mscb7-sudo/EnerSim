@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
+const ctx=vm.createContext({})
+vm.runInContext(fs.readFileSync('js/analysis.js','utf8'),ctx)
+const {lastingPayback:pay,jointScenarios:cases,riskFlow}=ctx
+const base={life:10,net:2500,gain:500,powerDiff:400,rise:0,discount:0,year:7,replacement:0}
+assert.equal(pay(base.net,riskFlow(base).rows),5)
+assert.equal(pay(base.net,riskFlow({...base,replacement:1250}).rows),7.5)
+assert.equal(pay(base.net,riskFlow({...base,replacement:5000}).rows),null)
+assert.equal(pay(0,[{cash:0,balance:0}]),0)
+const weather=[{year:2025,saving:400,power:400},{year:2018,saving:500,power:490},{year:2020,saving:1e6,power:1e6,missing:1}]
+const [best,central,worst]=cases(base,3000,weather,2025)
+assert.equal(best.year,2018)
+assert.equal(central.pay,5)
+assert.equal(central.balance,riskFlow(base).balance)
+assert.equal(worst.year,2025)
+assert.ok(best.pay<central.pay&&worst.pay>central.pay)
+assert.equal(cases(base,3000,weather,2018)[1].pay,5)
+assert.equal(cases({...base,powerDiff:-400},3000,[],2025)[0].price,.8)
+assert.equal(cases({...base,gain:-500},3000,[],2025)[0].pay,null)
+console.log('Wetterauswahl, Ersatz, Preisrichtung und Amortisation geprüft')

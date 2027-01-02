@@ -133,7 +133,8 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const referenceGross=build?items[2].gross+items[3].gross:0
  const referenceNet=build?items[2].net+items[3].net:0
  const compare={net:Math.max(0,totals.net-referenceNet),gross:Math.max(0,totals.gross-referenceGross)}
- const before=S($('#hasPv').checked?nv('exPv'):0,$('#hasBat').checked?nv('exBat'):0,hp&&(build||!pump),wb&&(build||!wall))
+ const reference={kwp:$("#hasPv").checked?nv("exPv"):0,cap:$("#hasBat").checked?nv("exBat"):0,wp:hp&&(build||!pump),ev:wb&&(build||!wall)}
+ const before=S(reference.kwp,reference.cap,reference.wp,reference.ev)
  const heat=!build&&pump?nv('heat')*nv('oldHeatRate')/100:0
  const car=!build&&wall?tot.ev*nv('oldCarRate')/100:0
  const prior=cost(before)+heat+car+(build?referenceGross*nv('wart')/100:-nv('priorRelief'))
@@ -183,6 +184,6 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
   $('#annualGain').insertAdjacentHTML('beforeend','<p>'+assumption+'</p>')
  }
  balanceGraph(investmentFlow(gain,powerDiff,change,20,compare.net,true).series,compare,life)
- return {ceiling,decision,compare,gain,annual,prior,powerDiff,balance:path.at(-1),region,funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
+ return {reference,ceiling,decision,compare,gain,annual,prior,powerDiff,balance:path.at(-1),region,funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
 }
 

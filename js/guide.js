@@ -700,6 +700,7 @@ function setupRoofTools(){
  G('takeArea').onclick=()=>{
   const n=G('roofTarget').value
   changeValue('rf'+n,Math.round(area));changeValue('ru'+n,transfer)
+  markSource('ru'+n,'Bildauswertung');markSource('ru'+n+'Area',transfer)
  }
  G('gebaeude').addEventListener('input',draw)
  new MutationObserver(targets).observe(G('roofs'),{childList:true})

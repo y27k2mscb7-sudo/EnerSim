@@ -172,3 +172,9 @@ body:has(:is(#chapterDialog,#resultDialog)[open]){overflow:hidden}
  #resultToggle{background:#18392c;border:1px solid #608d51;border-radius:13px;color:#acfa68;cursor:pointer}
  #resultToggle::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px}
 }
+.qualityList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin:12px 0 24px}
+.qualityList a{display:grid;align-content:start;gap:6px;border:1px solid #335259;background:#112d32;padding:14px;border-radius:14px;color:#effbf7;text-decoration:none}
+.qualityList a:hover,.qualityList a:focus-visible{border-color:#acfa68}
+.qualityList strong{color:#ffcb86}
+.qualityList .observed{color:#acfa68}
+.qualityList small{font-size:14px;line-height:1.45;color:#c1d9db}

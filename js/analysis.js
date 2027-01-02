@@ -71,7 +71,78 @@ function measurementCheck(sys){
    (pv?.rating&&Math.abs(pv.rating-sys.kwp)>.01?'<p>Die PV-Leistung des Imports weicht von der geplanten Leistung ab.</p>':'')
  }finally{({tot,wp,pk}=original)}
 }
-function weatherCases(sys,cost){
+// Final crossing of the nominal balance. A later replacement can undo an earlier crossing.
+function lastingPayback(net,rows){
+ let last=rows.length-1
+ while(last>=0&&rows[last].balance>=-.005)last--
+ if(last===rows.length-1)return null
+ const debt=last<0?net:-rows[last].balance
+ if(debt<.005)return 0
+ return last+1+Math.min(1,debt/rows[last+1].cash)
+}
+function jointScenarios(base,gross,weather,selected){
+ const current=weather.find(w=>w.year===selected)
+ const usable=weather.filter(w=>!w.missing)
+ const years=current&&usable.length>=2?[current,...usable.filter(w=>w!==current)]:[current]
+ const results=[]
+ for(const w of years){
+  const gain=(w?.saving||0)-(current?.saving||0)
+  const power=(w?.power||0)-(current?.power||0)
+  for(const price of [.8,1,1.2])for(const change of [-.1,0,.1]){
+   const net=Math.max(0,base.net+gross*change)
+   const flow=riskFlow({...base,net,price,gain:base.gain+gain,powerDiff:base.powerDiff+power})
+   results.push({year:w?.year,price,change,net,balance:flow.balance,pay:lastingPayback(net,flow.rows)})
+  }
+ }
+ const middle=results.find(x=>x.year===current?.year&&x.price===1&&!x.change)
+ results.sort((a,b)=>(a.pay??Infinity)-(b.pay??Infinity)||b.balance-a.balance)
+ return [results[0],middle,results.at(-1)].map((item,i)=>({...item,label:['Optimistisch','Deine Modellannahmen','Konservativ'][i]}))
+}
+function dataQuality(s){
+ const origin=sourceMap()||{},b=s.budget,rows=[]
+ const source=id=>origin[id]||(String(blankProject[id])===G(id).value?'Standardwert':'Übernommen oder angepasst')
+ const add=(name,value,note,step,known=false)=>rows.push({name,value,note,step,known})
+ const measured=!!tot.meterLoad
+ add('Haushaltsstrom',measured?'Messreihe aktiv':G('manualLoads').checked?'Geräteprofil':source('kwh'),
+  measured?(tot.intervals?'Viertelstunden aus dem Import.':'Für die Stundenrechnung zusammengefasst.'):
+  'Zeitverlauf modelliert. Für mehr Genauigkeit ein vollständiges Verbrauchsjahr als CSV für die Planung übernehmen.','datenimport',measured)
+ add('Wetter',tot.weather,tot.outdoor?'Temperatur und Strahlung aus Stationsdaten, auf den Standort übertragen.':'Standort prüfen. Es wird ein Ersatzprofil verwendet.','standort',!!tot.outdoor&&!tot.missingMonths)
+ if(s.kwp){
+  const roofs=$$('.roof').map(r=>'ru'+r.dataset.roof).filter(id=>nv(id)>0)
+  const drawn=roofs.filter(id=>origin[id]==='Bildauswertung'&&Number(origin[id+'Area'])===nv(id)).length
+  add('Nutzbare Dachfläche',drawn?drawn+' von '+roofs.length+' Flächen im Bild vermessen':roofs.some(id=>origin[id]||source(id)!=='Standardwert')?'Eingabe oder Übernahme':'Standardwerte',
+   'Flächen, Maßstab, Hindernisse und Verschattung am Dach prüfen.','gebaeude')
+  add('PV-Erzeugung',tot.meterPV?'Messprofil je kWp':'Dachmodell',tot.meterPV?'Auf die geplante Leistung skaliert. Ausrichtung der Erweiterung prüfen.':'Ausrichtung, Neigung und Verluste mit dem Belegungsplan abgleichen.','pv',!!tot.meterPV)
+ }
+ if(s.hp)add('Wärmebedarf',source('heat'),newConstruction()?'Mit dem Energiebedarf aus der Gebäudeplanung abgleichen.':'Letzte Heizkostenabrechnung einlesen und Warmwasseranteil prüfen.',newConstruction()?'wp':'datenimport')
+ const priceIds=[['cPv','installPV'],['cBat','installBat'],['priceWall','installWall'],['pricePump','installPump']].flatMap((ids,i)=>b.items[i].gross?ids:[])
+ const standard=priceIds.filter(id=>source(id)==='Standardwert').length
+ add('Anschaffung und Einbau',!b.totals.gross?'Keine Neuinvestition':G('offerOrigin').value?'Angebotsplanung':standard?'Richtwerte enthalten':'Übernommen oder angepasst',
+  b.totals.gross?'Material, Montage und ggf. HEMS mit dem Angebot abgleichen. Aufteilungen können geschätzt sein.':'Bei Erweiterung auch Montage eintragen.','wirt')
+ add('Regionale Förderung',b.region.total?'Schätzung enthalten':b.region.grants.some(Boolean)?'Eigener Betrag':b.region.possible.some(Boolean)?'Möglichkeit prüfen':'Kein Betrag angesetzt',
+  'Programme und Fristen vor Auftrag prüfen. Ein Ansatz ist keine Zusage.','wirt')
+ return rows
+}
+function reliability(s,central,cases){
+ const weather=tot.meterPV?[]:cases
+ const scenarios=jointScenarios(central,s.budget.compare.gross,weather,tot.year)
+ const quality=dataQuality(s)
+ const count=weather.filter(w=>!w.missing).length
+ const assumptions=(count>=2?'Verglichen werden '+count+' vollständige DWD-Monatsprofile auf dem Stundenverlauf 2025 und dein gewähltes Wetter.':tot.meterPV?'Das importierte PV-Profil bleibt fest.':'Zu wenige vollständige Wetterjahre. Das aktuelle Wetterprofil bleibt fest.')+
+ ' Strombezugspreis und Bruttoinvestition variieren um ±20 % bzw. ±10 %. Zuschüsse, Wartung und HEMS-Vorteil bleiben fest. Wettereffekte werden als jährliche Differenz zur Referenz vor HEMS und § 14a angesetzt.'
+ const definition='Gezeigt wird der letzte Ausgleich der Mehrinvestition innerhalb von '+s.life+' Jahren, inklusive Alterung und Ersatz, vor Abzinsung. Schnellster und langsamster Verlauf, bei Gleichstand entscheidet der Endsaldo. Keine Wahrscheinlichkeiten. Die Grundrechnung bleibt unverändert.'
+ for(const x of scenarios){
+  x.term=x.pay===null?'Nicht in '+s.life+' Jahren':x.pay===0?'Sofort':hNum(Math.ceil(x.pay*10)/10)+' Jahre'
+  x.inputs=(x.year?'Wetter '+x.year:'Festes Profil')+' · Strom '+Math.round(x.price*100)+' % · Kosten '+Math.round((1+x.change)*100)+' %'
+ }
+ s.reliability={scenarios,quality,assumptions,definition}
+ return '<h3>Wann zahlt sich die Investition aus?</h3><div class="kpis">'+scenarios.map((x,i)=>
+  '<div class="kpi'+(i===1?' hl':'')+'"><div class="l">'+x.label+'</div><strong>'+x.term+'</strong><p>'+x.inputs+'</p>Endsaldo '+hMoney(x.balance)+'</div>').join('')+
+  '</div><p>'+definition+'</p><details><summary>Wie entstehen die Szenarien?</summary><p>'+assumptions+'</p></details>'+
+  '<h3>Datenqualität und nächste Schritte</h3><div class="qualityList">'+quality.map(x=>
+  '<a href="#'+x.step+'"><span>'+x.name+' ↗</span><strong class="'+(x.known?'observed':'')+'">'+esc(x.value)+'</strong><small>'+x.note+'</small></a>').join('')+'</div>'
+}
+function weatherCases(sys,cost,reference){
  const context=tot.weatherInput
  if(!context||!tot.outdoor)return []
  const original={tot,wp,pk},rows=[]
@@ -83,14 +154,16 @@ function weatherCases(sys,cost){
    if(sys.wp&&tot.thermal)wp=heatYear(heatParameters(tot.outdoor)).power
    if(tot.intervals)tot.intervals={...tot.intervals,pv:splitHours(pk)}
    const r=sim(sys)
-   rows.push({year,pv:r.pv,grid:r.grid,bill:cost(r),missing:tot.missingMonths})
+   const before=sim(reference),saving=cost(before)-cost(r)
+   const power=saving+(before.paid-r.paid)*nv("fit")/100
+   rows.push({year,saving,power,pv:r.pv,grid:r.grid,bill:cost(r),missing:tot.missingMonths})
   }
   return rows
  }finally{({tot,wp,pk}=original)}
 }
 function renderAnalysis(s,sys,cost){
  const host=$('#longTerm'),b=s.budget
- const cases=weatherCases(sys,cost)
+ const cases=weatherCases(sys,cost,b.reference)
  const valid=cases.filter(x=>!x.missing)
  const decay=nv('riskDecay')/100,loss=nv('degrade')/100,replace=nv('replaceYear')
  const effects=Array.from({length:s.life},(_,i)=>{
@@ -111,6 +184,7 @@ function renderAnalysis(s,sys,cost){
  s.risk=baseline
  host.hidden=false
  host.innerHTML=`<h2>Wie robust ist deine Planung?</h2>
+ ${reliability(s,central,cases)}
  <div class="kpis"><div class="kpi"><div class="l">Saldo mit Alterung und Ersatz</div><strong>${hMoney(baseline.balance)}</strong></div>
  <div class="kpi"><div class="l">Kapitalwert heute</div><strong>${hMoney(baseline.present)}</strong></div>
  <div class="kpi"><div class="l">Zeitschritt</div><strong>${quarters?'15':'60'} Minuten</strong></div></div>
