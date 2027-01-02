@@ -1,3 +1,18 @@
+function investmentFlow(gain,powerDiff,change,life,net,history=false){
+ let total=0,pay=net<=0?0:null
+ const series=history?[0]:null
+ for(let year=0;year<life;year++){
+  const income=gain+powerDiff*((1+change)**year-1)
+  if(pay===null&&income>0&&total+income>=net)pay=year+(net-total)/income
+  total+=income
+  if(history)series.push(total)
+ }
+ return {balance:total-net,pay,series}
+}
+function priceLimit(gross,balance,rate,years){
+ return gross+balance/(1+rate*years)
+}
+
 function newConstruction(){return $('#constructionMode')?.value==='new'}
 // KfW 458, one dwelling, conditions on 30 December 2026.
 function pumpFunding(){
@@ -89,6 +104,9 @@ function balanceGraph(series,totals,life){
  balanceObserver.observe(box)
  draw()
 }
+function limitText(limit,grant){
+ return limit<grant?'Betriebskosten selbst bei voller Förderung ungedeckt':hMoney(limit)
+}
 function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const pump=hp&&$('#hpStat').value==='Geplant',wall=wb&&$('#wallStatus').value==='Geplant'
  const items=[],notes=[],funding=pumpFunding(),region=regionalFunding()
@@ -124,18 +142,13 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const change=nv('steig')/100
  const after=focus?.r||r
  const powerDiff=cost(before)-cost(after)+(before.paid-after.paid)*nv('fit')/100
- let surplus=0,pay=compare.net===0?0:null,raw=compare.gross===0?0:null
- const path=[],series=[0]
- for(let y=1;y<=Math.max(life,20);y++){
- const benefit=gain+powerDiff*(Math.pow(1+change,y-1)-1)
- const cross=target=>benefit>0&&surplus+benefit>=target?y-1+(target-surplus)/benefit:null
- if(y<=20)series.push(surplus+benefit)
- if(y>life){surplus+=benefit;continue}
- if(pay===null)pay=cross(compare.net)
- if(raw===null)raw=cross(compare.gross)
- surplus+=benefit
- path.push(surplus-compare.net)
- }
+ const {pay,series}=investmentFlow(gain,powerDiff,change,life,compare.net,true)
+ const path=series.slice(1).map(v=>v-compare.net)
+ const raw=investmentFlow(gain,powerDiff,change,life,compare.gross).pay
+ const limit=priceLimit(totals.gross,path.at(-1),nv('wart')/100,life)
+ const verdict=path.at(-1)>.005?'Die Investition deckt ihre Kosten.':path.at(-1)<-.005?'Preis nachverhandeln oder Ausstattung prüfen.':'Die Investition liegt an der Kostengrenze.'
+ const decision=verdict+' Saldo nach '+life+' Jahren '+hMoney(path.at(-1))+'.'
+ const ceiling='Bruttopreisgrenze inkl. Einbau für das Gesamtpaket · '+limitText(limit,totals.grant)
  const term=t=>t===null?'Nicht in '+life+' Jahren':t===0?'Sofort':hNum(Math.ceil(t*10)/10)+' Jahre'
  const beyond=pay===null&&gain>0&&!change?' Bei unveränderter Ersparnis wären rechnerisch '+hNum(Math.ceil(compare.net/gain*10)/10)+' Jahre nötig. Das überschreitet die angenommene Nutzungsdauer.':''
  const summary=[[build?'Referenzhaus pro Jahr':'Bisherige Kosten pro Jahr',prior],['Davon bisherige Heizung und Ladung außerhalb des Stromvertrags',heat+car],['Stromkosten nach Umstellung inkl. § 14a',ct],[nv('offerFee')?'Wartung und weitere Kosten':'Wartung der neuen Komponenten',maintenance],...(focus?[['HEMS-Vorteil nach Gebühren',focus.net]]:[]),['Neue Betriebskosten im ersten Jahr',annual],['Ersparnis im ersten Jahr',gain],['Saldo nach '+life+' Jahren',path.at(-1)]]
@@ -144,6 +157,8 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  const titles=['Material','Einbau','Gesamt','Zuschuss','Eigenanteil']
  const keys=['hardware','work','gross','grant','net']
  $('#projectResult').innerHTML=`<h3>Was kostet deine Anlage?</h3>
+ <p><strong>${decision}</strong></p><p>${ceiling}. Bei festem Zuschuss und unveränderter Leistung variiert nur der wartungspflichtige Preis. Referenz und HEMS-Preis bleiben gleich.</p>
+ <details><summary>Welche Annahmen bestimmen das Ergebnis?</summary><p>${assumption}</p><p>Wartung ${hNum(nv('wart'))} % pro Jahr · ${$('#dyn').checked?'Dynamischer Tarif':'Festtarif '+hNum(nv('preis')*100)+' ct/kWh'} · Einspeisung ${hNum(nv('fit'))} ct/kWh${hp?' · Wärmepumpe '+esc($('#heatModel').value):''}. 8.760 Stunden im Modelljahr 2025.</p><a href="${document.body.dataset.root}methodik/#referenzen">Referenzrechnungen prüfen →</a></details>
  <div class="kpis">${[['Eigenanteil',fmt(totals.net)],['Förderung',fmt(totals.grant)],['Ersparnis im 1. Jahr',fmt(gain)],['Amortisation',term(pay)]].map(([l,v],i)=>'<div class="kpi '+(i===0||i===3?'hl':'')+'"><div class="l">'+l+'</div><strong>'+v+'</strong></div>').join('')}</div>
  <div class="hemTable"><table class="tb"><thead><tr><th>Komponente</th>${titles.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${[...items,totals].map(x=>'<tr><td>'+x.label+'<small>'+x.status+'</small></td>'+keys.map(k=>'<td>'+fmt(x[k])+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
  <p>${esc(region.summary)}</p><p>${funding.label} <a href="#wirt">Förderung prüfen →</a> ${focus?'Der HEMS-Zuschuss gilt nur für die Gesamtinvestition. Der Produktvergleich rechnet vor Zuschüssen.':''}</p>
@@ -161,13 +176,13 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  </div>
  <div class="costRows">${summary.map(([l,v])=>'<div class="row"><span>'+l+'</span><b>'+fmt(v)+'</b></div>').join('')}</div>
  <details class="as"><summary>Jährlicher Saldo nach Investition</summary>${path.map((v,i)=>'<div class="row"><span>Jahr '+(i+1)+'</span><b>'+fmt(v)+'</b></div>').join('')}</details>
- <p class="hint">${assumption} Der separate Stromkostenvergleich bezieht sich auf dieselben Verbraucher ohne PV und Speicher.</p>
+ <p class="hint">Der separate Stromkostenvergleich bezieht sich auf dieselben Verbraucher ohne PV und Speicher.</p>
  <a href="#wirt">Preise, Einbau und Förderungen anpassen →</a>`
- $('#annualGain').innerHTML='<h3>'+(gain<0?'Mehrkosten':'Ersparnis')+' im ersten Jahr</h3><strong>'+fmt(Math.abs(gain))+'</strong><p>'+(build?'Referenzhaus ':'Bisher ')+fmt(prior)+' · Mit deiner Anlage '+fmt(annual)+'</p><p>Vergleich der jährlichen Betriebskosten einschließlich Wartung'+(focus?' und HEMS-Gebühren':'')+'. Die Investition und Förderungen findest du am Ende der Ergebnisse.</p>'
+ $('#annualGain').innerHTML='<h3>'+(gain<0?'Mehrkosten':'Ersparnis')+' im ersten Jahr</h3><strong>'+fmt(Math.abs(gain))+'</strong><p>'+(build?'Referenzhaus ':'Bisher ')+fmt(prior)+' · Mit deiner Anlage '+fmt(annual)+'</p><p>'+decision+'</p><p>Vergleich der jährlichen Betriebskosten einschließlich Wartung'+(focus?' und HEMS-Gebühren':'')+'. Die Investition und Förderungen findest du am Ende der Ergebnisse.</p>'
  if(build){
   $('#annualGain').insertAdjacentHTML('beforeend','<p>'+assumption+'</p>')
  }
- balanceGraph(series,compare,life)
- return {compare,gain,annual,prior,powerDiff,balance:path.at(-1),region,funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
+ balanceGraph(investmentFlow(gain,powerDiff,change,20,compare.net,true).series,compare,life)
+ return {ceiling,decision,compare,gain,annual,prior,powerDiff,balance:path.at(-1),region,funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
 }
 

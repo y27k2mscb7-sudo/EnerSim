@@ -240,9 +240,12 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
   const trial=plans.get(key)
   const {start,fee,priced,purchase,extra}=managerPrice(i,o)
   const net=fee===null?null:trial.gross-fee
-  const balance=priced?net*years-start:null
+  const powerDiff=$('#dyn').checked?base.spot-trial.r.spot+(base.grid-trial.r.grid)*nv('surcharge')/100:(base.grid-trial.r.grid)*nv('preis')
+  const change=nv('steig')/100
+  const flow=priced?investmentFlow(net,powerDiff,change,years,start):null
+  const balance=flow?.balance??null
   fitCheck.status=!compatible?'Keine passende Flexibilität':!priced?'Preis offen · Angebot ergänzen':'Funktionsprofil · Gerätefreigabe prüfen'
-  return {...trial,index:i,m,compatible,fitCheck,start,fee,priced,purchase,extra,net,balance,pay:priced&&net>.005?start/net:null}
+  return {...trial,index:i,m,compatible,fitCheck,start,fee,priced,purchase,extra,net,balance,powerDiff,change,pay:flow?.pay??null}
  }
  if(preview){
   const candidates=new Map()
@@ -262,7 +265,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
   return null
  }
  const rec=!top?'Keine Rangfolge ohne vollständige Produktkosten.':top.balance>.005?'Bestes vollständig bepreistes Profil über '+years+' Jahre: '+top.m.name+' ('+hMoney(top.balance)+').':'Über '+years+' Jahre ist keine der vollständig bepreisten Produktoptionen günstiger als der Betrieb ohne HEMS.'
- const managed=focus.r,fmtPay=x=>!x.priced?'Preis offen':x.pay===null?'Keine Amortisation':x.pay===0?'Ab Betriebsbeginn':hNum(x.pay)+' Jahre'
+ const managed=focus.r,fmtPay=x=>!x.priced?'Preis offen':x.pay===null?'Nicht im Vergleichszeitraum':x.pay===0?'Ab Betriebsbeginn':hNum(x.pay)+' Jahre'
  const rows=[['Autarkie',hAuto(base),hAuto(managed),'%'],['Eigenverbrauchsquote',hShare(base),hShare(managed),'%'],['Selbst genutzter Solarstrom',base.self,managed.self,'kWh'],['Netzbezug',base.grid,managed.grid,'kWh'],['Stromkosten',plain,bill(managed),'€'],...(focus.fee===null?[]:[['Kosten inkl. laufendem HEMS',plain,bill(managed)+focus.fee,'€']])]
  const leaf=focus.fitCheck,canGrid=focus.available[6]
  for(const x of options){
@@ -316,9 +319,9 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
   const amount=v=>v===null?'Offen':hMoney(v)
   const status=x===top&&top.balance>.005?'Beste Bilanz':!x.priced?'Angebot ergänzen':''
   return '<tr><td>'+productLink(x.m)+(status?' <small>'+status+'</small>':'')+'</td><td>'+amount(x.start)+'</td><td>'+amount(x.fee)+'</td>'+
-   (x.compatible?'<td>'+amount(x.gross)+'</td><td>'+amount(x.net)+'</td><td>'+amount(x.balance)+'</td><td>'+(x.net===null?'Offen':x.net>0?hMoney(x.net*years):'Kein Überschuss')+'</td>':'<td colspan="4">'+x.fitCheck.status+'</td>')+'</tr>'
+   (x.compatible?'<td>'+amount(x.gross)+'</td><td>'+amount(x.net)+'</td><td>'+amount(x.balance)+'</td><td>'+(!x.priced?'Offen':x.balance+x.start>0?hMoney(x.balance+x.start):'Kein Überschuss')+'</td>':'<td colspan="4">'+x.fitCheck.status+'</td>')+'</tr>'
  }).join('')}</table></div>
- <p>Richtwerte oder eigene Angaben. Enpal und RailX+ verwenden ohne eigenes Angebot geschätzte Paket- bzw. Vergleichspreise. Die Rangfolge berücksichtigt Funktionen, Einmalkosten und jährliche Gebühren vor Zuschüssen. Offene Preise bleiben außerhalb der Wertung. Bitte prüfe die Kompatibilität beim Hersteller.</p><p>Die Kaufpreisgrenze zeigt, wie viel du inklusive Einrichtung höchstens zahlen kannst, um nach ${years} Jahren die Kosten zu decken.</p><p class="hint">Gleiche Anlage, gleicher Energiebedarf und Tarif. Wir testen zeitlich verschobene Lade- und Heizpläne gegen den Ausgangsplan und behalten den günstigsten. Die aktivierten Zusatzfunktionen werden für jedes System stufenweise getestet. Ideale Kenntnis der simulierten Stundenwerte, konstante Preise und keine Finanzierung. Ergebnisse sind Potenziale, keine Produktgarantien. Die übrigen Ergebnistabellen zeigen den Ausgangsfall ohne HEMS.</p><a href="#hems">Annahmen ändern →</a>`
+ <p>Strompreissteigerung ${hNum(nv('steig'))} % pro Jahr auf den Netzbezug. Richtwerte oder eigene Angaben. Enpal und RailX+ verwenden ohne eigenes Angebot geschätzte Paket- bzw. Vergleichspreise. Die Rangfolge berücksichtigt Funktionen, Einmalkosten und jährliche Gebühren vor Zuschüssen. Offene Preise bleiben außerhalb der Wertung. Bitte prüfe die Kompatibilität beim Hersteller.</p><p>Die Kaufpreisgrenze zeigt, wie viel du inklusive Einrichtung höchstens zahlen kannst, um nach ${years} Jahren die Kosten zu decken.</p><p class="hint">Gleiche Anlage, gleicher Energiebedarf und Tarif. Wir testen zeitlich verschobene Lade- und Heizpläne gegen den Ausgangsplan und behalten den günstigsten. Die aktivierten Zusatzfunktionen werden für jedes System stufenweise getestet. Ideale Kenntnis der simulierten Stundenwerte, gleichbleibende Gebühren und keine Finanzierung. Ergebnisse sind Potenziale, keine Produktgarantien. Die übrigen Ergebnistabellen zeigen den Ausgangsfall ohne HEMS.</p><a href="#hems">Annahmen ändern →</a>`
  drawHemsHorizon(result.querySelector(".hemHorizon"),options)
  return {focus,years,rec,rows,labels,fmtPay:fmtPay(focus),options}
 }
@@ -327,8 +330,9 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
 // Same constant annual net benefit and upfront costs as the product comparison.
 function hemsHorizon(options){
  const ranked=options.filter(x=>x.compatible&&x.priced).map(x=>{
-  const series=Array.from({length:21},(_,year)=>x.net*year-x.start)
-  return {...x,series,end:Math.round(series[20]*100)}
+  const flow=investmentFlow(x.net,x.powerDiff??0,x.change??0,20,x.start,true)
+  const series=flow.series.map(v=>v-x.start)
+  return {...x,pay:flow.pay,series,end:Math.round(series[20]*100)}
  }).sort((a,b)=>b.end-a.end||a.index-b.index)
  const winners=ranked.filter(x=>x.end>0&&x.end===ranked[0].end)
  return {ranked,winners}
@@ -347,7 +351,7 @@ function drawHemsHorizon(host,options){
  const leader=winners.length?winners.map(name).join(' · '):'Ohne HEMS'
  host.innerHTML=`
  <div class="hhTop"><div><span>Höchste Nettoersparnis nach 20 Jahren</span><strong>${leader}</strong></div><b>${hMoney(winners.length?winners[0].series[20]:0)}</b></div>
- <p class="hint">${winners.length?'':'Kein verglichenes System erzielt einen positiven Saldo. '}Die Linien starten mit den Kosten für Kauf und Einbau. Der Schnittpunkt mit 0 € zeigt die Amortisation. Grundlage sind konstante jährliche Einsparungen nach Gebühren, vor Zuschüssen.</p>
+ <p class="hint">${winners.length?'':'Kein verglichenes System erzielt einen positiven Saldo. '}Die Linien starten mit den Kosten für Kauf und Einbau. Der Schnittpunkt mit 0 € zeigt die Amortisation. Grundlage sind jährliche Einsparungen nach Gebühren, vor Zuschüssen.</p>
  <div class="hhPlot"><svg role="img" aria-label="Kumulierter Saldo je HEMS in Euro von Jahr 0 bis 20. Einzelwerte stehen unter dem Regler."></svg></div>
  <label class="hhSlider">Jahr <output>20</output><input type="range" min="0" max="20" value="20" step="1" aria-label="Vergleichsjahr"></label>
  <div class="hhActions"><button type="button" class="btn">Alle zeigen</button><button type="button" class="btn">Beste drei</button></div>
@@ -363,7 +367,7 @@ function drawHemsHorizon(host,options){
   host.querySelector('output').textContent=year
   host.querySelector('.hhHead span:last-child').textContent='Jahr '+year
   const shown=ranked.filter(x=>visible.has(x.index))
-  const bounds=shown.flatMap(x=>[x.series[0],x.series[20]])
+  const bounds=shown.flatMap(x=>x.series)
   const low=Math.min(0,...bounds),high=Math.max(0,...bounds)
   const raw=Math.max(1,(high-low)/5),base=10**Math.floor(Math.log10(raw))
   const step=[1,2,2.5,5,10].find(n=>n*base>=raw)*base
@@ -381,7 +385,7 @@ function drawHemsHorizon(host,options){
   for(const x of shown.reverse().sort((a,b)=>Number(a.index===highlight)-Number(b.index===highlight))){
    const color=colors[x.index],active=x.index===highlight
    plot+='<g opacity="'+(highlight===null||active?1:.22)+'">'
-   plot+=line(0,y(-x.start),100,y(x.series[20]),color,'stroke-width="'+(active?4:2)+'"')
+   for(let t=1;t<=20;t++)plot+=line(5*(t-1),y(x.series[t-1]),5*t,y(x.series[t]),color,'stroke-width="'+(active?4:2)+'"')
    if(x.pay!==null&&x.pay<=20)plot+='<circle cx="'+5*x.pay+'%" cy="'+y(0)+'" r="4" fill="#10232a" stroke="'+color+'" stroke-width="2"/>'
    plot+='<circle cx="'+year*5+'%" cy="'+y(x.series[year])+'" r="4" fill="'+color+'"/></g>'
   }
