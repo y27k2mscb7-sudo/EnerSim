@@ -22,6 +22,7 @@ urls=[]
 def emit(slug,page):
     out=Path(slug,'index.html') if slug!='legacy' else Path('EnerSim.html')
     out.parent.mkdir(exist_ok=True)
+    page=re.sub(r'((?:css/menu\.css|js/menu\.js))(?:\?v=[\w-]+)?',r'\1?v=nav-2',page)
     out.write_text('\n'.join(line.rstrip() for line in page.splitlines())+'\n')
     if slug not in waiting|{'legacy','projekte'}:urls.append(base+(slug+'/' if slug else ''))
 
@@ -36,17 +37,34 @@ def link(url,label):
 def navigation(root,app):
     def group(items):
         return '\n'.join(link(root+k+'/',v) for k,v in items.items())
-    home=link(root,'Startseite')
-    anchors=group(paths)
-    if app:
-        anchors='\n'.join(link('#'+tools[k][0],v) for k,v in paths.items() if k!='projekte')+'\n<button type="button" id="menuProjects">Meine Projekte</button>'
+    icons={
+        'schnellcheck':'M13 2 4 14h7l-1 8 10-13h-8z',
+        'verbrauchsanalyse':'M4 20V10m6 10V4m6 16v-7m5 7H2',
+        'angebotspruefung':'M13 3H4v18h9M8 8h6M8 12h3m4 5 2 2 5-6M13 3l5 5v2',
+        'rechner':'M3 11 12 3l9 8v10H3zM9 21v-7h6v7',
+        'projekte':'M2 5h8l2 3h10v12H2zM2 11h20'}
+    def action(k):
+        icon=f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{icons[k]}"/></svg>'
+        label=icon+paths[k]
+        if app and k=='projekte':
+            return f'<button type="button" id="menuProjects">{label}</button>'
+        href='#'+tools[k][0] if app else root+k+'/'
+        return f'<a href="{href}">{label}</a>'
+    anchors=''.join(action(k) for k in ['schnellcheck','rechner','verbrauchsanalyse','angebotspruefung','projekte'])
     menu=f"""<dialog id="siteMenu" aria-labelledby="menuTitle">
 <div class="menuHead"><h2 id="menuTitle">Menü</h2><button type="button" id="menuClose" aria-label="Menü schließen" autofocus>×</button></div>
-<nav aria-label="Hauptmenü">{home}{anchors}
-<small>Wissen und Planung</small>
-{link(root+'#ablauf','So funktioniert’s')}{group({'demo':'3D-Beispiel','foerderungen':'Förderungen','wissen':'Energiewissen','netzdienlichkeit':'Netzdienlichkeit'})}
-{group({k:t[1] for k,t in topics.items()})}
-<small>Service</small>{link(root+'#faq','Häufige Fragen')}{group({'methodik':'Methodik und Quellen',**service})}</nav></dialog>"""
+<nav aria-label="Hauptmenü">
+<div class="menuHome">{link(root,'Startseite')}</div>
+<div class="menuActions">{anchors}</div>
+<details name="menuSection"><summary>Einstieg</summary>
+{link(root+'#ablauf','So funktioniert’s')}{group({'demo':'3D-Beispiel','foerderungen':'Förderungen'})}</details>
+<details name="menuSection"><summary>Energiewissen</summary>
+{group({'wissen':'Alle Themen','netzdienlichkeit':'Netzdienlichkeit'})}
+{group({k:t[1] for k,t in topics.items()})}</details>
+<details name="menuSection"><summary>Hilfe &amp; Kontakt</summary>
+{link(root+'#faq','Häufige Fragen')}{group({'methodik':'Methodik und Quellen',**{k:service[k] for k in ['beratung','kontakt','ueber-uns']}})}</details>
+<div class="menuLegal">{group({k:service[k] for k in ['impressum','datenschutz','haftung']})}</div>
+</nav></dialog>"""
     links='<div class="links">'+group({'methodik':'Methodik und Quellen',**service})+'</div>'
     foot='<footer class="wrap bottom">'+links+'<p>Energy Simulation Tool · Modellrechnung für Einfamilienhäuser in Deutschland</p></footer>'
     return menu,links,foot
