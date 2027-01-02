@@ -91,12 +91,19 @@ function jointScenarios(base,gross,weather,selected){
   for(const price of [.8,1,1.2])for(const change of [-.1,0,.1]){
    const net=Math.max(0,base.net+gross*change)
    const flow=riskFlow({...base,net,price,gain:base.gain+gain,powerDiff:base.powerDiff+power})
-   results.push({year:w?.year,price,change,net,balance:flow.balance,pay:lastingPayback(net,flow.rows)})
+   results.push({year:w?.year,price,change,net,gainDelta:gain,powerDelta:power,balance:flow.balance,pay:lastingPayback(net,flow.rows)})
   }
  }
  const middle=results.find(x=>x.year===current?.year&&x.price===1&&!x.change)
  results.sort((a,b)=>(a.pay??Infinity)-(b.pay??Infinity)||b.balance-a.balance)
  return [results[0],middle,results.at(-1)].map((item,i)=>({...item,label:['Optimistisch','Deine Modellannahmen','Konservativ'][i]}))
+}
+// Keep the selected assumptions even when the project lifetime differs from the chart.
+function scenarioLines(base,scenarios){
+ return scenarios.map(({label,net,price,gainDelta,powerDelta})=>{
+  const {rows}=riskFlow({...base,life:20,net,price,gain:base.gain+gainDelta,powerDiff:base.powerDiff+powerDelta})
+  return {name:label,data:[-net,...rows.map(row=>row.balance)],cross:lastingPayback(net,rows)??-1}
+ })
 }
 function dataQuality(s){
  const origin=sourceMap()||{},b=s.budget,rows=[]
@@ -166,7 +173,7 @@ function renderAnalysis(s,sys,cost){
  const cases=weatherCases(sys,cost,b.reference)
  const valid=cases.filter(x=>!x.missing)
  const decay=nv('riskDecay')/100,loss=nv('degrade')/100,replace=nv('replaceYear')
- const effects=Array.from({length:s.life},(_,i)=>{
+ const effects=Array.from({length:Math.max(s.life,20)},(_,i)=>{
   const age=replace>0&&i+1>=replace?i+1-replace:i
   const kwp=sys.kwp-nv('kwp')*(1-(1-decay)**i),cap=sys.cap*(1-loss)**age
   const aged=kwp===sys.kwp&&cap===sys.cap?s.r:sim({...sys,kwp,cap})
@@ -200,6 +207,8 @@ function renderAnalysis(s,sys,cost){
  <p>${tot.meterPV?'Importierte PV hat Vorrang. Die folgenden Werte gelten nur für das Dachmodell. ':''}${tot.outdoor?'Horizontverlust '+n0(tot.shadeLoss*sys.kwp)+' kWh · Wechselrichterbegrenzung '+n0(tot.clipLoss*sys.kwp)+' kWh vor Abregelung.':'Bei Ersatzwetter sind Horizont und Wechselrichter nicht modelliert.'} ${tot.thermal?'COP-Profil · '+esc($('#copMap').value):''} <a href="#pv">Dachmodell bearbeiten →</a></p></details>
  ${trace?'<details><summary>Viertelstunden ansehen</summary><p>Haushalt und PV aus Messwerten oder interpolierten Stundenprofilen. Wärmepumpe, Auto, Tarife und Steuerbefehle stündlich. Ohne HEMS. Zeit in MEZ ohne Sommerzeit.</p><label>Tag 2025 <input id="intervalDay" type="number" min="1" max="365" value="1"></label><div id="intervalRows"></div></details>':''}
  <details><summary>Plan und Betrieb vergleichen</summary>${measurementCheck(sys)}</details>`
+ const basic=investmentFlow(b.gain,b.powerDiff,central.rise,20,b.compare.net,true)
+ balanceGraph(basic.series,b.compare,scenarioLines(central,s.reliability.scenarios))
  for(const details of host.querySelectorAll('details'))details.classList.add('as')
  if(trace){
   const day=$('#intervalDay')
