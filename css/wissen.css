@@ -1,0 +1,9 @@
+#intro .example{margin:28px 0;padding:clamp(16px,4vw,32px);border:1px solid #33565b;border-radius:20px;background:linear-gradient(125deg,#113337,#0a2029);color:#effbf7}
+#intro .example small{font-size:12px;letter-spacing:.13em;color:#acfa68;font-weight:650}
+#intro .example h2{margin:8px 0 22px;font-size:clamp(20px,3vw,26px)}
+.example .measure{display:grid;grid-template-columns:1fr auto;align-items:end;gap:7px 12px;margin:16px 0;font-size:clamp(14px,2vw,17px)}
+.example .measure strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.example .measure i{grid-column:1/-1;background:#27464d;height:12px;border-radius:6px;overflow:hidden}
+.example .measure i::before{content:'';display:block;width:var(--share);height:100%;background:#63d5ea;border-radius:6px}
+.example .measure:first-of-type i::before{background:#acfa68}
+.example figcaption{color:#c3dadb;font-size:15px;line-height:1.55;border-top:1px solid #33565b;padding-top:16px;margin-top:22px}

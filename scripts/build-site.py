@@ -8,6 +8,19 @@ def template(name):
 
 base='https://y27k2mscb7-sudo.github.io/EnerSim/'
 topics=json.loads(Path('scripts/site/topics.json').read_text())
+examples=json.loads(Path('scripts/site/examples.json').read_text())
+
+def example(slug):
+    data=examples[slug]
+    peak=max(value for _,value in data['bars'])
+    chart='<figure class="example"><small>RECHENBEISPIEL</small><h2>'+escape(data['title'])+'</h2>'
+    for label,value in data['bars']:
+        show_cents=data['unit']=='€' and any(isinstance(v,float) for _,v in data['bars'])
+        number=(f'{value:,.2f}' if show_cents else f'{value:,}').translate(str.maketrans(',.','.,'))
+        chart+=f'<div class="measure"><span>{escape(label)}</span><strong>{number} {escape(data["unit"])}</strong><i aria-hidden="true" style="--share:{100*value/peak:.3f}%"></i></div>'
+    chart+='<figcaption>'+escape(data['note'])+'</figcaption></figure>'
+    return chart+''.join(f'<h2>{escape(title)}</h2><p>{escape(body)}</p>' for title,body in data['sections'])
+
 tools={
  'schnellcheck':('schnellcheck','Schnellcheck für dein Energiebudget','Finde mit wenigen Angaben eine erste Kombination aus Solaranlage, Speicher, Wärmepumpe und Wallbox.'),
  'verbrauchsanalyse':('datenimport','Verbrauch analysieren','Werte Rechnungen und Viertelstundenwerte aus. Vergleiche fünf Stromkostenszenarien mit deinem eigenen Verbrauch.'),
@@ -81,6 +94,8 @@ def page(slug,title,desc,content,js=''):
     head=template('app').split('<body')[0].replace('@TITLE@',escape(title)+' · Energy Simulation Tool').replace('@META@',meta(slug,desc))
     head=re.sub('<link rel="stylesheet" href="css/(quick|offers|import|projects)\\.css[^"]*">','',head)
     head=head.replace('href="css/',f'href="{root}css/')
+    if slug in examples:
+        head=head.replace('</head>','<link rel="stylesheet" href="../css/wissen.css?v=1"></head>')
     legacy='<script src="js/legacy-links.js"></script>' if not slug else ''
     emit(slug,head.replace('</head>',legacy+'</head>')+f"""<body data-root="{root}">
 <div id="intro"><div class="wrap">{top(root,False)}</div>
@@ -107,14 +122,16 @@ questions=link('netzdienlichkeit/','Was bedeutet Netzdienlichkeit für mein Haus
 home=template('home').replace('@VISUAL@',template('visual')).replace('@PATHS@',cards).replace('@SAMPLE@',template('sample')).replace('@QUESTIONS@',questions).replace('@STEPS@',template('steps').replace('#planen','rechner/')).replace('@FAQ@',template('faq'))
 page('','Energierechner für PV, Speicher, Wärmepumpe und E-Auto','Simuliere dein Energiesystem und vergleiche Investitionskosten, mögliche Zuschüsse und Ersparnisse für dein Haus.',home)
 page('demo','Interaktives 3D-Energiehaus','Entdecke vier Beispielszenarien mit animierten Energieflüssen, Wetter und Tagesdiagramm.',read('Dein Haus im Energiefluss',template('sample').replace('id="sample"','id="sample" data-start="yes"')))
-page('netzdienlichkeit','Netzdienlichkeit und § 14a EnWG','Was bedeutet Netzsteuerung für dein Haus? Vorteile, Kosten, Smart Meter und Steuerbox im Überblick.',read('Netzdienlichkeit im Alltag',template('grid'),'../rechner/#netz','Geräte im Rechner prüfen'))
-page('wissen','Energiewissen und Sektorenkopplung','Wie arbeiten PV, Wärmepumpe, Speicher und Wallbox zusammen? Erkunde den Beispieltag und die einzelnen Technologien.',read('Energiewissen für dein Zuhause',listlinks(topics))+template('sectors'),'<script src="../js/landing.js"></script>')
+page('netzdienlichkeit','Netzdienlichkeit und § 14a EnWG','Was bedeutet Netzsteuerung für dein Haus? Vorteile, Kosten, Smart Meter und Steuerbox im Überblick.',read('Netzdienlichkeit im Alltag',template('grid').replace('@EXAMPLE@',example('netzdienlichkeit')),'../rechner/#netz','Geräte im Rechner prüfen'))
+page('wissen','Energiewissen und Sektorenkopplung','Wie arbeiten PV, Wärmepumpe, Speicher und Wallbox zusammen? Erkunde den Beispieltag und die einzelnen Technologien.',read('Energiewissen für dein Zuhause',listlinks({'netzdienlichkeit':['Wie funktioniert Netzdienlichkeit im Alltag?'],**topics}))+template('sectors'),'<script src="../js/landing.js"></script>')
 page('foerderungen','Förderungen für Heizung und Energiesystem','Vergleiche den Eigenanteil beim Heizungstausch und prüfe mögliche regionale Zuschüsse und Netzentgelte.',read('Welche Förderung passt zu deinem Vorhaben?','<p>Für PV, Batteriespeicher und Wallbox prüft die Detailplanung ausgewählte regionale Förderprogramme anhand des Standorts. Sie deckt nicht alle Gemeinden ab. Ein Betrag von 0 € schließt weitere Programme nicht aus.</p><p>Die KfW-Schätzung im Rechner hat den Stand Dezember 2026. Prüfe die aktuellen Bedingungen beim Fördergeber vor einer Beauftragung.</p>','../rechner/#wirt','Förderungen im Rechner prüfen')+template('funding'),'<script src="../js/payback.js"></script>')
 page('methodik','Berechnungsmethodik und Datenquellen','So simuliert der Rechner Verbrauch, PV, dynamische Tarife und Speicher im Modelljahr 2025.',read('So entsteht deine Simulation',template('method'),'../rechner/'))
 for slug,(title,short,step,h1,a,h2,b) in topics.items():
     path={'datenimport':'verbrauchsanalyse','angebote':'angebotspruefung'}.get(step)
     url='../'+path+'/' if path else '../rechner/#'+step
-    body=f'<h2>{h1}</h2><p>{a}</p><h2>{h2}</h2><p>{b}</p><p><a href="../methodik/">So rechnet das Modell</a> · <a href="../wissen/">Alle Themen</a></p>'
+    body=f'<h2>{h1}</h2><p>{a}</p>{example(slug)}<h2>{h2}</h2><p>{b}</p><p><a href="../methodik/">So rechnet das Modell</a> · <a href="../wissen/">Alle Themen</a></p>'
+    if slug=='14a-enwg-rechner':
+        body+='<p><a href="https://www.bundesnetzagentur.de/DE/Vportal/Energie/SteuerbareVBE/Netzentgelt_table.html">Bundesnetzagentur · Voraussetzungen und Module</a></p>'
     page(slug,title,a,read(title,body,url,short if path else 'Im Rechner ausprobieren'))
 
 for slug,body in {
