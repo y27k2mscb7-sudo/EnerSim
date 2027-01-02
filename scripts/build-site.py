@@ -10,16 +10,20 @@ base='https://y27k2mscb7-sudo.github.io/EnerSim/'
 topics=json.loads(Path('scripts/site/topics.json').read_text())
 examples=json.loads(Path('scripts/site/examples.json').read_text())
 
+basics=json.loads(Path('scripts/site/basics.json').read_text())
+
 def example(slug):
     data=examples[slug]
     peak=max(value for _,value in data['bars'])
-    chart='<figure class="example"><small>RECHENBEISPIEL</small><h2>'+escape(data['title'])+'</h2>'
+    heading,*paragraphs=basics[slug]
+    intro=f'<h2>{escape(heading)}</h2>'+''.join(f'<p>{escape(text)}</p>' for text in paragraphs)
+    chart=f'<figure class="example" data-topic="{slug}" data-unit="{data["unit"]}"><small>RECHENBEISPIEL</small><h2>'+escape(data['title'])+'</h2>'
     for label,value in data['bars']:
         show_cents=data['unit']=='€' and any(isinstance(v,float) for _,v in data['bars'])
         number=(f'{value:,.2f}' if show_cents else f'{value:,}').translate(str.maketrans(',.','.,'))
         chart+=f'<div class="measure"><span>{escape(label)}</span><strong>{number} {escape(data["unit"])}</strong><i aria-hidden="true" style="--share:{100*value/peak:.3f}%"></i></div>'
     chart+='<figcaption>'+escape(data['note'])+'</figcaption></figure>'
-    return chart+''.join(f'<h2>{escape(title)}</h2><p>{escape(body)}</p>' for title,body in data['sections'])
+    return intro+chart+'<p class="exampleContext">Die folgenden Zahlen beziehen sich auf das ursprüngliche Beispiel. Deine Änderungen gelten nur für die Grafik.</p>'+''.join(f'<h2>{escape(title)}</h2><p>{escape(body)}</p>' for title,body in data['sections'])
 
 tools={
  'schnellcheck':('schnellcheck','Schnellcheck für dein Energiebudget','Finde mit wenigen Angaben eine erste Kombination aus Solaranlage, Speicher, Wärmepumpe und Wallbox.'),
@@ -95,7 +99,7 @@ def page(slug,title,desc,content,js=''):
     head=re.sub('<link rel="stylesheet" href="css/(quick|offers|import|projects)\\.css[^"]*">','',head)
     head=head.replace('href="css/',f'href="{root}css/')
     if slug in examples:
-        head=head.replace('</head>','<link rel="stylesheet" href="../css/wissen.css?v=1"></head>')
+        head=head.replace('</head>','<link rel="stylesheet" href="../css/wissen.css?v=2"><script defer src="../js/wissen.js?v=1"></script></head>')
     legacy='<script src="js/legacy-links.js"></script>' if not slug else ''
     emit(slug,head.replace('</head>',legacy+'</head>')+f"""<body data-root="{root}">
 <div id="intro"><div class="wrap">{top(root,False)}</div>
