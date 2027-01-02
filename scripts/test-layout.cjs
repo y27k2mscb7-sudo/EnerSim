@@ -33,3 +33,10 @@ for(const manual of [null,45,-15])for(const landscape of [false,true]){
  }
 }
 console.log('Sperrflächen, Überlappungen und gedrehte Belegung geprüft')
+const optimize=vm.runInNewContext(src.slice(src.indexOf('function moduleLayout'),src.indexOf('function setupRoofTools'))+';optimizeLayout')
+const narrow=[[0,0],[91,0],[91,110],[0,110]]
+assert.equal(optimize(narrow,10,0,101,[]).rows.length,50)
+const best=optimize(rotated,10,0,101,[])
+assert.equal(best.rows.length,50)
+assert.equal(optimize(roof,10,0,101,[windowHole]).rows.length,49)
+assert.equal(optimize([],10,0,80,[]).rows.length,0)

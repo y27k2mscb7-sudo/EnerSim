@@ -153,3 +153,9 @@ Neue Projekte und Angebote nutzen eine Viertelstundenbilanz. Gespeicherte Projek
 Für die historischen Monatsprofile aus DWD CDC ST/TU aus dem Projektordner `python3 scripts/weather-history.py /tmp/enersim-dwd-history` ausführen. Die Rohdaten bleiben außerhalb des Projekts. Wetterjahre sind monatliche Anpassungen am Verlauf 2025, keine historischen Stunden-Replays. Die 3D-Wetteranimation und die Preise bleiben auf 2025. Der Soll-Ist-Vergleich verwendet modellierte Profile ohne Übernahme gemessener Zeitreihen und berücksichtigt nur die importierten Intervalle 2025.
 
 Kontrollfälle mit `node scripts/test-phase2.cjs`. Die Methodikseite dokumentiert die Quellen, die COP-Prüfpunkte und die Modellgrenzen.
+
+## Dachbelegung, Systemprüfung und Beratung
+
+Im Kapitel Gebäude die Fläche im Bild markieren. Die automatische Suche prüft Formate und Kantenwinkel, die manuelle Drehung bleibt verfügbar. Fläche übernehmen und im PV-Kapitel mit „Dach belegen“ die Leistung für alle Flächen setzen. Unter Standort → Budget und Optimierungsziel stehen Preisstresstest, Reserve, Mindestautarkie, Funktionsvorgabe und Feinsuche zur Verfügung.
+
+Im Ergebnis zeigt „Systemprüfung und Beratung“ die simulierten HEMS-Funktionen und vergleicht manuell gewählte Schnittstellen. Diese technischen Hinweise ersetzen keine Herstellerfreigabe. Gesprächsziel, Prüfliste, Schnittstellen und Notizen gelten nur für das aktuelle Ergebnis. Vor dem Wechsel der Planung den Bericht sichern. Der HTML-Export enthält keine Rohmesswerte, Adressen aus dem Formular oder Projektkonten. Freitext wird nur nach Auswahl aufgenommen. Die Datei ist unverschlüsselt und gehört außerhalb des Repositorys abgelegt. Regressionstests mit `node scripts/test-consultation.cjs` und `node scripts/test-layout.cjs`.

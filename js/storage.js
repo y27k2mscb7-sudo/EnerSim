@@ -54,7 +54,7 @@ if(!(o.hemsVersion>=2)){
 if(!o.heatModel)o.heatModel='Feste JAZ'
 for(const field of $$('#thermalSettings input,#thermalSettings select,#bidiFields input,#bidiFields select'))if(!(field.id in o))o[field.id]=blankProject[field.id]
 // Preserve earlier project totals, including a deliberate zero subsidy.
-for(const key of ['offerOrigin','offerFee','hpThermal','investGoal','investLimit','investHems','fundOwner','fundSpeed','fundIncome','grant4','localAuto','localApproved','localClever','localCost','localDuty'])if(!(key in o))o[key]=blankProject[key]
+for(const key of ['requiredControl','minSelf','cashReserve','fineSearch','offerOrigin','offerFee','hpThermal','investGoal','investLimit','investHems','fundOwner','fundSpeed','fundIncome','grant4','localAuto','localApproved','localClever','localCost','localDuty'])if(!(key in o))o[key]=blankProject[key]
 if(!o.fundMode)o.fundMode=Number(o.grant3)>0?'Eigener Betrag':'Ohne Zuschuss'
 if(o.manualLoads&&o.annual_other&&o.annual_office==null)o.annual_office='0'
 if(typeof o.wbP==='string')o.wbP=parseFloat(o.wbP.replace(',','.'))

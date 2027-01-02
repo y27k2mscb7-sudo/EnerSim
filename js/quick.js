@@ -95,7 +95,7 @@
   answer.innerHTML=`<div class="eyebrow">DEINE ERSTE EMPFEHLUNG</div>
    <h3>${esc(result.summary)}</h3>
    <p>${esc(locationLabel)} · ${esc(result.title)} · ${result.count} Varianten im Budget</p>
-   ${w?`<dl>${row('Eigenanteil',hMoney(w.net))}${row('Angenommene Zuschüsse',hMoney(w.grant))}${row('Ersparnis im ersten Jahr',hMoney(w.gain))}${row('Amortisation',Number.isFinite(w.pay)?hNum(w.pay)+' Jahre':'Über 20 Jahre')}${row('Saldo nach 20 Jahren',hMoney(w.balance))}${row('Autarkie',hNum(w.aut*100)+' %')}</dl>`:'<p>'+result.message+'</p>'}
+   ${w?`<dl>${row('Eigenanteil',hMoney(w.net))}${row('Angenommene Zuschüsse',hMoney(w.grant))}${row('Ersparnis im ersten Jahr',hMoney(w.gain))}${row('Amortisation',Number.isFinite(w.pay)?hNum(w.pay)+' Jahre':'Über 20 Jahre')}${row('Saldo nach 20 Jahren',hMoney(w.balance))}${row('Autarkie',hNum(w.aut*100)+' %')}${row('Saldo im Preisstresstest',hMoney(w.stress))}</dl>`:'<p>'+result.message+'</p>'}
    <p>Orientierungswerte mit Beispielkosten. Bei Übernahme startest du einen neuen Entwurf mit deinen Angaben. Nur empfohlene Anschaffungen werden aktiviert. Gespeicherte Projekte bleiben erhalten.</p>
    <button id="quickTransfer" type="button" class="pill">In Detailplanung übernehmen →</button>
    <button id="quickEdit" type="button" class="quickEdit">← Angaben ändern</button>`
