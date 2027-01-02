@@ -168,5 +168,6 @@ for slug,(entry,title,desc) in {**tools,'legacy':('intro','Energierechner','Plan
     content=re.sub(r'((?:js/(?:app|guide)\.js|css/guide\.css)\?v=)[\w-]+',r'\1chapters-1',content)
     content=content.replace('js/app.js?v=chapters-1','js/app.js?v=results-1').replace('css/guide.css?v=chapters-1','css/guide.css?v=results-1').replace('js/planner.js?v=retail-1','js/planner.js?v=results-1')
     content=re.sub(r'(js/(?:costs|offers|advisor|report|hems|planner)\.js\?v=)[\w-]+',r'\1beratung-1',content)
+    content=re.sub(r'(js/(?:form|simulation|profiles|thermal|weather|analysis|results|planner|offers|costs|report|import|storage)\.js\?v=)[\w-]+',r'\1phase2-1',content)
     emit(slug,content)
 Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+url+'</loc></url>\n' for url in urls)+'</urlset>\n')

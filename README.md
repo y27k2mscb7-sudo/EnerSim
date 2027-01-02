@@ -20,7 +20,7 @@ Das gesamte Repository herunterladen und entpacken. Öffne `index.html` in einem
 
 ## Geführte Detailplanung
 
-Standard und Experte verwenden dieselben Projektfelder. Das Überspringen eines optionalen Kapitels lässt den Aufruf über die Navigation zu. Die Vorschau verwendet die Stundenbilanz in einem Worker. Netzvorteile, HEMS und Wartung sind erst im Ergebnis vollständig verrechnet. Die Finanzierung und die Sensitivitäten sind separate Szenarien.
+Standard und Experte verwenden dieselben Projektfelder. Das Überspringen eines optionalen Kapitels lässt den Aufruf über die Navigation zu. Die Vorschau verwendet denselben Zeitschritt wie die Detailplanung in einem Worker. Netzvorteile, HEMS und Wartung sind erst im Ergebnis vollständig verrechnet. Die Finanzierung und die Sensitivitäten sind separate Szenarien.
 
 Bei einer neuen Sitzung lädt die Detailplanung die deutschlandweiten Datensätze nach der ersten Interaktion. Für Änderungen an den Bundeslandgrenzen mit `python3 scripts/build-map.py` die Übersicht neu erzeugen. Die ursprüngliche Detailkarte wird beim Zoomen geladen. Regressionsprüfungen stehen unter `scripts/test-*.cjs` und `scripts/test-site.py`.
 
@@ -114,7 +114,7 @@ Spalte, Einheit (kWh, Wh, mittlere kW oder W) und Intervallbeginn oder -ende bes
 
 Der Rückblick verwendet nur die importierten Messreihen. Bei reinem Netzbezug wird keine PV abgezogen. Die Simulation startet mit leerem Speicher und vergleicht die Betriebskosten über genau den Importzeitraum. Der dynamische Preis ist der jeweilige DE-LU-Stundenwert zuzüglich Mehrwertsteuer und Aufschlag. Beim HEMS wird die Batterie für teurere Verbraucherintervalle der nächsten zwölf Stunden aus dem Netz geladen, begrenzt durch Leistung, Kapazität und Verluste. Die Vorschau kennt den zukünftigen Verbrauch und die Preise. Sie bildet eine mögliche Regelstrategie ab. Keine zusätzliche Geräteverschiebung, Investitionen, §14a-Entlastung oder Abregelung im Rückblick.
 
-Vollständige Reihen mit 35.040 Werten können optional als Stundensummen in die Detailplanung eingehen. PV-Erträge werden auf die eingegebene Wechselrichteranlagenleistung in kWp normiert. Die bestätigten Eingabefelder werden regulär gespeichert. Tests mit `node scripts/test-meter.cjs`.
+Vollständige Reihen mit 35.040 Werten können optional in die Detailplanung eingehen. Bei 15 Minuten werden die Einzelwerte verwendet, bei 60 Minuten die Stundensummen. PV-Erträge werden auf die eingegebene Wechselrichteranlagenleistung in kWp normiert. Die bestätigten Eingabefelder werden regulär gespeichert. Tests mit `node scripts/test-meter.cjs`.
 
 ### Messreihen im Projekt
 
@@ -145,3 +145,11 @@ Die linke Achse zeigt den Ladestand in Prozent. Auf der rechten Achse stehen die
 Der Gesamtverbrauch im Tagesdiagramm lässt sich in Haushalt, Wärmepumpe und Wallbox aufteilen. Jede Kurve ist einzeln schaltbar. Bei aktivem HEMS gelten die verschobenen Lasten. Für die Wallbox zählt nur der Strom zum Auto. V2H und V2G werden nicht als negativer Verbrauch verrechnet.
 
 Die dritte Achse zeigt den dynamischen Arbeitspreis und das variable Netzentgelt in ct/kWh als getrennt schaltbare Stundenstufen. Der dynamische Preis enthält den Börsenpreis inklusive Mehrwertsteuer und die eingetragenen Aufschläge. Bei angerechnetem Modul 3 ersetzt das stündliche Netzentgelt den Standardanteil. Die beiden Kurven werden deshalb nicht addiert. Ohne aktivierten Tarif zeigt das Diagramm die jeweilige Vorschau. Fehlen gültige Zeitfenster, entfällt die Netzentgeltkurve. Negative Preise sind möglich.
+
+## Wetterszenarien, Viertelstunden und Langfristrechnung
+
+Neue Projekte und Angebote nutzen eine Viertelstundenbilanz. Gespeicherte Projekte ohne Zeitschritt bleiben zunächst bei 60 Minuten. Unter Wirtschaft lassen sich Wetterjahr, Zeitschritt, Abzinsung und zusätzliche Ersatzkosten ändern. Speicherersatz und Kapazitätsverlust stehen im Speicherabschnitt. Der Kapitalwert ist ein Zusatzszenario, die bisherige Grundrechnung bleibt separat.
+
+Für die historischen Monatsprofile aus DWD CDC ST/TU aus dem Projektordner `python3 scripts/weather-history.py /tmp/enersim-dwd-history` ausführen. Die Rohdaten bleiben außerhalb des Projekts. Wetterjahre sind monatliche Anpassungen am Verlauf 2025, keine historischen Stunden-Replays. Die 3D-Wetteranimation und die Preise bleiben auf 2025. Der Soll-Ist-Vergleich verwendet modellierte Profile ohne Übernahme gemessener Zeitreihen und berücksichtigt nur die importierten Intervalle 2025.
+
+Kontrollfälle mit `node scripts/test-phase2.cjs`. Die Methodikseite dokumentiert die Quellen, die COP-Prüfpunkte und die Modellgrenzen.

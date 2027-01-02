@@ -99,7 +99,12 @@ function build(){
  }
  applyWeather(rf,A,el)
  buildAppliances()
+ tot.modelPV=pk
+ tot.modelLoad=Float64Array.from({length:H},(_,i)=>householdAt(i))
  if(calculationRoot===document)window.useMeasurements?.()
+ if($('#timeStep').value==='15 Minuten'){
+  tot.intervals={pv:tot.meterPV||splitHours(pk),load:tot.meterLoad||splitHours(tot.modelLoad)}
+ }
  if($('#hasHp').checked&&$('#heatModel').value==='Stundenmodell'){
   tot.thermal=heatYear(heatParameters(tot.outdoor||fallback))
   wp=tot.thermal.power
