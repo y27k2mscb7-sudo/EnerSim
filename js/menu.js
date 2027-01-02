@@ -10,9 +10,18 @@
  }
  const panel=document.getElementById('siteMenu')
  const triggers=document.querySelectorAll('.menuToggle')
+ const sections=panel.querySelectorAll('details')
+ for(const section of sections)section.addEventListener('toggle',()=>{
+  if(!section.open)return
+  for(const other of sections)if(other!==section)other.open=false
+  if(section.getBoundingClientRect().bottom>panel.getBoundingClientRect().bottom)
+   section.scrollIntoView({block:'start'})
+ })
+ const route=url=>url.replace(/index\.html(?=#|$)/,'')
  for(const button of triggers)button.onclick=()=>{
+  for(const section of sections)section.open=false
   for(const a of panel.querySelectorAll('a')){
-   if(a.href===location.href||(a.hash==='#planen'&&document.body.classList.contains('planning')))a.setAttribute('aria-current','page')
+   if(route(a.href)===route(location.href)||(a.hash==='#planen'&&document.body.classList.contains('planning')))a.setAttribute('aria-current','page')
    else a.removeAttribute('aria-current')
   }
   panel.showModal()
