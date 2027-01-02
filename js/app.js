@@ -125,6 +125,9 @@ function showEnerSim(){
  $('#nextStep').hidden=result||last
  $('#go').hidden=!last
  $('#resultShortcut').hidden=result
+ $('#resultToggle').hidden=!result||!!demoScene
+ $('.planActions').classList.toggle('resultMode',result&&!demoScene)
+ $('.chapterAll').textContent=result&&!demoScene?'Eingaben':'Alle Kapitel'
  $('#pdfTop').hidden=$('#pdf').hidden=!result
  $('#demo').hidden=$('#reset').hidden=step!==0
  $('#prevStep').textContent=step?'← Zurück':'← Startseite'

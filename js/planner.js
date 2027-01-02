@@ -206,3 +206,81 @@ function heatControls(){
 heatControls()
 addGuide(G('rateGuide'),'<details class="gFold"><summary>Börsenpreise im Jahresverlauf</summary><div id="rateGrid"></div></details>','afterend')
 G('rateGrid').parentElement.ontoggle=e=>{if(e.target.open&&!G('rateGrid').children.length)rateMap()}
+
+// Build destinations on demand so optional analyses follow the latest run.
+function setupResultPicker(){
+ const trigger=G('resultToggle'),dialog=G('resultDialog'),list=G('resultList')
+ const compact=matchMedia('(max-width:1199px)')
+ const close=()=>{if(dialog.open)dialog.close()}
+ G('resultClose').onclick=close
+ dialog.onclose=()=>trigger.setAttribute('aria-expanded','false')
+ dialog.onclick=e=>{
+  if(e.target!==dialog)return
+  const box=dialog.getBoundingClientRect()
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)close()
+ }
+ window.addEventListener('hashchange',close)
+ compact.addEventListener('change',close)
+ function jump(node){
+  close()
+  const section=node.closest('details')
+  if(section)section.open=true
+  const target=section?.querySelector('summary')||node
+  if(!section)target.tabIndex=-1
+  target.focus({preventScroll:true})
+  requestAnimationFrame(()=>{
+   if(G('res').hidden)return
+   const header=document.querySelector('body > header')
+   const top=getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().bottom:0
+   const offset=top+document.querySelector('.planActions').offsetHeight+12
+   window.scrollBy({top:target.getBoundingClientRect().top-offset,behavior:'instant'})
+  })
+ }
+ trigger.onclick=()=>{
+  const b=snapshot.budget
+  const groups=[
+   ['Wirtschaftlichkeit',[
+    ['annualGain',b.gain<0?'Mehrkosten':'Ersparnis',eur(Math.abs(b.gain))+' / Jahr'],
+    ['projectResult','Kosten & Förderung',eur(b.totals.net)+' Eigenanteil'],
+    ['balanceGraph','Amortisation',b.term],
+    ['advice','Investitionsberater','Empfehlung']]],
+   ['Simulation und Verbrauch',[
+    ['house3','3D-Haus'],['chargeDay','Live-Diagramm'],['kpis','Energie & Verbrauch'],
+    ['cM','Monatsbilanz'],['cD','Tagesverlauf'],['replayResult','Messdaten']]],
+   ['Anlage und Tarife',[
+    ['solarReport','PV & Einspeisung'],['thermalResult','Heizung & Gebäude'],
+    ['bidiResult','E-Auto & V2H'],['hemResult','HEMS-Vergleich'],
+    ['comparison','Stromtarife'],['r14','Netzentgelte']]],
+   ['Varianten',[
+    ['personalReview','Entscheidung & Risiken'],['cV','Varianten A bis F'],['cO','PV & Speicher ohne Budgetgrenze']]]
+  ]
+  list.replaceChildren()
+  for(const [name,items] of groups){
+   const grid=document.createElement('div')
+   for(const [id,label,metric] of items){
+    const node=G(id)
+    if(!node||node.closest('[hidden]')||!node.hasChildNodes())continue
+    const button=document.createElement('button')
+    button.type='button'
+    button.dataset.jump=id
+    button.textContent=label
+    if(metric){
+     const value=document.createElement('strong')
+     value.textContent=metric
+     button.append(value)
+    }
+    button.onclick=()=>jump(node)
+    grid.append(button)
+   }
+   if(grid.childElementCount){
+    const heading=document.createElement('h3')
+    heading.textContent=name
+    list.append(heading,grid)
+   }
+  }
+  trigger.setAttribute('aria-expanded','true')
+  dialog.showModal()
+  dialog.scrollTop=0
+ }
+}
+setupResultPicker()

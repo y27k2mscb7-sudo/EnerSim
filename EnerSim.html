@@ -178,12 +178,17 @@
 <div class="chapterHead"><h2 id="chapterTitle">Kapitel wählen</h2><button type="button" aria-label="Übersicht schließen" id="chapterClose">×</button></div>
 <div id="chapterList"></div>
 </dialog>
+<dialog id="resultDialog" aria-labelledby="resultTitle">
+<div class="chapterHead"><h2 id="resultTitle">Direkt zum Ergebnis</h2><button type="button" aria-label="Ergebnisübersicht schließen" id="resultClose" autofocus>×</button></div>
+<div id="resultList"></div>
+</dialog>
 <div class="planActions">
 <button type="button" id="chapterToggle" aria-haspopup="dialog" aria-controls="chapterDialog" aria-expanded="false">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
 <span><small id="chapterCount"></small><strong id="chapterName"></strong></span>
 <span class="chapterAll">Alle Kapitel</span>
 </button>
+<button type="button" id="resultToggle" aria-haspopup="dialog" aria-controls="resultDialog" aria-expanded="false" hidden>Ergebnisse</button>
 <button class="vaultOpen" type="button">Meine Projekte</button>
 <button type="button" class="btn p" id="resultShortcut">Zum Ergebnis</button>
 <button type="button" class="btn p" id="pdfTop" hidden>PDF herunterladen</button></div>
@@ -307,13 +312,13 @@
 <script src="./js/advisor.js?v=retail-1"></script>
 <script src="./js/charge-chart.js?v=retail-1"></script>
 <script src="./js/results.js?v=retail-1"></script>
-<link rel="stylesheet" href="./css/guide.css?v=chapters-1">
+<link rel="stylesheet" href="./css/guide.css?v=results-1">
 <script src="./js/guide.js?v=chapters-1"></script>
 <script src="./js/storage.js?v=retail-1"></script>
 <script src="./js/house.js?v=retail-1"></script>
 <script src="./js/report.js?v=offer-1"></script>
-<script src="./js/planner.js?v=retail-1"></script>
-<script src="./js/app.js?v=chapters-1"></script>
+<script src="./js/planner.js?v=results-1"></script>
+<script src="./js/app.js?v=results-1"></script>
 <script src="./js/quick.js?v=retail-1"></script>
 <script src="./js/offers.js?v=retail-1"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
