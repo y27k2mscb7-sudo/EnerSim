@@ -251,7 +251,7 @@ function hemsAnalysis(o,base,bill,fit,rate,preview=false,networkEligible=window.
   const candidates=new Map()
   for(const i of preview){
    const trial=simulateManager(i)
-   if(trial.compatible&&trial.priced)candidates.set(i,{r:trial.r,original:base})
+   if(trial.compatible&&trial.priced)candidates.set(i,{r:trial.r,original:base,fit:trial.fitCheck})
   }
   return candidates
  }

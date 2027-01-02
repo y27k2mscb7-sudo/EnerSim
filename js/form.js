@@ -230,9 +230,15 @@ ${[['hiFrom','Hochtarif ab','17:15'],['hiTo','Hochtarif bis','20:15'],['loFrom',
 ,{id:'wirt',nav:'Kosten & Förderung',render:()=>sect('wirt','bolt','Wirtschaftliche Annahmen','Beispielannahmen, bitte mit eigenen Angeboten ersetzen',
  `<div class="dv"><h3>Investitionsberater</h3>
 <div class="f">${num('investLimit','Verfügbares Budget','€',0,1000000,1,25000)}
-${sel('investGoal','Optimierungsziel',['Größter Überschuss','Schnellste Amortisation','Höchste Autarkie','Größte jährliche Ersparnis','Geringste Investition'],'Größter Überschuss')}</div>
+${sel('investGoal','Optimierungsziel',['Größter Überschuss','Schnellste Amortisation','Höchste Autarkie','Größte jährliche Ersparnis','Geringste Investition','Höchster Saldo im Preisstresstest'],'Größter Überschuss')}</div>
 <p>Das Budget gilt für den Eigenanteil inklusive Einbau nach Zuschüssen. Vorhandene Geräte bleiben erhalten. Geplante Wärmepumpe und Wallbox werden jeweils mit und ohne Kauf verglichen.</p>
-${tog('investHems','HEMS als mögliche Investition prüfen',1)}
+<details class="as"><summary>Vorgaben für die Optimierung</summary>
+ <div class="f">${num('minSelf','Mindestautarkie','%',0,100,1,0)}
+ ${num('cashReserve','Budgetreserve','€',0,1000000,1,0)}</div>
+ ${sel('requiredControl','Erforderliche HEMS-Funktion',['Keine Vorgabe','PV-Laden','PV-Wärme','Phasenwechsel','Netzladung','Preissteuerung Auto'],'Keine Vorgabe')}
+ ${tog('fineSearch','Zwischengrößen um die geplante PV und Batterie prüfen',0)}
+ <p>Der Preisstresstest bewertet den niedrigsten Saldo bei −20 %, unverändertem und +20 % Bezugspreis. Die Reserve gilt bei festem Budget.</p></details>
+ ${tog('investHems','HEMS als mögliche Investition prüfen',1)}
 <p class="hint">Auch wenn dein aktuelles Projekt ohne HEMS rechnet, kann der Berater die hinterlegten Angebote vergleichen. Die Empfehlung ändert deine Eingaben erst beim Übernehmen.</p></div>
 <div class="f">${sel('timeStep','Energiebilanz',['15 Minuten','60 Minuten'],'15 Minuten')}
  ${sel('weatherYear','Wetterszenario',Array.from({length:10},(_,i)=>String(2025-i)),'2025')}</div>

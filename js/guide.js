@@ -411,6 +411,24 @@ function moduleLayout(points,scale,pitch,usable,manual,landscape,holes=[]){
  }
  return layout
 }
+function optimizeLayout(points,scale,pitch,usable,holes){
+ // Test both orientations along the six longest distinct edges.
+ const edges=points.map(([x,y],i)=>{
+  const [a,b]=points[(i+1)%points.length]
+  return {length:Math.hypot(a-x,b-y),angle:((Math.atan2(b-y,a-x)*180/Math.PI+270)%180)-90}
+ }).sort((a,b)=>b.length-a.length)
+ const angles=[]
+ for(const {angle} of edges){
+  if(!angles.some(v=>Math.abs(v-angle)<.1))angles.push(angle)
+  if(angles.length===6)break
+ }
+ let best=null
+ for(const angle of angles.length?angles:[0])for(const landscape of [false,true]){
+  const layout=moduleLayout(points,scale,pitch,usable,angle,landscape,holes)
+  if(!best||layout.rows.length>best.rows.length)best={...layout,landscape}
+ }
+ return best
+}
 function polygonArea(poly){
  return Math.abs(poly.reduce((sum,[x,y],i)=>{
   const [u,v]=poly[(i+1)%poly.length]
@@ -464,12 +482,13 @@ function setupRoofTools(){
  }
  const canvas=G('roofDraw'),ctx=canvas.getContext('2d')
  addGuide(canvas,`<div id="rowControls" hidden>
- <label class="gCheck"><input id="rowAuto" type="checkbox" checked data-transient>Reihen an längster Dachkante ausrichten</label>
+ <label class="gCheck"><input id="rowAuto" type="checkbox" checked data-transient>Automatisch belegen · Dachkanten, Hoch- und Querformat vergleichen</label>
  <label>Drehwinkel <output id="rowValue">0°</output><input type="range" id="rowAngle" data-transient min="-90" max="90" value="0" step="0.5"></label>
  <label class="gCheck"><input type="checkbox" data-transient id="rowLandscape">Module quer legen</label>
  <p class="hint">Der Regler dreht die Belegung im Bild. Himmelsrichtung und Neigung je Dachfläche unten wählen.</p></div>`,'afterend')
  G('rowAngle').oninput=()=>{G('rowAuto').checked=false;draw()}
- G('rowAuto').onchange=G('rowLandscape').onchange=draw
+ G('rowAuto').onchange=draw
+ G('rowLandscape').onchange=()=>{G('rowAuto').checked=false;draw()}
  G('roofTarget').addEventListener('change',()=>{G('rowAuto').checked=true;draw()})
 
  let image,points=[],area=0,transfer=0,blocks=[],draft=[],kind=''
@@ -645,7 +664,9 @@ function setupRoofTools(){
   const usable=area-nv('blocked')-reserved
   const scale=canvas.width/nv('imageMeters')
   G('rowControls').hidden=false
-  const layout=moduleLayout(points,scale,pitch,usable,G('rowAuto').checked?null:Number(G('rowAngle').value),G('rowLandscape').checked,holes)
+  const layout=G('rowAuto').checked?optimizeLayout(points,scale,pitch,usable,holes):
+   moduleLayout(points,scale,pitch,usable,Number(G('rowAngle').value),G('rowLandscape').checked,holes)
+  if(G('rowAuto').checked)G('rowLandscape').checked=layout.landscape
   const modules=layout.rows.length
   if(G('rowAuto').checked)G('rowAngle').value=layout.degrees
   G('rowValue').textContent=hNum(layout.degrees)+'°'
@@ -656,12 +677,12 @@ function setupRoofTools(){
   for(const [x,y] of layout.rows)ctx.fillRect(x+gap,y+gap,layout.dx-2*gap,layout.dy-2*gap)
   ctx.restore()
   drawTools(factor,error)
-  transfer=Math.floor(holes.length?Math.min(usable,modules*2):usable)
+  transfer=Math.floor(Math.min(usable,modules*2))
   G('takeArea').disabled=!!kind||crosses(points,points)||transfer<5||!(area>=10&&area<=400&&usable>=5&&usable<=area&&pitch>=0&&pitch<90&&nv('imageMeters')>0)
   G('drawArea').textContent=points.length<3?'Mindestens drei Dachpunkte setzen.':
-   hNum(area)+' m² bei '+pitch+'° · '+hNum(reserved)+' m² eingezeichnete Sperrflächen · '+hNum(Math.max(0,usable))+' m² frei · ca. '+modules+' Module im vereinfachten Raster (keine Montageplanung). '+
+   hNum(area)+' m² bei '+pitch+'° · '+hNum(reserved)+' m² eingezeichnete Sperrflächen · '+hNum(Math.max(0,usable))+' m² frei · ca. '+modules+' Module im '+(G('rowLandscape').checked?'Querformat':'Hochformat')+' · '+hNum(modules*2*nv('eta')/100)+' kWp bei rund 2 m² je Modul. Montageabstände vor Ort prüfen. '+
    (kind?'Vorschau · Sperrfläche übernehmen oder abbrechen.':G('takeArea').disabled?'Dachumriss prüfen. Erforderlich sind 10–400 m² Dachfläche und mindestens 5 m² belegbare Fläche.':
-   holes.length?'Übernahme in den Rechner mit '+transfer+' m² belegbarer Fläche (rund 2 m² je Modul).':'')
+   'Übernahme mit '+transfer+' m². Unter Photovoltaik mit „Dach belegen“ die Leistung für alle Flächen setzen.')
  }
  G('takeArea').disabled=true
  G('aerial').onchange=async e=>{
