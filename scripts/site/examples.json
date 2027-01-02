@@ -1,0 +1,79 @@
+{
+"photovoltaik-rechner": {
+ "title":"Wo bleiben 9.000 kWh Solarstrom im Jahr?",
+ "bars":[["PV-Erzeugung",9000],["Direkt im Haus genutzt",2700],["Ins Netz eingespeist",6300]],"unit":"kWh",
+ "note":"Das Haus verbraucht jährlich 4.500 kWh. Ohne Speicher kommen 2.700 kWh vom Dach und die übrigen 1.800 kWh aus dem Netz.",
+ "sections":[
+ ["Warum sind 30 % und 60 % beide richtig?","Der Eigenverbrauchsanteil beschreibt, wie viel deiner Erzeugung im Haus bleibt. Hier teilst du 2.700 durch 9.000 und erhältst 30 %. Der Autarkiegrad beantwortet eine andere Frage. Wie viel deines Bedarfs deckst du selbst? Dafür teilst du dieselben 2.700 durch 4.500. Das ergibt 60 %."],
+ ["Wann bringt eine zweite Dachseite etwas?","Schau dir einen Werktag morgens und abends an. Läuft morgens die Wärmepumpe, kann eine Ostfläche zeitlich gut passen. Kommt das Auto erst am späten Nachmittag nach Hause, lohnt ein Blick auf die Westseite. Vergleiche die Stunden mit Netzbezug in beiden Varianten. Ein verschatteter Westhang kann den erhofften Vorteil wieder aufheben."],
+ ["Wie bewertest du die Erweiterung?","Angenommen, eine zusätzliche Modulreihe liefert 800 kWh im Jahr. Davon ersetzen 200 kWh Netzstrom zu 32 ct/kWh. Für die restlichen 600 kWh erhältst du angenommen 8 ct/kWh. Zusammen sind das 64 € plus 48 €, also 112 € pro Jahr vor laufenden Kosten. Stelle diesem Betrag den Aufpreis einschließlich Montage und möglicher Änderungen am Wechselrichter gegenüber."]]},
+"batteriespeicher-rechner":{
+ "title":"Wie viel Strom kommt abends an?",
+ "bars":[["Mittags geladen",5],["Abends ans Haus geliefert",4.5],["Verlust im Ladezyklus",0.5]],"unit":"kWh",
+ "note":"Bei einem angenommenen Gesamtwirkungsgrad von 90 % gehen auf dem Weg vom Solarüberschuss bis zum Verbraucher 0,5 kWh verloren.",
+ "sections":[
+ ["Was ist eine gespeicherte Kilowattstunde wert?","Die 4,5 kWh aus dem Speicher ersetzen bei 32 ct/kWh Netzstrom für 1,44 €. Ohne Speicher hättest du 5 kWh eingespeist und bei angenommenen 8 ct/kWh dafür 40 Cent erhalten. Der Vorteil dieses Ladezyklus beträgt also 1,04 € vor Alterung und Bereitschaftsverbrauch."],
+ ["Kapazität oder Leistung – was fehlt dir?","Eine Batterie mit 5 kWh nutzbarer Energie und 2 kW Entladeleistung kann rechnerisch zweieinhalb Stunden lang 2 kW liefern. Brauchen Herd und Backofen zusammen 3 kW, muss bei fehlender PV-Leistung trotz voller Batterie 1 kW aus dem Netz kommen. Mehr Kapazität allein löst diesen Engpass nicht."],
+ ["So erkennst du ungenutzte Kapazität","Prüfe mehrere Wochen im Frühjahr und Herbst. Ist der Speicher morgens oft noch halb voll, bleibt ein Teil der Kapazität ungenutzt. Ist er bereits am Nachmittag leer, prüfe zuerst, ob er am selben Tag überhaupt voll wurde. Ohne zusätzlichen Überschuss hilft auch ein größerer Speicher wenig."]]},
+"waermepumpen-rechner":{
+ "title":"Gleiche Wärme, unterschiedlicher Strombedarf",
+ "bars":[["JAZ 2,5",6000],["JAZ 3",5000],["JAZ 4",3750]],"unit":"kWh",
+ "note":"Alle drei Varianten liefern 15.000 kWh Wärme pro Jahr. Von JAZ 3 auf 4 sinkt der Strombedarf um 1.250 kWh oder 25 %.",
+ "sections":[
+ ["Warum spielt der Vorlauf eine so große Rolle?","Der Vorlauf bringt warmes Wasser zu den Heizflächen. Über den Rücklauf kommt es abgekühlt zurück. Je höher die gewünschte Vorlauftemperatur bei gleicher Wärmequelle liegt, desto größer ist der Temperaturunterschied, den die Wärmepumpe überwinden muss. Große Heizflächen können dieselbe Raumwärme häufig mit kühlerem Wasser abgeben."],
+ ["Was verrät ein kalter Tag?","Die Heizkurve ordnet jeder Außentemperatur eine Vorlauftemperatur zu. Notiere an kalten Tagen Außen-, Vorlauf- und Raumtemperatur. Bleibt nur ein Zimmer zu kühl, lass dort Heizfläche und Wasserdurchfluss prüfen. Für den Vergleich zweier Anlagen sollten Warmwasser, Heizstab und Hilfsstrom in beiden Jahreswerten gleich erfasst sein."],
+ ["Wie viel Mittagssonne lässt sich nutzen?","Bei einem COP von 3,5 können 2 kWh Solarstrom rechnerisch 7 kWh Wärme liefern. Ob sie abends noch nützt, hängt von Dämmung, Speichervolumen und Wärmeverlusten ab. Vergleiche zwei Tage mit ähnlicher Außentemperatur und gleichem Komfort. Prüfe neben dem Netzbezug auch den gesamten Strombedarf. Stärkeres Vorheizen kann ihn erhöhen."]]},
+"v2h-rechner":{
+ "title":"Wie viel bleibt bei der Heimkehr für das Haus?",
+ "bars":[["Akkustand bei Ankunft · 75 %",60],["Reserve für die Abfahrt · 60 %",48],["Für V2H verfügbar",12]],"unit":"kWh",
+ "note":"Bei 80 kWh nutzbarer Kapazität liegen zwischen Ankunft und Reserve 15 Prozentpunkte. Bei 90 % Entladewirkungsgrad erreichen 10,8 kWh das Haus.",
+ "sections":[
+ ["Reicht das für die Nacht?","Verbraucht dein Haus von der Ankunft bis zur Abfahrt 8 kWh, muss das Auto bei diesem Wirkungsgrad rund 8,9 kWh abgeben. Damit bleiben gut 51 kWh im Akku. Liegt die morgendliche Wunschladung dagegen bei 80 %, fehlt schon bei der Ankunft Energie. Dann hat das Nachladen Vorrang."],
+ ["Wer fängt den Solarüberschuss auf?","Ein typischer Pendeltag beginnt mit der Abfahrt um 7 Uhr und endet um 18 Uhr. In der Zwischenzeit kann das Auto keinen Strom vom eigenen Dach aufnehmen. Ein stationärer Speicher kann diese Lücke schließen. Vergleiche getrennt, wie oft das an Arbeitstagen und an freien Tagen tatsächlich nötig ist."],
+ ["Wie viel kostet das Nachladen?","Für 8 kWh im Haus brauchst du bei jeweils 90 % Lade- und Entladewirkungsgrad später rund 9,88 kWh Ladestrom. Bewerte ihn mit dem Preis zur Ladezeit oder der entgangenen Einspeisevergütung. Ziehe zusätzlich den angenommenen Verschleiß ab. So siehst du, wie viel für den Aufpreis der bidirektionalen Wallbox übrig bleibt."]]},
+"dynamischer-stromtarif":{
+ "title":"Was kosten 10 kWh für das Auto?",
+ "bars":[["Abends · 39 ct/kWh",3.9],["Festpreis · 30 ct/kWh",3],["Nachts · 23 ct/kWh",2.3]],"unit":"€",
+ "note":"Frei gewählte Endkundenpreise ohne Grundgebühr. Dieselbe Ladung kostet nachts 70 Cent weniger als im Festtarif und abends 90 Cent mehr.",
+ "sections":[
+ ["Welcher Durchschnitt zählt?","Wenn du 8 kWh abends und 2 kWh nachts beziehst, zahlst du 3,12 € plus 0,46 €. Geteilt durch 10 kWh ergibt das 35,8 ct/kWh. Der einfache Mittelwert der beiden Preise läge bei 31 ct/kWh und würde deine Kosten unterschätzen."],
+ ["Wann ist der höhere Grundpreis ausgeglichen?","Kostet der dynamische Vertrag monatlich 5 € mehr, musst du zuerst 60 € pro Jahr einsparen. Bei 70 Cent Vorteil je Nachtladung brauchst du dafür mindestens 86 solcher Ladevorgänge. Diese Rechnung setzt voraus, dass der übrige Haushalt in beiden Tarifen gleich viel kostet."],
+ ["Welche Stunden kannst du wirklich nutzen?","Markiere zuerst, wann das Auto angeschlossen ist und wann es wieder fahrbereit sein muss. Vergleiche dann die Preise in diesem Zeitraum. Nachts ist Strom nicht automatisch billig. Prüfe auch teure Winterabende mit laufender Wärmepumpe. Rechne für den Jahresvergleich mit vollständigen Bezugspreisen und ergänze nur Gebühren, die darin noch fehlen."]]},
+"14a-enwg-rechner":{
+ "title":"Welche Entlastung bleibt pro Jahr?",
+ "bars":[["Modul 1 · angenommene Pauschale",150],["Modul 2 · bei 2.000 kWh",70],["Modul 2 · bei 4.000 kWh",190]],"unit":"€",
+ "note":"Vereinfachter Vergleich mit 10 ct/kWh regulärem Netzentgelt-Arbeitspreis und 50 € zusätzlichen jährlichen Messkosten bei Modul 2. Sonstige Kosten sind hier gleich.",
+ "sections":[
+ ["Wie kommt die Ersparnis zustande?","Modul 2 reduziert den Netzentgelt-Arbeitspreis um 60 %. Im Beispiel sparst du damit 6 Cent pro separat gemessener Kilowattstunde. Bei 4.000 kWh sind das 240 €. Nach Abzug von 50 € bleiben 190 €. Für den Vergleich zählt der gemessene Netzbezug des steuerbaren Geräts. Eigener Solarstrom erhöht diesen Rabatt nicht."],
+ ["Wo liegt der Wechselpunkt?","Um 150 € Pauschale und 50 € Zusatzkosten auszugleichen, brauchst du bei 6 Cent Entlastung rund 3.333 kWh im Jahr. Prüfe, wie sich dieser Wert mit dem örtlichen Preisblatt verändert. Berücksichtige auch einmalige Umbaukosten und Unterschiede bei den Grundpreisen."],
+ ["Wann hilft Modul 3?","In Kombination mit Modul 1 gelten zu bestimmten Zeiten unterschiedliche Netzentgelte. Verschiebst du 500 kWh aus einem Zeitfenster mit 12 ct/kWh in eines mit 5 ct/kWh, sinken die Kosten gegenüber dem bisherigen Ladeplan um 35 €. Ob Modul 1 allein günstiger wäre, zeigt erst der Vergleich aller Zeitfenster einschließlich der teuren Stunden."]]},
+"hems-rechner":{
+ "title":"Was bleibt nach den Gebühren?",
+ "bars":[["Mehr eigener Solarstrom",144],["Günstigere Ladezeiten",36],["Jahresvorteil nach 60 € Gebühr",120]],"unit":"€",
+ "note":"600 kWh zusätzlicher Eigenverbrauch zu 24 Cent Vorteil je kWh ergeben 144 €. Weitere 450 kWh Netzbezug werden um 8 ct/kWh günstiger.",
+ "sections":[
+ ["Wie entscheidet ein Energiemanager?","Um 13 Uhr liefert die PV-Anlage 6 kW. Das Haus braucht 1 kW, die Wärmepumpe weitere 2 kW. Übrig bleiben 3 kW. Ist das Auto angeschlossen und kann die Wallbox mit dieser Leistung laden, lassen sich die 3 kW direkt nutzen. Soll zuerst die Batterie mit 2 kW laden, bleibt der Wallbox nur 1 kW. Prüfe, ob sie in diesem Bereich überhaupt starten kann."],
+ ["Warum zählt derselbe Strom nur einmal?","Ersetzt Solarstrom eine Ladung aus dem Netz, entfällt für diese Kilowattstunden auch die Möglichkeit, günstigen Netzstrom zu kaufen. Im Beispiel betreffen die 36 € Tarifvorteil deshalb ausschließlich zusätzliche Ladevorgänge aus dem Netz. Vergleiche außerdem mit der Zeitsteuerung, die deine Geräte bereits ohne neues System bieten."],
+ ["Wann ist der Kaufpreis wieder drin?","Bei 720 € für Hardware und Einbau sowie 120 € jährlichem Vorteil dauert der einfache Ausgleich sechs Jahre. Halbiert sich der Vorteil vor Gebühren von 180 auf 90 €, bleiben nach der Gebühr nur 30 € jährlich. Dann wären es 24 Jahre. Prüfe daher besonders, welche Funktionen mit deinen konkreten Geräten und Softwareständen verfügbar sind."]]},
+"pv-angebot-pruefen":{
+ "title":"Wie ein fehlender Posten den Vergleich dreht",
+ "bars":[["Angebot A · ausgewiesen",12400],["Angebot A · mit Gerüst und Anschluss",14100],["Angebot B · komplett",13600]],"unit":"€",
+ "note":"Beide Angebote betreffen 10 kWp ohne Speicher. Für A kommen im Beispiel 900 € Gerüst und 800 € Anschluss hinzu. Damit ist B um 500 € günstiger.",
+ "sections":[
+ ["Was gehört in den Preis je kWp?","Teile den vergleichbaren Gesamtpreis der PV-Anlage durch ihre Nennleistung. Für A ergeben sich 1.410 €/kWp, für B 1.360 €/kWp. Lass Speicher, Wallbox und optionale Wartung getrennt ausweisen. Bei einem Paketpreis ohne Aufschlüsselung kannst du nur das Gesamtpaket zuverlässig bewerten."],
+ ["Wie prüfst du die Ertragsprognose?","Teile die erwartete Jahresproduktion durch die installierte Leistung. 9.500 kWh aus 10 kWp entsprechen 950 kWh je kWp und Jahr. Weichen zwei Prognosen für dasselbe Dach deutlich voneinander ab, frage nach dem Belegungsplan, der Verschattung und den angesetzten Verlusten. Prüfe besonders die Module neben Gauben und Schornsteinen."],
+ ["Welche Rückfragen lohnen sich vor der Zusage?","Lass dir schriftlich bestätigen, welche Arbeiten am Zählerschrank enthalten sind, wer die Anmeldung übernimmt und was bei unerwarteten Mehrarbeiten passiert. Kläre bei Garantien auch, wer im Fehlerfall Anfahrt und Austausch bezahlt. Übernimm erst danach die vollständigen Kosten in die Detailplanung."]]},
+"smart-meter-analyse":{
+ "title":"Vier Messwerte ergeben eine Stunde",
+ "bars":[["18:00 bis 18:15",0.15],["18:15 bis 18:30",0.75],["18:30 bis 18:45",0.5],["18:45 bis 19:00",0.1]],"unit":"kWh",
+ "note":"Insgesamt wurden 1,5 kWh bezogen. Die stärkste Viertelstunde entspricht durchschnittlich 3 kW. Kurze Spitzen innerhalb dieses Intervalls können höher liegen.",
+ "sections":[
+ ["Zeigt die Datei kW oder kWh?","Ein Viertelstundenwert von 0,75 kWh beschreibt eine Energiemenge. Teile ihn durch 0,25 Stunden und du erhältst die mittlere Leistung von 3 kW. Steht in der Datei bereits die mittlere Leistung, multipliziere sie mit 0,25 Stunden. Bei fortlaufenden Zählerständen bildest du stattdessen die Differenz zweier aufeinanderfolgender Ablesungen."],
+ ["Wie findest du Lücken?","Sortiere die Zeitstempel und prüfe, ob sie den Beginn oder das Ende des Intervalls bezeichnen. Bei deutscher Ortszeit können am Tag der Zeitumstellung 92 oder 100 Viertelstunden auftreten. Behalte den Zeitversatz bei, damit die doppelte Stunde im Herbst unterscheidbar bleibt. Eine fehlende Messung bedeutet nicht automatisch null Verbrauch."],
+ ["Wie prüfst du das Ergebnis?","Addiere die Bezugswerte für denselben Zeitraum wie auf der Stromrechnung. Bei Abweichungen prüfe zuerst Einheit, Zeitraum und Zählpunkt. Vergleiche anschließend einen Abend mit bekannter Autoladung. Taucht der Anstieg eine Stunde zu spät auf, lohnt ein Blick auf die Zeitzone, bevor du den Verbrauch mit Strompreisen verknüpfst."]]},
+"netzdienlichkeit":{
+ "title":"Wie schnell lädt das Auto bei einer Begrenzung?",
+ "bars":[["Wallbox ohne Begrenzung",11],["Begrenzter Netzbezug der Wallbox",4.2],["Mit 3 kW zusätzlichem PV-Überschuss",7.2]],"unit":"kW",
+ "note":"Vereinfachtes Beispiel für eine direkt gesteuerte Wallbox. Der Solarüberschuss steht nach dem übrigen Hausverbrauch zur Verfügung. Fahrzeug und Ladepunkt müssen die jeweilige Leistung unterstützen.",
+ "sections":[["Was bedeutet das für die Abfahrt?","Für 14,4 kWh benötigt die Wallbox bei gleichbleibenden 7,2 kW zwei Stunden. Mit 4,2 kW allein wären es rund drei Stunden und 26 Minuten. Das Beispiel lässt Ladeverluste außen vor. In der Praxis ändern sich Solarleistung und mögliche Begrenzungen während des Ladens. Plane deshalb mit einem Zeitpuffer und hinterlege die benötigte Abfahrtsladung im Energiemanagement."]]}
+}
