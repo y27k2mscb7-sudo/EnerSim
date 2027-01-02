@@ -1,0 +1,57 @@
+/* Startseite */
+#intro{background:#001318;color:#fff;font-family:"Helvetica Neue",Arial,sans-serif}
+#intro .wrap{width:min(92%,1560px);margin-inline:auto}
+#intro .night{background:linear-gradient(180deg,#00121e80,transparent 23%),linear-gradient(90deg,#00101466 0%,#00101466 42%,transparent 63%),url(../assets/haus-abend.jpg) center/cover no-repeat}
+#intro .top{border:0;gap:clamp(20px,3vw,54px);font-size:clamp(16px,1.3vw,21px);padding-block:clamp(18px,2vw,38px)}
+#intro .logo{font-size:clamp(20px,1.82vw,30px);letter-spacing:-.04em;gap:16px}
+#intro .top .pill,#intro .menuToggle{background:transparent;color:white;box-shadow:none;padding:0;border:0}
+#intro .top .menuToggle svg{width:34px;height:34px}
+#intro .hero{display:flex;min-height:min(39.8vw,720px);padding:clamp(45px,4vw,86px) 0}
+#intro .copy{width:52%}
+#intro .eyebrow{font:700 clamp(12px,1.1vw,18px)/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:.14em;color:#e8f7da}
+#intro .hero h1{font-size:clamp(42px,3.8vw,66px);font-weight:750;line-height:1.04;letter-spacing:-.042em;margin:.56em 0 .45em;max-width:11.5em;text-wrap:initial}
+#intro h1 span{color:white}
+#intro .hero p{color:#fff;font-size:clamp(17px,1.45vw,25px);max-width:29em;line-height:1.32;margin-bottom:1.6em}
+#intro .hero .trust{font-size:clamp(14px,1.04vw,18px);color:white;margin-top:1.45em}
+#intro .actions{gap:clamp(14px,2vw,36px);font-size:clamp(15px,1.26vw,21px)}
+#intro .actions a+a{text-decoration:underline;text-underline-offset:6px}
+#intro .pill{border-radius:6px;background:#e1f9b9;box-shadow:none;padding:.95em 1.3em}
+#intro .pill:hover{background:#f0ffda}
+#intro .band{border-color:#ffffff30}
+#intro #start{padding-top:2.7vw;border:none}
+#intro #start h2{font-size:clamp(30px,3.1vw,52px);letter-spacing:-.042em;margin-bottom:3vw}
+#intro .paths{gap:0}
+#intro .paths a{border:none;background:none;border-radius:0;text-align:center;align-items:center;padding:0 6%;display:flex;gap:0}
+#intro .paths a+a{border-left:1px solid #ffffff50}
+#intro .paths svg{color:#fff;width:clamp(46px,4.4vw,72px);height:auto}
+#intro .paths h3{margin:18px 0;font-size:clamp(19px,1.6vw,27px);letter-spacing:-.025em}
+#intro .paths p{color:#b4c7ca;font-size:16px;max-width:28ch}
+#intro .paths b,#intro .paths a:hover h3,#intro .more,#intro .linkList a:hover{color:#e1f9b9}
+#intro .houseSketch summary{cursor:pointer;padding:20px 0;font-weight:600}
+#intro .houseSketch .visual{max-width:600px;margin:auto}
+@media(max-width:1050px){
+ #intro .night{background-position:60% center}
+ #intro .copy{width:55%;text-shadow:0 1px 5px #001318}
+ #intro .actions .pill{text-shadow:none}
+ #intro .actions{gap:20px}
+ #intro .paths{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:36px}
+ #intro .paths a:nth-child(odd){border:none}
+}
+@media(max-width:800px){
+ #intro .top{gap:12px;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
+ #intro .top .logo{gap:8px;font-size:clamp(17px,5vw,23px)}
+ #intro .top .logo svg{width:32px}
+ #intro .top .menuToggle svg{width:28px}
+ #intro .night{background:linear-gradient(#001318 0%,transparent 33%) bottom/100% 65vw no-repeat,url(../assets/haus-abend.jpg) right bottom/auto 65vw no-repeat}
+ #intro .hero{padding:24px 0 65vw;min-height:0}
+ #intro .copy{width:100%;text-align:center}
+ #intro .hero h1{font-size:clamp(30px,8.2vw,52px);margin:.55em auto}
+ #intro .hero p{margin:0 auto 1.3em;font-size:clamp(16px,3vw,19px);line-height:1.4}
+ #intro .hero .trust{margin:1.4em auto 0;font-size:13px}
+ #intro .actions{justify-content:center;gap:18px}
+ #intro #start{padding-top:32px}
+ #intro #start h2{margin-bottom:28px;font-size:clamp(24px,6.6vw,32px)}
+ #intro .paths h3{font-size:clamp(16px,4vw,20px);margin:12px 0}
+ #intro .paths p{font-size:14px}
+ #intro .paths svg{width:40px}
+}
