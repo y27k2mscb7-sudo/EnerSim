@@ -101,7 +101,8 @@ function showInsights(s){
  compactResults()
  const b=s.budget,r=s.hems?.focus?.r||s.r,w=s.advice.winner
  const card=(label,value)=>'<div class="kpi"><div class="l">'+label+'</div><strong>'+value+'</strong></div>'
- G('briefResult').innerHTML=card('Monatlich',hMoney(b.gain/12))+card('Autarkie',hNum(100*r.self/(r.L||1))+' %')+card('Eigenverbrauch',hNum(100*r.self/(r.pv||1))+' %')+card('Amortisation',b.term)+card('Saldo nach '+s.life+' Jahren',eur(b.balance))
+ G('briefResult').innerHTML=card(b.gain<0?'Mehrkosten pro Monat im 1. Jahr':'Ersparnis pro Monat im 1. Jahr',hMoney(Math.abs(b.gain)/12))+card('Autarkie',hNum(100*r.self/(r.L||1))+' %')+card('Eigenverbrauch',hNum(100*r.self/(r.pv||1))+' %')+card('Amortisation',b.term)+card('Saldo nach '+s.life+' Jahren',eur(b.balance))
+ G('briefResult').insertAdjacentHTML('beforeend','<div class="kpi" style="grid-column:1/-1"><strong>'+b.decision+'</strong><p>'+b.ceiling+'. Bei festen Zuschüssen, gleicher Ausstattung und unveränderten Gebühren.</p></div>')
  if(w){
   addGuide(G('applyAdvice'),'<p>Deine Planung · '+hMoney(b.gain)+'/Jahr<br>Empfehlung · '+hMoney(w.gain)+'/Jahr<br>Differenz · '+hMoney(w.gain-b.gain)+'/Jahr</p>','beforebegin')
   addGuide(G('applyAdvice'),guideButton('saveAlternative','Planung als Projekt sichern'),'afterend')

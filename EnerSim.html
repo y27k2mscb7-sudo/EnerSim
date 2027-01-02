@@ -138,6 +138,8 @@
     <label>Bisherige Heizkosten (ct/kWh Nutzwärme)<input id="ofHeatRate" type="number" min="0" max="200" step="any" value="12" required></label>
     <label>E-Auto (km/Jahr)<input id="ofKm" type="number" min="1000" max="60000" value="12000" required></label>
     <label>Bisheriges Laden (ct/kWh)<input id="ofCarRate" type="number" min="0" max="200" step="any" value="50" required></label>
+    <label>Wärmepumpenmodell<select id="ofModel"><option>Stundenmodell</option><option>Feste JAZ</option></select></label>
+    <label>Strompreissteigerung (%/Jahr)<input id="ofRise" type="number" min="0" max="10" step="0.1" value="0" required></label>
     <label>Wartung (% vom Preis/Jahr)<input id="ofMaint" type="number" min="0" max="10" step="any" value="1" required></label>
    </div>
   </details>
@@ -304,23 +306,23 @@
 <script src="./js/operators.js?v=retail-1"></script>
 <script src="./js/price-sheets.js?v=retail-1"></script>
 <script src="./js/profiles.js?v=retail-1"></script>
-<script src="./js/hems.js?v=horizon-1"></script>
+<script src="./js/hems.js?v=beratung-1"></script>
 <script src="./js/simulation.js?v=retail-1"></script>
 <script src="./data/municipalities.js"></script>
 <script src="./js/regional.js?v=retail-1"></script>
-<script src="./js/costs.js?v=retail-1"></script>
-<script src="./js/advisor.js?v=retail-1"></script>
+<script src="./js/costs.js?v=beratung-1"></script>
+<script src="./js/advisor.js?v=beratung-1"></script>
 <script src="./js/charge-chart.js?v=retail-1"></script>
 <script src="./js/results.js?v=retail-1"></script>
 <link rel="stylesheet" href="./css/guide.css?v=results-1">
 <script src="./js/guide.js?v=chapters-1"></script>
 <script src="./js/storage.js?v=retail-1"></script>
 <script src="./js/house.js?v=retail-1"></script>
-<script src="./js/report.js?v=offer-1"></script>
-<script src="./js/planner.js?v=results-1"></script>
+<script src="./js/report.js?v=beratung-1"></script>
+<script src="./js/planner.js?v=beratung-1"></script>
 <script src="./js/app.js?v=results-1"></script>
 <script src="./js/quick.js?v=retail-1"></script>
-<script src="./js/offers.js?v=retail-1"></script>
+<script src="./js/offers.js?v=beratung-1"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
 <div class="vrow"><small>Energy Simulation Tool · LOKALES KONTO</small><button id="vClose" aria-label="Schließen">×</button></div>
 <h2 id="vaultTitle">Meine Projekte</h2>

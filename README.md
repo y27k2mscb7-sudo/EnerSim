@@ -84,13 +84,13 @@ Die Suche in `js/advisor.js` testet PV und Speicher in diskreten Stufen bis jewe
 
 Unter `#angebote` werden bis zu acht PDF-Dateien (je 20 MB, 80 Seiten) im Browser ausgewertet. Text, Dateinamen und Angebotswerte werden weder an einen Analyseanbieter übermittelt noch als Projekt gespeichert. Die Texterkennung in `js/offers.js` arbeitet mit Mustern für Preise und Einheiten. Scans, verschlüsselte Dateien und unklare Fundstellen erfordern manuelle Eingaben. Angebotswerte müssen vor dem Vergleich bestätigt werden.
 
-Ausgewertet werden Neuanlagen am Einfamilienhaus mit einer Dachfläche. Die Rangfolge folgt dem Saldo nach 20 Jahren gegenüber dem Bestand, nach Wartung, Zusatzkosten und eingetragenen Zuschüssen. Das Modell prüft die Dachfläche mit 21 % Modulwirkungsgrad. Die Wärmepumpenleistung ist ein Vergleichswert, keine Heizlastprüfung. Speicher ohne neue PV und die automatische Bewertung von Garantien sind nicht abgedeckt.
+Ausgewertet werden Neuanlagen am Einfamilienhaus mit einer Dachfläche. Die Rangfolge folgt dem Saldo nach 20 Jahren gegenüber dem Bestand, nach Wartung, Zusatzkosten und eingetragenen Zuschüssen. Das Modell prüft die Dachfläche mit 21 % Modulwirkungsgrad. Die Wärmepumpenleistung ersetzt keine Heizlastprüfung. Nur Strombezug folgt der Preissteigerung. Preisgrenzen berücksichtigen preisabhängige Wartung bei festen Zuschüssen und Gebühren. Referenzfälle unter methodik/#referenzen und in scripts/test-economics.cjs. Speicher ohne neue PV und die automatische Bewertung von Garantien sind nicht abgedeckt.
 
 Für die lokale Textauswertung wird [Mozilla PDF.js](https://github.com/mozilla/pdf.js) (Copyright 2024 Mozilla Foundation, [Apache 2.0](vendor/pdfjs-LICENSE.txt)) erst bei Dateiauswahl geladen. Die beiden Skripte wurden aus pdfjs-dist 6.5.438 (legacy/build, pdf.min.mjs und pdf.worker.min.mjs) mit esbuild 0.28.2 als IIFE mit den globalen Namen pdfjsLib und pdfjsWorker für die lokale Nutzung verpackt.
 
 ## Wärmepumpe im Stundenmodell
 
-Neue Projekte verwenden das Stundenmodell in `js/thermal.js`. Ältere Projekte und Angebote starten mit fester JAZ. Ein Wechsel ist im Schritt Wärmepumpe möglich.
+Neue Projekte verwenden das Stundenmodell in `js/thermal.js`. Alte Projekte ohne Modellangabe nutzen die feste JAZ. Angebote starten im Stundenmodell. Ein Wechsel ist im Schritt Wärmepumpe möglich.
 
 Die Jahreswärme umfasst Raumwärme und Warmwasser. Der Gebäudezustand bestimmt die Heizgrenze (11 bis 17 °C). Die Verteilung nach Heizgradstunden respektiert den eingegebenen Jahreswert. Der COP wird über eine an A7/W35 kalibrierte Temperaturhub-Näherung geschätzt. Die maximale Heizleistung sinkt modellhaft um 1,2 % je Grad unter 7 °C. Abtauen mindert COP und Leistung um den eingestellten Spitzenwert bei 1 °C, linear auslaufend bis −5 und +7 °C. Warmwasser hat Vorrang. Ein unbegrenzter Heizstab deckt die Restlast. Die Abtauangabe schätzt den direkten Stromanteil ohne indirekten Heizstabeffekt.
 

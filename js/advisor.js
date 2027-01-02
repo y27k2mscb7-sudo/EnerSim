@@ -42,12 +42,8 @@ function investmentAdvice({cost,life,fit,price,dynamic,extra,collect,prepared},p
   const gain=prior+controlAdjustment+p.avoided-cost(q)+p.relief.value(q)-p.gross*maintenance-nv('offerFee')-(offer?.fee||0)
   const powerDiff=cost(old)-cost(q)+(old.paid-q.paid)*fit
   const incremental=net-p.reference
-  let balance=-incremental,pay=incremental<=1e-7?0:Infinity
-  for(let y=0;y<life;y++){
-   const income=gain+powerDiff*((1+change)**y-1)
-   if(balance<0&&balance+income>=0&&pay===Infinity)pay=y-balance/income
-   balance+=income
-  }
+  const flow=investmentFlow(gain,powerDiff,change,life,incremental)
+  const balance=flow.balance,pay=flow.pay??Infinity
   const aut=q.self/(q.L||1)
   const score=[-balance,pay,-aut,-gain,net][goal]
   const row={...p,offer,net,gain,aut,balance,pay,score,grant:p.gross+(offer?.start||0)-net}

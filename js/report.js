@@ -97,7 +97,7 @@ function makeReport(){
   fitText(43,y+135,'Finanzierung · '+quote.months+' Monatsraten zu '+hMoney(quote.payment)+'   /   Laufende Kosten inklusive Rate im ersten Jahr · '+hMoney(budget.annual/12+quote.payment)+'/Monat',510,10,true,green)
  }
  para(y+(quote?.principal>0?155:138),(build?'Vergleich mit einem Neubau gleicher Nutzung. Amortisation und Saldo auf '+hMoney(budget.compare.net)+' Mehrinvestition.':'Vergleich mit dem Bestand. Kosten nach Einspeisevergütung inklusive Wartung und Gebühren.')+' Monatsmittel und Amortisation ohne Finanzierung.')
- para(746,'Unverbindliche Modellrechnung. Preise und Zuschüsse vor Auftragserteilung prüfen.')
+ fitText(43,746,budget.ceiling+' · Modellwert bei festem Zuschuss',510,10,true,green)
  page('Standort und Gebäude','01   Projektgrundlagen   /   02   Gebäude und Dach   /   03   Verbrauch')
  heading(178,'01   Standort und Planung')
  rows(195,[['Projekt',project],['Standort',G('addr').value.trim()||dec(nv('lat'))+'° N · '+dec(nv('lng'))+'° O'],['Wetterdaten',tot.weather]])

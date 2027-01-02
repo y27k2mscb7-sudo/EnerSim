@@ -100,11 +100,11 @@ function addCard(name,lines=[],warning=''){
  ${field('pv','PV (kWp)',100,0)}
  ${field('storage','Nutzbarer Speicher (kWh)',100,0)}
  ${field('pump','Wärmepumpe (kW Wärme)',60,0)}
- ${field('jaz','Jahresarbeitszahl',7,3.5,1)}
+ ${field('jaz','JAZ (nur im Modus Feste JAZ)',7,3.5,1)}
  ${field('wall','Wallbox (kW)',50,0)}
  ${field('fee','Weitere Kosten (€/Jahr)',100000,0)}
  </div>
- <small>${esc(warning||'Automatisch erkannte Werte sind Vorschläge. Nicht erkannte Komponenten stehen auf 0. JAZ-Vorgabe 3,5.')}</small>
+ <small>${esc(warning||'Automatisch erkannte Werte sind Vorschläge. Nicht erkannte Komponenten stehen auf 0. Im Stundenmodell wird die JAZ berechnet.')}</small>
  ${evidence.length?'<details><summary>Fundstellen im PDF</summary><ul>'+evidence.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></details>':''}
  <details ${Object.keys(v).some(k=>k.endsWith('Price'))?'open':''}><summary>Einzelpreise inkl. Einbau prüfen</summary>
  <small>Optionale Bruttobeträge. Leere Felder teilen sich den Restpreis nach den Standardkosten. Bei einem Paketpreis alle Felder leer lassen. Die Aufteilung in Material und Einbau wird geschätzt.</small>
@@ -169,7 +169,7 @@ $('#ofPlace').textContent='Beispielstandort Mitteldeutschland. Die Übernahme nu
 $('#ofCopy').onclick=()=>{
  if(!currentArea()){status.textContent='Bitte in der Detailplanung einen Standort in Deutschland wählen.';return}
  place={lat:nv('lat'),lng:nv('lng')}
- for(const [target,key] of Object.entries({Load:'kwh',Roof:'ru1',Fit:'fit',Tilt:'rn1',Dir:'rd1',Heat:'heat',HeatRate:'oldHeatRate',Km:'km',CarRate:'oldCarRate',Maint:'wart'}))$('#of'+target).value=$('#'+key).value
+ for(const [target,key] of Object.entries({Load:'kwh',Roof:'ru1',Fit:'fit',Tilt:'rn1',Dir:'rd1',Heat:'heat',HeatRate:'oldHeatRate',Km:'km',CarRate:'oldCarRate',Maint:'wart',Rise:'steig',Model:'heatModel'}))$('#of'+target).value=$('#'+key).value
  $('#ofPrice').value=(nv('preis')*100).toFixed(2)
  $('#ofPlace').textContent=currentArea().name+' · Standort und Eingaben der ersten Dachfläche übernommen.'
  invalidate()
@@ -179,6 +179,10 @@ function readOffer(card){
  for(const field of card.querySelectorAll('input[type=number]'))o[field.name]=field.valueAsNumber
  if(o.grant>o.price||!(o.pv||o.pump||o.wall)||o.storage&&!o.pv){
   status.textContent=o.title+' · Bitte Preis und Zuschüsse prüfen. Speicher werden hier nur mit neuer PV verglichen.'
+  status.scrollIntoView({block:'center'});return
+ }
+ try{allocateOffer(o,blankProject)}catch(error){
+  status.textContent=o.title+' · '+error.message
   status.scrollIntoView({block:'center'});return
  }
  return o
@@ -244,7 +248,7 @@ function offerInputs(o){
  return {...blankProject,...place,kwh:nv('ofLoad'),ru1:roof,rf1:Math.max(roof,10),maxkwp:Math.min(50,Math.ceil(roof*.21)),
   rd1:$('#ofDir').value,rn1:nv('ofTilt'),preis:nv('ofPrice')/100,fit:nv('ofFit'),heat:nv('ofHeat'),km:nv('ofKm'),
   oldHeatRate:nv('ofHeatRate'),oldCarRate:nv('ofCarRate'),wart:nv('ofMaint'),offerFee:o.fee,
-  heatModel:'Feste JAZ',jaz:o.jaz,hasHp:!!o.pump,hpThermal:o.pump,hasWb:!!o.wall,wbP:o.wall||blankProject.wbP,cap:o.storage,kwp:o.pv}
+  life:20,steig:nv('ofRise'),heatModel:$('#ofModel').value,jaz:o.jaz,hasHp:!!o.pump,hpThermal:o.pump,hasWb:!!o.wall,wbP:o.wall||blankProject.wbP,cap:o.storage,kwp:o.pv}
 }
 function evaluate(o){
  const values=offerInputs(o)
@@ -255,18 +259,27 @@ function evaluate(o){
   const before=sim({kwp:0,cap:0,wp:false,ev:false}),after=sim(sys)
   const avoided=(o.pump?heat*heatRate:0)+(o.wall?tot.ev*carRate:0)
   const gain=cost(before)+avoided-cost(after)-o.price*maintenance-o.fee
-  const investment=o.price-o.grant,profit=20*gain-investment
+  const investment=o.price-o.grant
+  const powerDiff=cost(before)-cost(after)+(before.paid-after.paid)*values.fit/100
+  const {balance:profit,pay}=investmentFlow(gain,powerDiff,values.steig/100,20,investment)
+  const limit=priceLimit(o.price,profit,maintenance,20)
   const warnings=[],area=o.pv/.21
   if(area>roof+.001)warnings.push('Dachfläche reicht im Modell nicht aus. Modulbelegung prüfen.')
   if(o.storage){
-   const value=cost(sim({...sys,cap:0}))-cost(after)
+   const noBattery=sim({...sys,cap:0})
+   const value=cost(noBattery)-cost(after)
    warnings.push('Speicher spart gegenüber derselben Anlage ohne Speicher rund '+eur(value)+' pro Jahr.')
+   const storageLimit=priceLimit(0,investmentFlow(value,value+(noBattery.paid-after.paid)*values.fit/100,values.steig/100,20,0).balance,maintenance,20)
+   warnings.push('Preisgrenze für den Speicher bei gleichem Zuschuss und gleichen Gebühren '+hMoney(Math.max(0,storageLimit))+'.')
+   if(o.storagePrice>storageLimit)warnings.push('Speicher günstiger anbieten lassen.')
    if(o.storage>o.pv*1.5)warnings.push('Großer Speicher im Verhältnis zur PV. Kleinere Variante anbieten lassen.')
   }
 
-  if(o.pump)warnings.push('Heizleistung mit der Gebäudeheizlast abgleichen. Der Verbrauch folgt der JAZ.')
-  return {...o,investment,gain,profit,area,warnings,valid:area<=roof+.001&&(!o.wall||o.wall>=3.7),
-   pay:gain>0?hNum(investment/gain)+' J.':'Keine',aut:hNum(100*after.self/(after.L||1))+' %',grid:n0(after.grid)+' kWh'}
+  if(o.pump)warnings.push('Heizleistung mit der Gebäudeheizlast abgleichen. '+(values.heatModel==='Feste JAZ'?'JAZ '+hNum(o.jaz):'Stundenmodell mit Standardkennlinie')+' · '+n0(tot.wp)+' kWh Strom/Jahr.')
+  if(o.wall&&tot.trip.need>tot.ev+.01)warnings.push('Externes Laden erforderlich. Zusätzliche Kosten prüfen.')
+  if(limit>=o.grant&&o.price>limit)warnings.push('Bei unverändertem Leistungsumfang mindestens '+hMoney(Math.ceil(o.price-limit))+' Preisnachlass verhandeln.')
+  return {...o,investment,gain,profit,limit,area,warnings,valid:area<=roof+.001&&(!o.wall||o.wall>=3.7),
+   pay:pay===null?'Über 20 J.':pay===0?'Sofort':hNum(Math.ceil(pay*10)/10)+' J.',aut:hNum(100*after.self/(after.L||1))+' %',grid:n0(after.grid)+' kWh'}
  })
 }
 function showComparison(results){
@@ -278,17 +291,19 @@ function showComparison(results){
  const reason=!top.valid?'Kein Angebot erfüllt die Modellgrenzen für Dachfläche und Ladeleistung.':!best?'Lass Preis und Anlagengröße anpassen. Im Modell deckt keine passende Variante ihre Kosten.':
   'Nach Investition und laufenden Kosten bleiben im Modell '+hMoney(top.profit)+' über 20 Jahre.'+(second?.valid&&!tied?' Der Vorsprung vor '+second.title+' beträgt '+hMoney(top.profit-second.profit)+'.':'')
  const metrics=[
-  ['Bruttopreis',o=>hMoney(o.price)],['Eigenanteil',o=>hMoney(o.investment)],['PV / Speicher',o=>hNum(o.pv)+' kWp / '+hNum(o.storage)+' kWh'],
+  ['Bruttopreis',o=>hMoney(o.price)],['Preisgrenze inkl. Einbau',o=>o.valid?limitText(o.limit,o.grant):'Modellgrenze prüfen'],['Eigenanteil',o=>hMoney(o.investment)],['PV / Speicher',o=>hNum(o.pv)+' kWp / '+hNum(o.storage)+' kWh'],
   ['Dachbedarf',o=>hNum(o.area)+' m²'],['Wärmepumpe',o=>o.pump?hNum(o.pump)+' kW':'–'],['Wallbox',o=>o.wall?hNum(o.wall)+' kW':'–'],
-  ['Netzbezug/Jahr',o=>o.grid],['Autarkie Strom',o=>o.aut],['Ersparnis/Jahr',o=>hMoney(o.gain)],['Amortisation',o=>o.pay],
+  ['Netzbezug/Jahr',o=>o.grid],['Autarkie Strom',o=>o.aut],['Ersparnis im 1. Jahr',o=>hMoney(o.gain)],['Amortisation',o=>o.pay],
   ['Saldo 20 Jahre',o=>hMoney(o.profit)],['Modellgrenzen',o=>o.valid?'Eingehalten':'Prüfen']]
  output.innerHTML=`<div class="eyebrow">ANGEBOTSPRÜFUNG · ${results.length} ${results.length===1?'ANGEBOT':'ANGEBOTE'}</div>
  <h3>${esc(title)}</h3><p>${esc(reason)}</p>
+ <p>20 Jahre · ${hNum(nv('ofPrice'))} ct/kWh Bezug · ${hNum(nv('ofRise'))} % Preissteigerung pro Jahr · ${hNum(nv('ofFit'))} ct/kWh Einspeisung · ${hNum(nv('ofMaint'))} % Wartung · ${esc($('#ofModel').value)}</p>
+ <p>Die Preisgrenze ist der Bruttopreis, bei dem der Saldo null beträgt. Der Zuschuss bleibt fest, die Wartung ändert sich mit dem Preis. <a href="${document.body.dataset.root}methodik/#referenzen">Rechenbeispiele ansehen →</a></p>
  <div class="hemTable" tabindex="0"><table><thead><tr><th>Vergleich</th>${results.map(o=>'<th style="white-space:normal;min-width:145px">'+esc(o.title)+'</th>').join('')}</tr></thead>
  <tbody>${metrics.map(([label,fn])=>'<tr><th scope="row">'+label+'</th>'+results.map(o=>'<td class="'+(best&&o.valid&&Math.abs(o.profit-top.profit)<.01?'ofBest':'')+'">'+fn(o)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>
  ${results.map((o,i)=>'<p><strong>'+esc(o.title)+'</strong> · '+(o.price===Math.min(...results.map(x=>x.price))?'Niedrigster Kaufpreis. ':'')+o.warnings.join(' ')+(o.wall&&o.wall<3.7?' Unter 3,7 kW außerhalb des Modells.':'')+'</p><button type="button" class="btn ofTransfer" data-offer="'+i+'">'+esc(o.title)+' in Detailplanung übernehmen →</button>').join('')}
  <p>Verglichen wird der Überschuss gegenüber dem bisherigen Haushalt. Bei Heizungswechsel und Laden zu Hause zählt auch der vermiedene Aufwand. Unterschiedliche Leistungen, Garantien und Ausführungsqualität bitte gesondert vergleichen.</p>
- <details><summary>Rechenweg und Grenzen</summary><p>8.760 Stunden, 21 % Modulwirkungsgrad, eine Dachfläche, konstante Preise und 20 Jahre ohne Abzinsung, Alterung oder Ersatzkäufe. Speicherleistung und Wirkungsgrad entsprechen der Standardplanung. Für E-Autos gelten 7–18 Uhr Abwesenheit und ein flexibles Ladefenster. Berechnet werden nur eingetragene Zuschüsse. Kein zusätzlicher HEMS- oder §14a-Bonus. Die Empfehlung ist eine Modellschätzung für Neuanlagen, keine technische Freigabe.</p></details>`
+ <details><summary>Rechenweg und Grenzen</summary><p>8.760 Stunden, 21 % Modulwirkungsgrad, eine Dachfläche, nur der Strombezug verteuert sich mit dem gewählten Satz und 20 Jahre ohne Abzinsung, Alterung oder Ersatzkäufe. Speicherleistung und Wirkungsgrad entsprechen der Standardplanung. Für E-Autos gelten 7–18 Uhr Abwesenheit und ein flexibles Ladefenster. Berechnet werden nur eingetragene Zuschüsse. Kein zusätzlicher HEMS- oder §14a-Bonus. Die Empfehlung ist eine Modellschätzung für Neuanlagen, keine technische Freigabe.</p></details>`
  for(const button of output.querySelectorAll('[data-offer]'))button.onclick=()=>transfer(results[Number(button.dataset.offer)])
  output.hidden=false;output.focus({preventScroll:true});output.scrollIntoView({block:'start'})
 }
