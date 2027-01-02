@@ -42,7 +42,7 @@ function refreshFunding(){
 for(const type of ['input','change'])$('#form').addEventListener(type,refreshFunding)
 refreshFunding()
 let balanceObserver
-function balanceGraph(series,totals,life){
+function balanceGraph(series,totals,scenarios){
  const box=$('#balanceGraph'),chart=$('#balancePlot'),slider=$('#balanceYear')
  const lines=[{cost:totals.net,name:'Mit Förderung',color:'#acfa68'},{cost:totals.gross,name:'Ohne Förderung',color:'#68e7ff'}]
  for(const line of lines){
@@ -53,8 +53,18 @@ function balanceGraph(series,totals,life){
  const term=t=>t<0?'Nicht innerhalb von 20 Jahren':t===0?'Sofort':'Nach '+hNum(Math.ceil(t*10)/10)+' Jahren'
  const label=v=>v<-.005?'Fehlbetrag':v>.005?'Überschuss':'Ausgeglichen'
  const euros=v=>hMoney(Math.abs(v))
- const caption=lines.map((l,i)=>'<div style="--series:'+l.color+'"><b>'+l.name+'</b><span>'+term(l.cross)+'</span><strong id="balanceValue'+i+'"></strong><small id="balanceLabel'+i+'"></small></div>').join('')
- $('#balanceCards').innerHTML=caption
+ const colors=['#ffc36b','#c4a4ff','#ff8996']
+ scenarios.forEach((line,i)=>lines.push({...line,color:colors[i]}))
+ const cards=$('#balanceCards')
+ cards.innerHTML=lines.map((l,i)=>'<button type="button" aria-pressed="true" style="--series:'+l.color+'"><b>'+l.name+'</b><span>'+term(l.cross)+'</span><strong id="balanceValue'+i+'"></strong><small id="balanceLabel'+i+'"></small></button>').join('')
+ const buttons=[...cards.querySelectorAll('button')]
+ buttons.forEach((button,i)=>{
+  button.onclick=()=>{
+   lines[i].hidden=!lines[i].hidden
+   button.setAttribute('aria-pressed',String(!lines[i].hidden))
+   draw()
+  }
+ })
  let left,right,width,y
  function select(year){
  slider.value=year
@@ -64,6 +74,7 @@ function balanceGraph(series,totals,life){
  const x=left+width*year/20
  chart.querySelector('#yearLine').setAttribute('transform','translate('+x+' 0)')
  lines.forEach((l,i)=>{
+ if(l.hidden)return
  const v=l.data[year]
  $('#balanceValue'+i).textContent=euros(v)
  $('#balanceLabel'+i).textContent=label(v)
@@ -72,8 +83,14 @@ function balanceGraph(series,totals,life){
  })
  }
  function draw(){
- const w=Math.max(235,Math.floor(chart.clientWidth)),top=17,bottom=228
- const all=lines.flatMap(l=>l.data),low=Math.min(...all,0),high=Math.max(...all,0)
+ const w=Math.max(150,Math.floor(chart.clientWidth)),top=17,bottom=228
+ const visible=lines.filter(l=>!l.hidden)
+ slider.disabled=!visible.length
+ if(slider.disabled){
+  chart.innerHTML='<text x="50%" y="50%" text-anchor="middle">Bitte eine Kurve einblenden.</text>'
+  return
+ }
+ const all=visible.flatMap(l=>l.data),low=Math.min(...all,0),high=Math.max(...all,0)
  const unit=Math.max(1,(high-low)/4),base=10**Math.floor(Math.log10(unit)),step=[1,2,2.5,5,10].find(n=>n*base>=unit)*base
  const lo=Math.min(-step,Math.floor(low/step)*step),hi=Math.max(step,Math.ceil(high/step)*step)
  const tick=v=>new Intl.NumberFormat('de-DE',{notation:'compact',maximumFractionDigits:1}).format(v)+' €'
@@ -86,14 +103,16 @@ function balanceGraph(series,totals,life){
  }
  for(let i=0;i<=20;i+=5)svg+='<text x="'+x(i)+'" y="249" text-anchor="middle">'+i+'</text>'
  for(const [i,l] of lines.entries()){
- svg+='<polyline fill="none" stroke="'+l.color+'" stroke-width="3" '+(i?'stroke-dasharray="6 5"':'')+' points="'+l.data.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'
+ if(l.hidden)continue
+ svg+='<polyline fill="none" stroke="'+l.color+'" stroke-width="3" '+(i?'stroke-dasharray="'+['','6 5','12 4','3 3','10 4 2 4'][i]+'"':'')+' points="'+l.data.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'
  if(l.cross>=0)svg+='<circle cx="'+x(l.cross)+'" cy="'+y(0)+'" r="'+(i?4:7)+'" fill="#0b2025" stroke="'+l.color+'" stroke-width="2.5"/>'
  }
- chart.innerHTML=svg+'<g id="yearLine"><path d="M0 8V232" stroke="#fff" stroke-dasharray="3 4"/>'+lines.map((l,i)=>'<circle id="balanceDot'+i+'" r="'+(i?4:7)+'" fill="'+l.color+'" stroke="#0a1c20"/>').join('')+'</g>'
+ chart.innerHTML=svg+'<g id="yearLine"><path d="M0 8V232" stroke="#fff" stroke-dasharray="3 4"/>'+lines.map((l,i)=>l.hidden?'':'<circle id="balanceDot'+i+'" r="'+(i?4:7)+'" fill="'+l.color+'" stroke="#0a1c20"/>').join('')+'</g>'
  select(+slider.value)
  }
  slider.oninput=()=>select(+slider.value)
  function point(e){
+ if(slider.disabled)return
  const year=Math.round((e.clientX-chart.getBoundingClientRect().left-left)*20/width)
  select(Math.max(0,Math.min(20,year)))
  }
@@ -168,12 +187,12 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  <p>${pay===null?'Die Einsparungen decken die Investition im Vergleich zur Referenz innerhalb der gewählten Laufzeit nicht.'+beyond:pay===0?'Keine Mehrinvestition.':'Im '+Math.ceil(pay)+'. Betriebsjahr decken die angesammelten Einsparungen die Investition im Vergleich zur Referenz.'} ${totals.grant?'Ohne Zuschüsse beträgt die Amortisationszeit im Modell '+(raw===null?'mehr als '+life+' Jahre':term(raw))+'.':''}</p>
  <div id="balanceGraph">
  <h3>Dein Saldo über 20 Jahre</h3>
- <p class="hint">Die Linien starten beim jeweiligen Eigenanteil im Minus. Wo sie die Nulllinie erreichen, ist die Investition gedeckt. Darüber siehst du den angesammelten Überschuss nach laufenden Kosten.</p>
- <div id="balanceCards"></div>
- <svg id="balancePlot" role="img" aria-label="Saldo in Euro nach Betriebsjahren mit und ohne Förderung. Werte über den Jahresregler abrufen."></svg>
+ <p class="hint">Tippe auf die Karten, um Kurven ein- oder auszublenden. Die Kreise markieren die Amortisation. Bei den drei Szenarien zählt der letzte Ausgleich nach möglichen Ersatzkäufen.</p>
+ <div id="balanceCards" role="group" aria-label="Kurven auswählen"></div>
+ <svg id="balancePlot" role="img" aria-label="Saldo in Euro nach Betriebsjahren für Grundrechnung und drei Szenarien. Werte über den Jahresregler abrufen."></svg>
  <label for="balanceYear">Betriebsjahre <output id="balanceTime" for="balanceYear"></output></label>
  <input id="balanceYear" type="range" min="0" max="20" value="20" step="1" aria-label="Betriebsjahr im Kostenvergleich">
- <p class="hint">Tippe ins Diagramm oder bewege den Regler. ${totals.grant?'Der Abstand entspricht deinem Zuschuss von '+fmt(totals.grant)+'.':'Ohne eingetragene Förderung sind beide Linien deckungsgleich. <a href="#wirt">Zuschuss eintragen →</a>'} ${life!==20?'Das Diagramm rechnet für 20 Jahre mit denselben Annahmen. Die übrige Bilanz nutzt deine gewählten '+life+' Jahre.':''}</p>
+ <p class="hint">Wähle ein Jahr im Diagramm oder am Regler. Die Szenarien berücksichtigen Förderung, Alterung und Ersatz sowie die Annahmen aus „Datenqualität &amp; Szenarien“. ${totals.grant?'Der Abstand der beiden Grundrechnungen entspricht deinem Zuschuss von '+fmt(totals.grant)+'.':'Ohne eingetragene Förderung sind die beiden Grundrechnungen deckungsgleich. <a href="#wirt">Zuschuss eintragen →</a>'} ${life!==20?'Das Diagramm rechnet für 20 Jahre mit denselben Annahmen. Die übrige Bilanz nutzt deine gewählten '+life+' Jahre.':''}</p>
  </div>
  <div class="costRows">${summary.map(([l,v])=>'<div class="row"><span>'+l+'</span><b>'+fmt(v)+'</b></div>').join('')}</div>
  <details class="as"><summary>Jährlicher Saldo nach Investition</summary>${path.map((v,i)=>'<div class="row"><span>Jahr '+(i+1)+'</span><b>'+fmt(v)+'</b></div>').join('')}</details>
@@ -183,7 +202,6 @@ function projectCosts(hp,wb,S,cost,ct,focus,life,r){
  if(build){
   $('#annualGain').insertAdjacentHTML('beforeend','<p>'+assumption+'</p>')
  }
- balanceGraph(investmentFlow(gain,powerDiff,change,20,compare.net,true).series,compare,life)
  return {reference,ceiling,decision,compare,gain,annual,prior,powerDiff,balance:path.at(-1),region,funding,items,totals,summary,assumption,beyond,notes,term:term(pay),without:term(raw),titles,keys}
 }
 
