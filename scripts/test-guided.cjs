@@ -32,3 +32,11 @@ worker.onmessage({data:packet})
 const expected=vm.runInNewContext(read('simulation')+';sim(systems[0])',{...packet,H,nv:id=>inputs[id],$:x=>({checked:inputs[x.slice(1)]}),householdAt:i=>packet.load[i]})
 for(const key of Object.keys(expected))assert.equal(computed[key],expected[key])
 console.log('Dachgrenzen, Wochenprofil und Stundenbilanz des Workers geprüft')
+
+// Quarter-hour profiles must also reach the off-thread advisor precomputation.
+packet.intervals={load:new Float64Array(H*4).fill(.025),pv:new Float64Array(H*4)}
+packet.intervals.pv[48]=.8
+worker.onmessage({data:packet})
+const detail=vm.runInNewContext(read('simulation')+';sim(systems[0])',{...packet,H,tot:{intervals:packet.intervals},nv:id=>inputs[id],$:x=>({checked:inputs[x.slice(1)]}),householdAt:i=>packet.load[i]})
+assert.notEqual(detail.pv,expected.pv)
+for(const key of Object.keys(detail))assert.equal(computed[key],detail[key])

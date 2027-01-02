@@ -109,7 +109,7 @@ function makeReport(){
  rows(337,[['Gebäudetyp',G('typ').value+' · '+dec(nv('wohn'))+' m²'],[build?'Geplanter Bezug':'Baujahr',build?nv('completion'):nv('baujahr')],...roofs])
  heading(550,'03   Verbrauch pro Jahr')
  rows(566,[['Personen im Haushalt',nv('pers')],['Haushaltsstrom',energy(tot.hh)],...(hp?[['Wärmepumpe',energy(tot.wp)]]:[]),...(wb?[['Ladestrom',energy(tot.ev)]]:[]),['Strombedarf insgesamt',energy(r.L)]])
- para(735,'Die Jahresbilanz bildet 8.760 Stunden ab. Technische Basiswerte vor einer zusätzlichen HEMS-Optimierung.')
+ para(735,(tot.intervals?'35.040 Viertelstunden.':'8.760 Stunden.')+' Technische Basiswerte vor einer zusätzlichen HEMS-Optimierung.')
  page('Photovoltaik und Speicher','04   Photovoltaik   /   05   Batteriespeicher   /   Jahresbilanz ohne HEMS')
  rows(165,[['PV-Leistung inklusive Bestand',dec(kwp)+' kWp'],['Speicherkapazität inklusive Bestand',dec(cap)+' kWh'],['Erzeugung im Jahr',energy(r.pv)],['Bezug aus dem Netz',energy(r.grid)]])
  heading(321,'Erzeugung und Verbrauch im Jahresverlauf')
@@ -256,6 +256,7 @@ function makeReport(){
   para(535,note.textContent)
   if(quote?.principal>0)para(586,'Laufzeit · '+quote.months+' Monate   /   Sollzins · '+hNum(nv('interest'))+' % p. a.   /   Zinsen insgesamt · '+hMoney(quote.payment*quote.months-quote.principal))
  }
+ if(snapshot.risk)para(695,'Langfristszenario mit PV- und Speicheralterung sowie eingetragenen Ersatzkäufen. Saldo '+money(snapshot.risk.balance)+' · Kapitalwert bei '+hNum(nv('riskDiscount'))+' % Abzinsung '+money(snapshot.risk.present)+'.')
  if(tot.trip.schedule)para(630,'Wochenprofil aktiv. Bei unterschiedlichen Fahrzeugen zeigt die 3D-Ansicht das erste Auto. V2H ist ein Flottenvergleich mit dem Fahrprofil des ersten Autos.')
  // Add actual page count once all optional sections have been generated.
  pages.forEach((_,i)=>{

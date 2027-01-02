@@ -156,13 +156,13 @@ function refresh(){
   if(name==='Verbrauch'&&($('#manualLoads').checked||Math.abs(nv('kwh')-data.total)>.00001))data.plan=false
   if(name==='PV'&&!$('#hasPv').checked)data.plan=false
   const p=document.createElement('p'),remove=document.createElement('button')
-  p.textContent=name+' · '+summary(data)+(data.plan?' · Stundenprofil aktiv':' · Nur Rückblick')
+  p.textContent=name+' · '+summary(data)+(data.plan?' · Profil aktiv':' · Nur Rückblick')
   if(data.plan)names.push(name)
   remove.type='button';remove.className='btn';remove.textContent=name+'-Messreihe entfernen'
   remove.onclick=()=>{if(data===load)load=null;else pv=null;refresh();status.textContent='Messreihe entfernt. Bestätigte Planungswerte bleiben erhalten.'}
   active.append(p,remove)
  }
- $('#measurementHint').textContent=names.length?names.join(' und ')+' aus CSV · Stundensummen in der Planung. Viertelstunden im Rückblick.':''
+ $('#measurementHint').textContent=names.length?names.join(' und ')+' aus CSV · Zeitauflösung gemäß Planung. Viertelstunden im Rückblick.':''
  $('#saveMeasurements').hidden=!load&&!pv
  renderReplay()
 }
@@ -184,8 +184,8 @@ window.clearMeasurements=()=>{
  load=pv=null;fee=0;reset();refresh()
 }
 window.useMeasurements=()=>{
- if(load?.plan&&!$('#manualLoads').checked&&Math.abs(nv('kwh')-load.total)<.00001)tot.measuredLoad=meterHours(load)
- if(pv?.plan&&$('#hasPv').checked)pk=meterHours(pv).map(x=>x/pv.rating)
+ if(load?.plan&&!$('#manualLoads').checked&&Math.abs(nv('kwh')-load.total)<.00001){tot.measuredLoad=meterHours(load);tot.meterLoad=load.data}
+ if(pv?.plan&&$('#hasPv').checked){pk=meterHours(pv).map(x=>x/pv.rating);tot.meterPV=pv.data.map(x=>x/pv.rating)}
 }
 function renderReplay(){
  const result=$('#replayResult')
@@ -205,7 +205,7 @@ function renderReplay(){
  const cash=v=>v.toLocaleString('de-DE',{style:'currency',currency:'EUR'})
  const delta=results[0].paid-results[4].paid
  const note=[load.plan?'Verbrauch':'',pv?.plan?'PV':''].filter(Boolean).join(' und ')
- const html=`<h2>Dein Stromkosten-Rückblick</h2><p>${note?note+' auch in der Detailplanung mit Stundensummen aktiv.':'Messwerte nur im Rückblick aktiv.'} Die Detailplanung enthält zusätzlich alle dort ausgewählten Anlagen.</p><p>${summary(load)} · ${generation?'Mit gemessener PV-Erzeugung':load.grid?'Nur Netzbezug, PV bleibt unberücksichtigt':'Ohne PV-Erzeugung'}</p>
+ const html=`<h2>Dein Stromkosten-Rückblick</h2><p>${note?note+' auch in der Detailplanung aktiv.':'Messwerte nur im Rückblick aktiv.'} Die Detailplanung enthält zusätzlich alle dort ausgewählten Anlagen.</p><p>${summary(load)} · ${generation?'Mit gemessener PV-Erzeugung':load.grid?'Nur Netzbezug, PV bleibt unberücksichtigt':'Ohne PV-Erzeugung'}</p>
  <p>Mit dynamischem Tarif, Speicher und HEMS hättest du im Modell <strong>${cash(results[4].paid)}</strong> bezahlt. Das sind ${cash(Math.abs(delta))} ${delta>=0?'weniger':'mehr'} als beim Festpreis ohne Speicher.</p>
  <div class="meterTable"><table><thead><tr><th>Variante</th><th>Netzbezug</th><th>Kosten</th><th>Ersparnis</th></tr></thead><tbody>
  ${results.map((r,i)=>`<tr class="${r===best?'best':''}"><td>${names[i]}</td><td>${hNum(r.grid)} kWh</td><td>${cash(r.paid)}</td><td>${cash(results[0].paid-r.paid)}</td></tr>`).join('')}</tbody></table></div>

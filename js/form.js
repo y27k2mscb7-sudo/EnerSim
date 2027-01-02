@@ -156,6 +156,11 @@ ${typeof overviewMap==='string'?overviewMap:germanyMap}
  <div class="sub">${tog('hasPv','Bestehende Photovoltaikanlage vorhanden',0)}<div id="pvEx" class="f hide">${num('exPv','Bestehende PV-Leistung','kWp',0.5,50,0.1,5)}</div>${tog('hasBat','Bestehender Batteriespeicher vorhanden',0)}<div id="batEx" class="f hide">${num('exBat','Bestehende Speicherkapazität','kWh',1,50,0.5,5)}</div></div>`)},
 {id:'pv',nav:'Photovoltaik',render:()=>sect('pv','pv','Photovoltaikanlage','Gewünschte Größe und Modultechnik',
  `<div class="f">${num('kwp','Gewünschte PV-Leistung','kWp',0,100,0.01,8,{slider:1})}${num('maxkwp','Maximale Dachleistung','kWp',0,100,0.01,11.55,{hint:'Gesamte Fläche einschließlich Bestand. Bei Bedarf manuell begrenzen.'})}${num('eta','Modulwirkungsgrad','%',12,26,0.1,21,{slider:1})}</div>
+ <details class="as"><summary>Verschattung und Wechselrichter</summary>
+ <p>Trage je Richtung den Höhenwinkel der Hindernisse über dem Horizont ein. Ein Hindernis wird zwischen benachbarten Richtungen interpoliert. Unterhalb der Linie entfällt die direkte Sonne auf allen Dachflächen.</p>
+ <div class="f">${['Ost','Südost','Süd','Südwest','West'].map((name,i)=>num('shade'+i,name,'°',0,90,1,0)).join('')}
+ ${num('moduleTemp','Temperaturverlust pro Grad','%',0,1,.01,.4)}
+ ${num('inverter','AC-Leistung je kWp (0 = unbegrenzt)','kW',0,2,.01,0)}</div></details>
  <p class="hint" style="margin:12px 0 0">Ausrichtung und Neigung der Module übernimmt Energy Simulation Tool aus den Dachflächen. Die wirtschaftlich beste Größe schlägt die Simulation später vor.</p>`)},
 {id:'speicher',nav:'Speicher',render:()=>sect('speicher','bat','Batteriespeicher','Kapazität und technische Eckwerte',
  `<div class="hint" style="font-weight:600;color:var(--ink);font-size:13px">Speichergröße</div><div class="sel" id="batSizes"></div>
@@ -229,7 +234,16 @@ ${sel('investGoal','Optimierungsziel',['Größter Überschuss','Schnellste Amort
 <p>Das Budget gilt für den Eigenanteil inklusive Einbau nach Zuschüssen. Vorhandene Geräte bleiben erhalten. Geplante Wärmepumpe und Wallbox werden jeweils mit und ohne Kauf verglichen.</p>
 ${tog('investHems','HEMS als mögliche Investition prüfen',1)}
 <p class="hint">Auch wenn dein aktuelles Projekt ohne HEMS rechnet, kann der Berater die hinterlegten Angebote vergleichen. Die Empfehlung ändert deine Eingaben erst beim Übernehmen.</p></div>
-<div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,100,'any',8)}${num('wart','Wartung','% der Investition/Jahr',0,10,'any',1)}${num('offerFee','Weitere jährliche Kosten','€/Jahr',0,100000,'any',0)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Material und Einbau</h3><input type="hidden" id="offerOrigin" value=""><p id="offerExplanation" class="hint" hidden>Aus einem Angebot übernommen. Paketpreise wurden nach den Standardkosten verteilt. Material und Montage sowie die Verteilung pauschaler Zuschüsse sind Schätzungen. Bei Änderungen bitte die Zuordnung prüfen.</p>
+<div class="f">${sel('timeStep','Energiebilanz',['15 Minuten','60 Minuten'],'15 Minuten')}
+ ${sel('weatherYear','Wetterszenario',Array.from({length:10},(_,i)=>String(2025-i)),'2025')}</div>
+ <p class="hint">Monatswerte des Wetterjahrs auf dem Stundenverlauf 2025. Preise und Steuerung bleiben stündlich. Importierte Profile haben Vorrang.</p>
+ <details class="as"><summary>Langfristige Risiken und Ersatzkäufe</summary><div class="f">
+ ${num('riskDecay','PV-Ertragsverlust pro Jahr','%',0,5,.1,.4)}
+ ${num('riskDiscount','Abzinsung pro Jahr','%',0,15,.1,3)}
+ ${num('riskYear','Ersatzkauf im Betriebsjahr','Jahr',1,30,1,12)}
+ ${num('riskCost','Zusätzlicher Ersatz ohne Speicher','€',0,200000,1,0)}
+ </div></details>
+ <div class='f'>${num('grund','Grundpreis Stromvertrag','€/Jahr',0,500,1,120)}${num('fit','Einspeisevergütung','ct/kWh',0,100,'any',8)}${num('wart','Wartung','% der Investition/Jahr',0,10,'any',1)}${num('offerFee','Weitere jährliche Kosten','€/Jahr',0,100000,'any',0)}${num('life','Nutzungsdauer','Jahre',5,30,1,20)}${num('steig','Strompreissteigerung (optional)','%/Jahr',0,10,0.1,0)}${num('dod','Entladetiefe Speicher','%',50,100,1,90)}</div><div class="sub"><h3>Material und Einbau</h3><input type="hidden" id="offerOrigin" value=""><p id="offerExplanation" class="hint" hidden>Aus einem Angebot übernommen. Paketpreise wurden nach den Standardkosten verteilt. Material und Montage sowie die Verteilung pauschaler Zuschüsse sind Schätzungen. Bei Änderungen bitte die Zuordnung prüfen.</p>
 <p>Der Einbau kommt zum Materialpreis hinzu. Passe beide Beträge pro Komponente an. Bei Eigenmontage oder einem Komplettpreis kannst du den Einbau auf 0 € setzen. Bestand zählt nur im Betrieb.</p>
 <div class="f pricePair">
 ${num('cPv','PV mit Wechselrichter · Material','€/kWp',0,20000000,'any',500)}

@@ -21,6 +21,8 @@ function load(){try{const draft=localStorage.getItem(SK);if(draft)restoreInputs(
 function restoreInputs(input){
 window.clearMeasurements?.()
 const o={...input}
+if(!o.timeStep)o.timeStep='60 Minuten'
+for(const id of ['weatherYear','moduleTemp','inverter','riskDecay','riskDiscount','riskYear','riskCost','shade0','shade1','shade2','shade3','shade4'])if(!(id in o))o[id]=blankProject[id]
 for(const field of $$('#form [data-guide]'))if(!(field.id in o))o[field.id]=blankProject[field.id]
 const roofs=Object.keys(o).filter(k=>/^rf[1-9]\d*$/.test(k)).map(k=>Number(k.slice(2)))
 if(roofs.length){

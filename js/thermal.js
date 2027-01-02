@@ -4,6 +4,10 @@ function thermalFields(){
  ${num('jaz','Jahresarbeitszahl','',1,7,.1,3.5)}
  </div><div id="thermalSettings">
  <h3>Heizkurve & Warmwasser</h3>
+ ${sel('copMap','COP-Kennlinie bei W35',['Standard','Vaillant VWL 55/6 A','Vaillant VWL 75/6 A','Eigene Kennlinie'],'Standard')}
+ <details class="as"><summary>Prüfpunkte und eigenes Datenblatt</summary>
+ <p>Vaillant aroTHERM plus bei 2 / 7 / 10 °C außen und 35 °C Vorlauf · 55/6 A 3,9 / 4,8 / 5,3 · 75/6 A 4,1 / 4,8 / 5,2. Zwischenwerte linear, außerhalb Temperaturhub-Näherung. Heizleistung und elektrische Grenze separat eingeben. Beim Herstellerprofil setzt das Modell keinen zusätzlichen Abtauabschlag an.</p>
+ <div class="f">${num('copCold','Eigenes A−7/W35','COP',1,8,.01,2.8)}${num('copMid','Eigenes A2/W35','COP',1,8,.01,3.8)}${num('copWarm','Eigenes A10/W35','COP',1,9,.01,5)}</div><p>Für A7/W35 gilt bei eigener Kennlinie das Feld COP unten.</p></details>
  <p>Luft/Wasser-Wärmepumpe · Wärmebedarf inklusive Warmwasser. Die Heizkurve verbindet 23 °C an der Heizgrenze mit dem Vorlauf bei −10 °C. Der Gebäudezustand bestimmt die Heizgrenze.</p>
  <div class="f">
  ${sel('emitter','Wärmeabgabe',['Fußbodenheizung','Heizkörper','Kombination','Unbekannt'],'Fußbodenheizung')}
@@ -36,7 +40,21 @@ function heatParameters(outside){
  const limit=({'Unsaniert':17,'Vollsaniert':13,'Neubau / KfW-Standard':11})[$('#zustand').value]||15
  const p={outside,limit,radiators:$('#emitter').value==='Heizkörper',mass:nv('wohn')*nv('massWh')/1000}
  for(const id of ['heat','hpP','hpThermal','vl','spread','hotShare','hotTemp','copRef','frostLoss','tankL','comfortK'])p[id]=nv(id)
+ const map=$('#copMap').value
+ if(map==='Eigene Kennlinie')p.points=[[-7,nv('copCold')],[2,nv('copMid')],[7,p.copRef],[10,nv('copWarm')]]
+ if(map.startsWith('Vaillant')){
+  p.points=map.includes('55/')?[[2,3.9],[7,4.8],[10,5.3]]:[[2,4.1],[7,4.8],[10,5.2]]
+  p.frostLoss=0
+ }
  return p
+}
+function cop35(points,air){
+ const edge=air<=points[0][0]?points[0]:points.at(-1)
+ for(let i=1;i<points.length;i++){
+  const [a,x]=points[i-1],[b,y]=points[i]
+  if(air>=a&&air<=b)return x+(y-x)*(air-a)/(b-a)
+ }
+ return edge[1]*(45-edge[0])/Math.max(10,45-air)
 }
 // Calibrated temperature-lift approximation, not a manufacturer's performance map.
 function heatYear(p,surplus=null){
@@ -59,7 +77,7 @@ function heatYear(p,surplus=null){
   const flow=23+(p.vl-23)*fraction**(p.radiators ? .78 : 1)
   const back=Math.max(20,flow-p.spread)
   const frost=1-p.frostLoss/100*Math.max(0,1-Math.abs(air-1)/6)
-  const cop=temp=>Math.max(1.1,Math.min(7,p.copRef*(temp+278.15)/310.65*35.5/Math.max(10,temp-air+10))*frost)
+  const cop=temp=>p.points?Math.max(1,Math.min(9,cop35(p.points,air)*(temp+278.15)/310.65*Math.max(10,45-air)/Math.max(10,temp+12.5-air))*frost):Math.max(1.1,Math.min(7,p.copRef*(temp+278.15)/310.65*35.5/Math.max(10,temp-air+10))*frost)
   if(!surplus&&space[i]>0){
    const bin=Math.floor(air/5)*5
    const row=curve.find(x=>x.bin===bin)||{bin,hours:0,flow:0,back:0,cop:0}

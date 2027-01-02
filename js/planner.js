@@ -20,7 +20,7 @@ function queuePreview(){
   }
   const inputs=captureInputs()
   // Cache only profiles. Price, grants, size and budget can change independently.
-  const key=JSON.stringify(Object.entries(inputs).filter(([id])=>/^(lat|lng|wohn|rf\d|ru\d|rd\d|rn\d|kwh|manualLoads|annual_|heat|has|hp|jaz|zustand|emitter|vl|spread|hot|cop|tank|comfort|mass|frost|nev|km|evc|departure|arrival|weekPlan|wbP|chargeChoice|t1|t2|exPv)/.test(id)))
+  const key=JSON.stringify(Object.entries(inputs).filter(([id])=>/^(timeStep|shade|moduleTemp|inverter|weatherYear|lat|lng|wohn|rf\d|ru\d|rd\d|rn\d|kwh|manualLoads|annual_|heat|has|hp|jaz|zustand|emitter|vl|spread|hot|cop|tank|comfort|mass|frost|nev|km|evc|departure|arrival|weekPlan|wbP|chargeChoice|t1|t2|exPv)/.test(id)))
   if(profileKey!==key||window.projectMeasurements?.active?.()){build();profileKey=key}
   gridRates=tariffWindows()||new Float64Array(H)
   const base={kwp:inputs.hasPv?nv('exPv'):0,cap:inputs.hasBat?nv('exBat'):0,wp:inputs.hasHp&&inputs.hpStat==='Vorhanden',ev:inputs.hasWb&&inputs.wallStatus==='Vorhanden'}
@@ -50,10 +50,10 @@ function queuePreview(){
   const fallback=()=>display(systems.map(sys=>sim(sys)))
   if(!window.Worker||location.protocol==='file:')return fallback()
   previewWorker?.terminate()
-  try{previewWorker=new Worker(document.body.dataset.root+'js/preview-worker.js')}catch{return fallback()}
+  try{previewWorker=new Worker(document.body.dataset.root+'js/preview-worker.js?v=phase2')}catch{return fallback()}
   previewWorker.onmessage=e=>display(e.data)
   previewWorker.onerror=()=>{if(token===previewToken)fallback()}
-  previewWorker.postMessage({systems,inputs,pk,wp,ev,spot2025,gridRates,load:Float64Array.from({length:H},(_,i)=>householdAt(i))})
+  previewWorker.postMessage({systems,inputs,intervals:tot.intervals,pk,wp,ev,spot2025,gridRates,load:Float64Array.from({length:H},(_,i)=>householdAt(i))})
  },370)
 }
 function renderTariffs(r){
