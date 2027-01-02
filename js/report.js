@@ -258,6 +258,16 @@ function makeReport(){
  }
  if(snapshot.risk)para(695,'Langfristszenario mit PV- und Speicheralterung sowie eingetragenen Ersatzkäufen. Saldo '+money(snapshot.risk.balance)+' · Kapitalwert bei '+hNum(nv('riskDiscount'))+' % Abzinsung '+money(snapshot.risk.present)+'.')
  if(tot.trip.schedule)para(630,'Wochenprofil aktiv. Bei unterschiedlichen Fahrzeugen zeigt die 3D-Ansicht das erste Auto. V2H ist ein Flottenvergleich mit dem Fahrprofil des ersten Autos.')
+ if(snapshot.reliability){
+  const {scenarios,quality,assumptions,definition}=snapshot.reliability
+  page('Anhang D · Datenqualität und Szenarien','Amortisation und Endsaldo nach '+life+' Jahren · ergänzend zur Grundrechnung')
+  rows(155,scenarios.map(x=>[x.label,x.term+' / '+money(x.balance)]))
+  scenarios.forEach((x,i)=>fitText(42,265+17*i,x.label+' · '+x.inputs,510,10.5,false,mut))
+  para(325,definition+' '+assumptions)
+  heading(470,'Datengrundlage')
+  rows(488,quality.map(x=>[x.name,x.value]))
+  para(712,'Prüfe Richtwerte anhand von Rechnungen und Angeboten. Regionale Zuschüsse vor der Beauftragung bestätigen lassen. Die Detailplanung zeigt je Datenquelle, wie du die Angaben verbessern kannst.')
+ }
  // Add actual page count once all optional sections have been generated.
  pages.forEach((_,i)=>{
   pages[i]+='BT /F2 10 Tf '+ink+' rg 520 35 Td <'+encode(pages.length)+'> Tj ET\n'

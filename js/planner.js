@@ -247,7 +247,7 @@ function setupResultPicker(){
     ['advice','Investitionsberater','Empfehlung']]],
    ['Beratung und Prüfung',[
     ['consultation','Systemprüfung und HTML-Bericht'],['consultMode','Gesprächsprotokoll'],
-    ['longTerm','Wetter und Kapitalwert',eur(snapshot.risk.present)]]],
+    ['longTerm','Datenqualität & Szenarien',eur(snapshot.risk.present)]]],
    ['Simulation und Verbrauch',[
     ['house3','3D-Haus'],['chargeDay','Live-Diagramm'],['kpis','Energie & Verbrauch'],
     ['cM','Monatsbilanz'],['cD','Tagesverlauf'],['replayResult','Messdaten']]],
