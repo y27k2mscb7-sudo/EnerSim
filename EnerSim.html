@@ -165,7 +165,7 @@
 <a class="brand" href="#intro" aria-label="Zur Startseite">
 <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#2f8f5b"/><path d="M8 20 20 9l12 11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 19v11h16V19" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M14.5 23h11l-1.4 4h-8.2z" fill="#fff"/><path d="m21.5 12.5-2.6 3.6h2.4l-1 3 3.4-4.2h-2.4z" fill="#ffd45c"/></svg>
 <div><b>Energy Simulation Tool</b><small>← Startseite</small></div></a>
-<nav id="nav"></nav>
+<nav id="nav" aria-label="Kapitel der Planung"></nav>
 <button type="button" class="menuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="siteMenu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h12"/></svg></button>
 </div></header>
 
@@ -174,7 +174,17 @@
 <h1>Dein <span>Energiesystem.</span></h1>
 <div class="progressTrack"><div id="progressFill"></div></div></div>
 <div class="planLinks" aria-label="Direkt zu den Anlagen"></div></div>
-<div class="planActions"><button class="vaultOpen" type="button">Meine Projekte</button>
+<dialog id="chapterDialog" aria-labelledby="chapterTitle">
+<div class="chapterHead"><h2 id="chapterTitle">Kapitel wählen</h2><button type="button" aria-label="Übersicht schließen" id="chapterClose">×</button></div>
+<div id="chapterList"></div>
+</dialog>
+<div class="planActions">
+<button type="button" id="chapterToggle" aria-haspopup="dialog" aria-controls="chapterDialog" aria-expanded="false">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+<span><small id="chapterCount"></small><strong id="chapterName"></strong></span>
+<span class="chapterAll">Alle Kapitel</span>
+</button>
+<button class="vaultOpen" type="button">Meine Projekte</button>
 <button type="button" class="btn p" id="resultShortcut">Zum Ergebnis</button>
 <button type="button" class="btn p" id="pdfTop" hidden>PDF herunterladen</button></div>
 <div id="quickNotice" hidden><span id="draftMessage">Schnellcheck übernommen. Prüfe die Beispielwerte und den Standort.</span> <button class="btn" type="button" id="quickUndo">Vorherigen Entwurf wiederherstellen</button></div>
@@ -297,13 +307,13 @@
 <script src="./js/advisor.js?v=retail-1"></script>
 <script src="./js/charge-chart.js?v=retail-1"></script>
 <script src="./js/results.js?v=retail-1"></script>
-<link rel="stylesheet" href="./css/guide.css?v=horizon-1">
-<script src="./js/guide.js?v=offer-1"></script>
+<link rel="stylesheet" href="./css/guide.css?v=chapters-1">
+<script src="./js/guide.js?v=chapters-1"></script>
 <script src="./js/storage.js?v=retail-1"></script>
 <script src="./js/house.js?v=retail-1"></script>
 <script src="./js/report.js?v=offer-1"></script>
 <script src="./js/planner.js?v=retail-1"></script>
-<script src="./js/app.js?v=retail-1"></script>
+<script src="./js/app.js?v=chapters-1"></script>
 <script src="./js/quick.js?v=retail-1"></script>
 <script src="./js/offers.js?v=retail-1"></script>
 <dialog id="vault" aria-labelledby="vaultTitle">
