@@ -182,6 +182,9 @@ function guideStep(result){
   G('status').textContent='Schritt '+at+' von '+flow.length
   G('progressFill').style.width=100*at/flow.length+'%'
  }
+ G('chapterName').textContent=result?'Ergebnis':modules[step].nav
+ G('chapterCount').textContent=result?'Planung abgeschlossen':'Schritt '+at+' von '+flow.length
+ G('chapterToggle').style.setProperty('--done',(result?100:100*at/flow.length)+'%')
  G('prevStep').textContent=result?'← Eingaben bearbeiten':step?'← Zurück':'← Startseite'
  refreshGuide()
  if(!result)queuePreview()

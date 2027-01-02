@@ -50,6 +50,54 @@ $('#resultShortcut').onclick=$('#go').onclick=()=>{
  clearTimeout(tm);save()
  location.hash='ergebnis'
 }
+function setupChapterPicker(){
+ const trigger=$('#chapterToggle'),dialog=$('#chapterDialog'),list=$('#chapterList')
+ const links=$$('#nav a')
+ const compact=matchMedia('(max-width:1199px)')
+ const entries=[...modules.map(m=>m.nav),'Ergebnis']
+ const buttons=entries.map((name,i)=>{
+  const button=document.createElement('button')
+  button.type='button'
+  button.innerHTML='<span></span><strong>'+name+'</strong>'
+  if(modules[i]?.id==='hems')button.lastChild.textContent='Energie\u00admanagement'
+  button.onclick=()=>{
+   dialog.close()
+   if(i===step){window.scrollTo(0,0);return}
+   if(i===modules.length)$('#resultShortcut').click()
+   else links[i].click()
+  }
+  list.append(button)
+  return button
+ })
+ trigger.onclick=()=>{
+  let number=0
+  buttons.forEach((button,i)=>{
+   const link=links[i],mark=link?.dataset.mark||''
+   const skipped=link&&i!==step&&!included(modules[i].id)
+   if(link&&!skipped)number++
+   const state=i===step?'Aktuell':skipped?'Optional':mark==='!'?'Prüfen':mark==='✓'?'Geprüft':''
+   button.dataset.mark=mark
+   if(i===step)button.setAttribute('aria-current','step')
+   else button.removeAttribute('aria-current')
+   button.firstChild.textContent=(skipped?'–':link?String(number).padStart(2,'0'):'Ziel')+(state?' · '+state:'')
+  })
+  trigger.setAttribute('aria-expanded','true')
+  dialog.showModal()
+  buttons[step].focus({preventScroll:true})
+  buttons[step].scrollIntoView({block:'nearest'})
+ }
+ $('#chapterClose').onclick=()=>dialog.close()
+ dialog.onclose=()=>trigger.setAttribute('aria-expanded','false')
+ dialog.onclick=e=>{
+  if(e.target!==dialog)return
+  const r=dialog.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+ }
+ const close=()=>{if(dialog.open)dialog.close()}
+ compact.addEventListener('change',close)
+ window.addEventListener('hashchange',close)
+}
+setupChapterPicker()
 function showEnerSim(){
  if(!readyForPlanning&&location.hash&&location.hash!=='#standort'){
   startPlanning().then(ok=>{if(ok)showEnerSim()})
